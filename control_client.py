@@ -18,9 +18,21 @@ def control_request(base,path,method='GET',payload=None):
     parts=urllib.parse.urlsplit(base)
     if parts.scheme!='https' or parts.username or parts.password or parts.path not in ('','/') or parts.port not in (None,443):raise ValueError('密码工作台地址无效')
     origin=urllib.parse.urlunsplit((parts.scheme,parts.netloc,'','',''))
+    token=machine_token(origin)
     req=urllib.request.Request(origin+path,method=method,data=json.dumps(payload).encode() if payload is not None else None,
-                              headers={'Authorization':'Bearer '+machine_token(origin),'Content-Type':'application/json','User-Agent':'VPN-Radar-Signed-Task'})
-    with urllib.request.build_opener(NoRedirect()).open(req,timeout=30) as response:return json.load(response)
+                              headers={'Authorization':'Bearer '+token,'Content-Type':'application/json','User-Agent':'VPN-Radar-Signed-Task'})
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(req,timeout=30) as response:return json.load(response)
+    except urllib.error.HTTPError as error:
+        detail=error.read(3000).decode(errors='replace')
+        try:message=json.loads(detail).get('error','拒绝请求')
+        except ValueError:message='外层访问检查拒绝了请求（非应用 JSON 响应）'
+        if error.code in (401,403):
+            import base64
+            segment=token.split('.')[1];claims=json.loads(base64.urlsafe_b64decode(segment+'='*(-len(segment)%4)))
+            safe={key:claims.get(key) for key in ('iss','aud','repository','repository_id','ref','workflow_ref','event_name','iat','nbf','exp')}
+            print('任务身份范围（不含签名或凭证）：'+json.dumps(safe,ensure_ascii=False))
+        raise RuntimeError(f'密码工作台 HTTP {error.code}：{message}') from None
 
 
 def fetch_config(base,path,request=control_request):
