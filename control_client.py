@@ -20,7 +20,7 @@ def control_request(base,path,method='GET',payload=None):
     origin=urllib.parse.urlunsplit((parts.scheme,parts.netloc,'','',''))
     token=machine_token(origin)
     req=urllib.request.Request(origin+path,method=method,data=json.dumps(payload).encode() if payload is not None else None,
-                              headers={'Authorization':'Bearer '+token,'Content-Type':'application/json','User-Agent':'VPN-Radar-Signed-Task'})
+                              headers={'X-Radar-Task-Token':token,'Content-Type':'application/json','User-Agent':'VPN-Radar-Signed-Task'})
     try:
         with urllib.request.build_opener(NoRedirect()).open(req,timeout=30) as response:return json.load(response)
     except urllib.error.HTTPError as error:

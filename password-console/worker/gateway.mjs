@@ -33,14 +33,15 @@ const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 export async function configEntryHash(value){return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(stable(value)))))}
 export async function verifyGithubOIDC(token,audience,fetcher=fetch,now=Date.now()){
  try{
+  if(!token){console.warn('radar-task-auth: missing-signature');return false}
   if(token.length>16000)return false;const [h,p,signature]=token.split('.');const header=JSON.parse(new TextDecoder().decode(unb64(h))),claims=JSON.parse(new TextDecoder().decode(unb64(p)));
   if(header.alg!=='RS256'||typeof header.kid!=='string')return false;
-  const seconds=now/1000;if(![claims.exp,claims.iat,claims.nbf].every(Number.isFinite)||claims.exp>seconds+600)return false;if(claims.iss!=='https://token.actions.githubusercontent.com'||claims.aud!==audience||claims.exp<=seconds||claims.nbf>seconds+30||claims.iat>seconds+30||claims.iat<seconds-600)return false;
+  const seconds=now/1000;if(![claims.exp,claims.iat,claims.nbf].every(Number.isFinite)||claims.exp>seconds+600){console.warn('radar-task-auth: invalid-time',{now:seconds,iat:claims.iat,nbf:claims.nbf,exp:claims.exp});return false;}if(claims.iss!=='https://token.actions.githubusercontent.com'||claims.aud!==audience||claims.exp<=seconds||claims.nbf>seconds+30||claims.iat>seconds+30||claims.iat<seconds-600){console.warn('radar-task-auth: claim-time-or-audience',{now:seconds,iat:claims.iat,exp:claims.exp,aud:claims.aud,expected:audience});return false;}
   if(claims.repository!==REPOSITORY||String(claims.repository_id)!=='1482313861'||claims.ref!=='refs/heads/main'||claims.workflow_ref!==REPOSITORY+'/.github/workflows/check.yml@refs/heads/main'||!['push','schedule','workflow_dispatch'].includes(claims.event_name))return false;
-  const response=await fetcher('https://token.actions.githubusercontent.com/.well-known/jwks',{redirect:'error'});if(!response.ok)return false;
-  const jwk=(await response.json()).keys.find(k=>k.kid===header.kid&&k.kty==='RSA');if(!jwk)return false;
-  const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,unb64(signature),encoder.encode(h+'.'+p));
- }catch{return false}
+  const response=await fetcher('https://token.actions.githubusercontent.com/.well-known/jwks',{redirect:'error'});if(!response.ok){console.warn('radar-task-auth: jwks-http-'+response.status);return false;}
+  const jwk=(await response.json()).keys.find(k=>k.kid===header.kid&&k.kty==='RSA');if(!jwk){console.warn('radar-task-auth: key-not-found');return false;}
+  const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);const valid=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,unb64(signature),encoder.encode(h+'.'+p));if(!valid)console.warn('radar-task-auth: signature-mismatch');return valid;
+ }catch(error){console.warn('radar-task-auth: exception',error.name);return false}
 }
 async function state(env){const row=await env.DB.prepare('SELECT value FROM radar_state WHERE key = ?').bind('settings').first();return row?{value:JSON.parse(row.value),raw:row.value}:{value:null,raw:null}}
 async function update(env,old,next){const result=await env.DB.prepare('UPDATE radar_state SET value = ? WHERE key = ? AND value = ?').bind(JSON.stringify(next),'settings',old.raw).run();return result.meta?.changes===1}
@@ -52,7 +53,7 @@ export async function handle(req,env,assets,fetcher=fetch){
   if(req.method!=='GET'&&!path.startsWith('/api/worker/')&&req.headers.get('origin')!==u.origin)return safe(json({error:'拒绝跨站操作'},403));
   const current=await state(env),settings=current.value;
   if(path.startsWith('/api/worker/')){
-   const token=(req.headers.get('authorization')||'').replace(/^Bearer /,'');if(!await verifyGithubOIDC(token,u.origin,fetcher))return safe(json({error:'任务签名无效'},403));
+   const token=req.headers.get('x-radar-task-token')||(req.headers.get('authorization')||'').replace(/^Bearer /,'');if(!await verifyGithubOIDC(token,u.origin,fetcher))return safe(json({error:'任务签名无效'},403));
    if(!settings)return safe(json({ready:false}));
    if(path==='/api/worker/config'&&req.method==='GET')return safe(json({ready:true,config:settings.config}));
    if(path==='/api/worker/cleanup'&&req.method==='POST'){
