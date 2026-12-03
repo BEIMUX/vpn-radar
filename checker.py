@@ -8,6 +8,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 import yaml
 from subscription import exportable_entries
+from slots import SLOT_COUNT
 
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('RADAR_DATA_DIR',str(ROOT/'.run-data')))
@@ -16,7 +17,7 @@ STATE_FILE=DATA/'state.json'
 LOCK=threading.RLock()
 CANCEL=threading.Event()
 DEADLINE=time.monotonic()+12*60
-RESULT_LIMIT=8
+RESULT_LIMIT=SLOT_COUNT
 SEARCH_VERSION=2
 QUALITY_VERSION=2
 DEFAULTS=dict(max_sources=24,budget_mb=1024,maintenance_days=7,recheck=False,interval=300)
@@ -504,7 +505,7 @@ def record_subscription_check(task, source, check, fingerprints):
         persist()
 
 def subscription_results(task):
-    """Return at most eight distinct native feed URLs; audit records stay intact."""
+    """Return at most five distinct native feed URLs; audit records stay intact."""
     results=[]; seen=set()
     for source in task['sources']:
         url=source.get('url')
@@ -514,7 +515,7 @@ def subscription_results(task):
         if not url or url in seen:continue
         seen.add(url);results.append(source)
         if len(results)>=RESULT_LIMIT:break
-    return sorted(results,key=lambda s:s.get('slot') or 9)
+    return sorted(results,key=lambda s:s.get('slot') or (RESULT_LIMIT+1))
 
 def run_subscription_checks(task):
     """Public subscription HTTP checks only, with no proxy engine or node probes."""
@@ -537,7 +538,7 @@ def run_subscription_checks(task):
                 number=candidate.get('slot')
                 if number in occupied:continue
                 if not number:
-                    number=next((n for n in range(1,9) if n not in occupied|pinned_slots),None)
+                    number=next((n for n in range(1,RESULT_LIMIT+1) if n not in occupied|pinned_slots),None)
                     if number is None:continue
                     candidate=dict(candidate,slot=number)
             if task['bytes'] + 4 * 1024 * 1024 > task['settings']['budget_mb'] * 1024 * 1024:

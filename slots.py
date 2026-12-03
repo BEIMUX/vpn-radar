@@ -1,9 +1,10 @@
-"""Eight stable subscription slots and explicit user exclusions."""
+"""Five stable subscription slots and explicit user exclusions."""
 from __future__ import annotations
 import copy
 from urllib.parse import urlsplit
 
-CIRCLES='①②③④⑤⑥⑦⑧'
+CIRCLES='①②③④⑤'
+SLOT_COUNT=len(CIRCLES)
 
 
 def public_url(value):
@@ -18,7 +19,7 @@ def public_url(value):
 def specs_for(config):
     values=config.get('slots')
     if values is None:return None
-    if not isinstance(values,list) or len(values)!=8:raise ValueError('必须保留八个订阅槽位')
+    if not isinstance(values,list) or len(values)!=SLOT_COUNT:raise ValueError('必须保留五个订阅槽位')
     result=[];seen=set()
     for i,value in enumerate(values,1):
         if not isinstance(value,dict) or value.get('mode','auto') not in ('auto','pinned'):
@@ -26,7 +27,7 @@ def specs_for(config):
         item=dict(slot=i,mode=value.get('mode','auto'),url=value.get('url',''),name=str(value.get('name',''))[:100])
         if item['url']:
             public_url(item['url'])
-            if item['url'] in seen:raise ValueError('八个槽位不能填写相同订阅地址')
+            if item['url'] in seen:raise ValueError('五个槽位不能填写相同订阅地址')
             seen.add(item['url'])
         elif item['mode']=='pinned':raise ValueError('手动固定的订阅不能为空')
         result.append(item)
@@ -79,7 +80,9 @@ def can_retain(previous,specs,excluded):
     """Explicit deletion/replacement must never silently retain the removed feed."""
     blocked={e['url'] for e in excluded}
     for i,source in enumerate(previous.get('sources',[]),1):
-        spec=specs[source.get('slot',i)-1]
+        number=source.get('slot',i)
+        if not isinstance(number,int) or not 1<=number<=len(specs):return False
+        spec=specs[number-1]
         if spec['mode']=='pinned':
             if source['url']!=spec['url']:return False
         elif source['url'].rstrip('/') in blocked:return False

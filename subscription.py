@@ -10,7 +10,7 @@ import json
 import os
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit, unquote,quote
-from slots import CIRCLES
+from slots import CIRCLES,SLOT_COUNT
 
 
 def insecure_key(key):
@@ -63,7 +63,7 @@ def prefix_name(raw,number,fingerprint):
 
 def combine(sources, snapshots, limit):
     """Give each source an equal turn; never let a large source fill the feed."""
-    groups=[(dict(s,slot=s.get('slot') or i),sorted(snapshots.get(s['url'],[]),key=lambda e:e['fingerprint'])) for i,s in enumerate(sources[:8],1)]
+    groups=[(dict(s,slot=s.get('slot') or i),sorted(snapshots.get(s['url'],[]),key=lambda e:e['fingerprint'])) for i,s in enumerate(sources[:SLOT_COUNT],1)]
     seen=set();lines=[];contributors=set();position=0
     while len(lines)<limit and any(position<len(entries) for _,entries in groups):
         for source,entries in groups:

@@ -22,14 +22,14 @@ class BatchTests(unittest.TestCase):
              patch('checker.maintenance_check',return_value=dict(recent=recent,updated_at=checker.now(),evidence='文件提交记录',reason='近期更新' if recent else '日期无法确认')):
             report=batch.run_job('BEIMUX/vpn-radar',self.config,self.output)
         return report,fetch.call_count
-    def test_eight_results_stop_early_and_private_fields_do_not_export(self):
+    def test_five_results_stop_early_and_private_fields_do_not_export(self):
         report,count=self.run_fake()
-        self.assertEqual(count,8);self.assertEqual(len(report['results']),8)
-        self.assertEqual(len(report['audit']),8)
+        self.assertEqual(count,5);self.assertEqual(len(report['results']),5)
+        self.assertEqual(len(report['audit']),5)
         exported=(self.output/'latest.json').read_text()
         self.assertNotIn('NEVER_EXPORT',exported);self.assertNotIn('fingerprints',exported)
         self.assertTrue(all(s['node_online_rate'] is None and s['download_mbps'] is None for s in report['results']))
-        self.assertEqual(len(json.loads((self.output/'seen.json').read_text())['urls']),8)
+        self.assertEqual(len(json.loads((self.output/'seen.json').read_text())['urls']),5)
     def test_insufficient_results_do_not_get_padded(self):
         report,count=self.run_fake(count=2)
         self.assertEqual(count,2);self.assertEqual(len(report['results']),2)

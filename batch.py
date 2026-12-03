@@ -15,7 +15,7 @@ from schedule import refresh_settings
 
 DEDUP_SCOPE='交接摘要中已知公开来源＋本 GitHub 项目已展示的来源；原云端及本地私人历史未迁移，完整去重仍有缺口。'
 LIMITATION='仅核对订阅文件下载、格式与更新时间；节点在线率、速度、Shadowrocket 和 v2rayN 实际导入均未验证。'
-REFRESH_SCOPE='定时重新核对现有公开来源，失效时补充新来源；每轮合并最多 8 个来源并去重节点。旧私人历史未迁移，历史去重仍有缺口。'
+REFRESH_SCOPE='定时重新核对现有公开来源，失效时补充新来源；每轮合并最多 5 个来源并去重节点。旧私人历史未迁移，历史去重仍有缺口。'
 
 
 def read_json(path, default):
@@ -73,7 +73,7 @@ def public_report(task, repository):
              else f'https://github.com/{repository}/actions/workflows/check.yml')
     return dict(schema_version=1,repository=repository,id=task['id'],created=task['created'],
                 finished=task.get('finished'),status=task['status'],phase=task['phase'],
-                settings=task['settings'],result_limit=8,results=[safe_source(s) for s in results],
+                settings=task['settings'],result_limit=slots.SLOT_COUNT,results=[safe_source(s) for s in results],
                 audit=[safe_source(s) for s in task['sources']],discovery=task.get('discovery'),
                 bytes=task['bytes'],run_url=run_url,logs=task['logs'][-100:],
                 dedup_scope=REFRESH_SCOPE if task['settings'].get('continuous_subscription') else DEDUP_SCOPE,limitation=LIMITATION)
@@ -113,7 +113,7 @@ def run_job(repository, config_path, output):
     if not isinstance(sources,list) or len(sources)>100:raise ValueError('公开来源最多 100 条')
     if continuous:
         pool=old_subscription.get('sources') or read_json(output/'latest.json',{}).get('results',[])
-        sources=(slots.seed_sources(specs,pool,excluded) if specs else [])+sources+(pool[:8] if not specs else [])
+        sources=(slots.seed_sources(specs,pool,excluded) if specs else [])+sources+(pool[:slots.SLOT_COUNT] if not specs else [])
     for source in sources:
         if not isinstance(source,dict):raise ValueError('公开来源必须包含 name 和 url')
         url=source['url'];parts=urlsplit(url)
@@ -160,10 +160,10 @@ def run_job(repository, config_path, output):
     summary=os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary,'a',encoding='utf-8') as stream:
-            stream.write(f'### 订阅文件核对\n\n返回 **{len(report["results"])}/8** 条候选。\n\n{LIMITATION}\n\n')
+            stream.write(f'### 订阅文件核对\n\n返回 **{len(report["results"])}/{slots.SLOT_COUNT}** 条候选。\n\n{LIMITATION}\n\n')
             if continuous:
                 stream.write(f'自动订阅：{metadata["url"]}\n\n状态：{metadata["status"]}，节点：{metadata.get("node_count",0)}\n')
-    print(json.dumps(dict(status=report['status'],returned=len(report['results']),result_limit=8),ensure_ascii=False))
+    print(json.dumps(dict(status=report['status'],returned=len(report['results']),result_limit=slots.SLOT_COUNT),ensure_ascii=False))
     return report
 
 

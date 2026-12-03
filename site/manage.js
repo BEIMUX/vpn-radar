@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const API=`https://api.github.com/repos/${REPOSITORY}/contents/config.json`;
- const circles='①②③④⑤⑥⑦⑧';
+ const circles='①②③④⑤';
  let token='',baseConfig,baseSha='',draft,editingSlot=0,saving=false,attempt=0,savedDraft=true;
  const clone=value=>JSON.parse(JSON.stringify(value));
  const message=value=>$('manage-status').textContent=value;
@@ -14,11 +14,11 @@
   if(!response.ok)throw Error(response.status===401?'GitHub 凭证无效或已过期':response.status===403?'GitHub 拒绝访问，请检查此仓库 Contents 读写权限或接口限流':response.status===409?'设置已被修改，请重新连接后再保存':`GitHub 请求失败（${response.status}）`);
   return response.json();
  }
- function initialSlots(config){return Array.from({length:8},(_,i)=>({...config.slots?.[i]||{mode:'auto',url:'',name:''}}))}
+ function initialSlots(config){return Array.from({length:SOURCE_LIMIT},(_,i)=>({...config.slots?.[i]||{mode:'auto',url:'',name:''}}))}
  function overlay(task){
   if(!task?.slots)return null;
-  if(!draft||selected)return task.slots;
-  return task.slots.map((source,i)=>{
+  if(!draft||selected)return task.slots.slice(0,SOURCE_LIMIT);
+  return task.slots.slice(0,SOURCE_LIMIT).map((source,i)=>{
    const spec=slots()[i];
    if(spec.mode==='pinned')return {...(source.url===spec.url?source:{slot:i+1,status:savedDraft?'pending':'draft',checks:[],reason:'替换后的地址尚未完成本轮核对'}),mode:'pinned',url:spec.url,name:spec.name||`订阅${circles[i]}`};
    if((draft.excluded_sources||[]).some(e=>e.url.replace(/\/$/,'')===source.url?.replace(/\/$/,'')))return {slot:i+1,mode:'auto',name:`订阅${circles[i]}`,url:'',status:savedDraft?'pending':'draft',checks:[],reason:'删除后下次刷新自动寻找新来源补位'};

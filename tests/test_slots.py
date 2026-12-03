@@ -6,12 +6,12 @@ from urllib.parse import unquote,urlsplit
 import batch,checker,schedule,slots,subscription
 
 class SlotTests(unittest.TestCase):
-    def specs(self):return [{'mode':'auto','url':'','name':''} for _ in range(8)]
-    def test_strict_eight_slots_and_public_url_syntax(self):
-        for config in ({'slots':[]},{'slots':[{}]*9},{'slots':[{'mode':'pinned','url':''}]*8},
-                       {'slots':[{'mode':'auto','url':'https://user:pass@example.com/sub'}]+[{}]*7}):
+    def specs(self):return [{'mode':'auto','url':'','name':''} for _ in range(5)]
+    def test_strict_five_slots_and_public_url_syntax(self):
+        for config in ({'slots':[]},{'slots':[{}]*9},{'slots':[{'mode':'pinned','url':''}]*5},
+                       {'slots':[{'mode':'auto','url':'https://user:pass@example.com/sub'}]+[{}]*4}):
             with self.assertRaises(ValueError):slots.specs_for(config)
-        self.assertEqual([s['slot'] for s in slots.specs_for({'slots':self.specs()})],list(range(1,9)))
+        self.assertEqual([s['slot'] for s in slots.specs_for({'slots':self.specs()})],list(range(1,6)))
     def test_pinned_url_wins_over_auto_pool_and_shared_repo_survives_deletion(self):
         spec=slots.specs_for({'slots':self.specs()});spec[1].update(mode='pinned',url='https://a.example/sub')
         pool=[{'slot':1,'name':'A','url':'https://a.example/sub','repo':'shared/repo'},
@@ -21,7 +21,7 @@ class SlotTests(unittest.TestCase):
         self.assertTrue(seeds[0]['pinned'])
     def test_prefixes_use_original_slots_even_with_gaps_and_do_not_change_fingerprints(self):
         a='trojan://public@example.com:443#Old';b='vmess://'+base64.b64encode(json.dumps(dict(add='example.com',port=443,id='5ba0d936-77c5-4ca8-9e7e-692a0f4f75cb',ps='Old VMess')).encode()).decode()
-        for raw,number in ((a,3),(b,8)):
+        for raw,number in ((a,3),(b,5)):
             entry=subscription.exportable_entries(checker.parse_subscription(raw)[0])[0]
             renamed=subscription.prefix_name(raw,number,entry['fingerprint'])
             renamed=subscription.prefix_name(renamed,number,entry['fingerprint'])
@@ -47,12 +47,12 @@ class SlotTests(unittest.TestCase):
             def maintenance(source,*args):return dict(recent='manual.' not in source['url'],reason='日期不明' if 'manual.' in source['url'] else '近期更新')
             with patch('checker.search_indexes',return_value=[]),patch('checker.fetch',side_effect=fetch),patch('checker.maintenance_check',side_effect=maintenance):
                 first=batch.run_job('BEIMUX/vpn-radar',cfg,output)
-                self.assertEqual(len(first['results']),8)
+                self.assertEqual(len(first['results']),5)
                 self.assertEqual(first['slots'][2]['url'],'https://refill.example/sub')
                 self.assertEqual(first['slots'][4]['url'],'https://manual.example/sub')
                 self.assertEqual(first['slots'][4]['mode'],'pinned')
                 self.assertEqual(first['slots'][4]['status'],'content_checked')
-                self.assertEqual(first['slots'][6]['url'],pool[6]['url'])
+                self.assertEqual(first['slots'][3]['url'],pool[3]['url'])
                 self.assertNotIn(pool[2]['url'],requests)
                 requests.clear();second=batch.run_job('BEIMUX/vpn-radar',cfg,output)
                 self.assertEqual(second['slots'][4]['url'],'https://manual.example/sub')
@@ -63,7 +63,7 @@ class SlotTests(unittest.TestCase):
                 self.assertEqual(third['slots'][4]['url'],'https://manual.example/sub')
                 self.assertEqual(third['slots'][4]['status'],'check_failed')
                 self.assertTrue(all(s['slot']!=5 for s in third['results']))
-                self.assertEqual(len(third['results']),7)
+                self.assertEqual(len(third['results']),4)
     def test_explicit_delete_with_no_new_content_clears_old_feed(self):
         spec=slots.specs_for({'slots':self.specs()})
         prior=dict(sources=[dict(slot=1,url='https://old.example/sub')],node_count=1)
