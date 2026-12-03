@@ -14,7 +14,7 @@ const root=path.resolve(__dirname,'..');
   const name=new URL(route.request().url()).pathname.replace('/vpn-radar/','');
   if(name==='data/latest.json')return fail?route.abort():route.fulfill({json:report});
   if(name==='data/history.json')return route.fulfill({json:[report,old]});
-  const files={'':['site/index.html','text/html'],'app.js':['site/app.js','text/javascript'],'manage.js':['site/manage.js','text/javascript'],'style.css':['site/style.css','text/css']};
+  const files={'':['ui/console.html','text/html'],'app.js':['site/app.js','text/javascript'],'manage.js':['site/manage.js','text/javascript'],'style.css':['site/style.css','text/css']};
   if(files[name])return route.fulfill({body:fs.readFileSync(path.join(root,files[name][0])),contentType:files[name][1]});
   return route.abort();
  });

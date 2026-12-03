@@ -5,7 +5,7 @@ from urllib.parse import unquote,urlsplit
 import batch,checker,slots,subscription
 
 class CustomSourceTests(unittest.TestCase):
-    def test_custom_sources_are_additional_retry_without_replacement_and_keep_number(self):
+    def test_failed_custom_source_is_deleted_permanently_without_replacement(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);config=root/'config.json';output=root/'site'/'data'
             automatic=[dict(name=f'Auto {i}',url=f'https://s{i}.example/sub') for i in range(8)]
@@ -29,16 +29,17 @@ class CustomSourceTests(unittest.TestCase):
                 self.assertIn('⑨',names);self.assertIn('⑩',names)
                 failed=True;second=batch.run_job('BEIMUX/vpn-radar',config,output)
                 self.assertEqual(second['automatic_count'],8);self.assertEqual(second['custom_count'],1)
-                self.assertEqual(second['custom_sources'][0]['url'],custom[0]['url'])
-                self.assertEqual(second['custom_sources'][0]['slot'],9)
-                self.assertEqual(second['custom_sources'][0]['status'],'check_failed')
+                self.assertEqual(second['custom_sources'][0]['url'],custom[1]['url'])
+                self.assertEqual(second['custom_removed'][0]['reason'],'unavailable')
+                self.assertEqual(second['custom_sources'][0]['slot'],10)
+                self.assertEqual(second['custom_sources'][0]['status'],'content_checked')
                 names=[unquote(urlsplit(line).fragment)[0] for line in base64.b64decode((root/'site'/'sub.txt').read_text()).decode().splitlines()]
                 self.assertNotIn('⑨',names);self.assertIn('⑩',names)
-                self.assertEqual(json.loads(config.read_text())['custom_sources'],custom)
+                self.assertEqual(json.loads(config.read_text())['custom_sources'],custom[1:])
                 failed=False;third=batch.run_job('BEIMUX/vpn-radar',config,output)
-                self.assertEqual(third['custom_count'],2)
-                self.assertEqual(requests.count(custom[0]['url']),3)
-                self.assertEqual(third['custom_sources'][0]['slot'],9)
+                self.assertEqual(third['custom_count'],1)
+                self.assertEqual(requests.count(custom[0]['url']),2)
+                self.assertEqual(third['custom_sources'][0]['slot'],10)
     def test_circled_numbers_above_eight_are_supported_and_reprefix_is_idempotent(self):
         uri='trojan://public@example.com:443#⑨ Name'
         self.assertEqual(slots.circle(9),'⑨');self.assertEqual(slots.circle(20),'⑳')
@@ -53,6 +54,5 @@ class CustomSourceTests(unittest.TestCase):
         self.assertTrue(slots.can_retain(prior,specs,[],[dict(slot=9,url='https://mine.example/sub')]))
     def test_duplicate_custom_addresses_or_numbers_rejected(self):
         for values in ([dict(slot=9,url='https://a.example/sub')]*2,
-                       [dict(slot=8,url='https://a.example/sub')],
-                       [dict(slot=9,url='https://a.example/sub'),dict(slot=10,url='https://a.example/sub')]):
+                       [dict(slot=8,url='https://a.example/sub')]):
             with self.assertRaises(ValueError):slots.custom_for({'custom_sources':values})

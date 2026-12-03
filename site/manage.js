@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
- const API=`https://api.github.com/repos/${REPOSITORY}/contents/config.json`;
+ const PASSWORD_MODE=globalThis.RADAR_PASSWORD_MODE===true;
+ const API=PASSWORD_MODE?'/api/config':`https://api.github.com/repos/${REPOSITORY}/contents/config.json`;
  const circles='①②③④⑤⑥⑦⑧';
  let token='',baseConfig,baseSha='',draft,editingSlot=0,saving=false,attempt=0,savedDraft=true;
  const clone=value=>JSON.parse(JSON.stringify(value));
@@ -10,7 +11,8 @@
  function encode(value){const bytes=new TextEncoder().encode(JSON.stringify(value,null,2)+'\n');let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s)}
  function decode(value){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(value.replace(/\s/g,'')),c=>c.charCodeAt(0))))}
  async function api(method,body){
-  const response=await fetch(API+(method==='GET'?'?ref=main':''),{method,cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:`Bearer ${token}`,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
+  const response=await fetch(API+(method==='GET'?'?ref=main':''),{method,cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(!PASSWORD_MODE?{Authorization:`Bearer ${token}`}:{ }),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
+  if(PASSWORD_MODE&&!response.ok){const value=await response.json().catch(()=>({}));throw Error(value.error||'管理会话已过期，请重新输入管理密码')}
   if(!response.ok)throw Error(response.status===401?'GitHub 凭证无效或已过期':response.status===403?'GitHub 拒绝访问，请检查此仓库 Contents 读写权限或接口限流':response.status===409?'设置已被修改，请重新连接后再保存':`GitHub 请求失败（${response.status}）`);
   return response.json();
  }
@@ -37,6 +39,13 @@
   savedDraft=false;const previous=currentSource(number);if(previous.url!==url)exclude(previous);
   draft.slots[number-1]={mode:'pinned',url,name:name.trim().slice(0,100)||`手动订阅${circles[number-1]}`};
  }
+ function urlKey(value){const u=new URL(value);u.hash='';return u.href}
+ function automaticKeys(){return new Set((overlay(latest)||latest?.slots||[]).filter(s=>s.url).map(s=>urlKey(s.url)))}
+ function pruneDraftDuplicates(){
+  const automatic=automaticKeys(),seen=new Set();let count=0;
+  draft.custom_sources=(draft.custom_sources||[]).filter(s=>{const key=urlKey(s.url);if(automatic.has(key)||seen.has(key)){count++;return false}seen.add(key);return true});
+  return count;
+ }
  function circle(n){return String.fromCodePoint(n<=20?0x2460+n-1:n<=35?0x3251+n-21:0x32b1+n-36)}
  function customList(){
   const published=latest?.custom_sources||[];
@@ -44,8 +53,9 @@
   return (draft.custom_sources||[]).map(spec=>({...published.find(s=>s.slot===spec.slot&&s.url===spec.url)||{checks:[],status:savedDraft?'pending':'draft'},...spec,custom:true}));
  }
  function renderCustom(){
+  const removed=latest?.custom_removed||[];$('custom-cleanup-summary').textContent=removed.length?`最近一轮自动删除 ${removed.length} 条自添来源（重复 ${removed.filter(s=>s.reason==='duplicate').length}，下载或解析失败 ${removed.filter(s=>s.reason==='unavailable').length}），不补位。记录可在检查明细查看。`:'';
   const values=customList();$('add-source-submit').disabled=!draft||saving||!!selected;$('copy-custom-all').disabled=!values.length;
-  $('custom-sources').innerHTML=values.length?values.map(s=>`<article class="source-card custom-card"><div class="source-heading"><h3>${circle(s.slot)} ${esc(s.name)}</h3><span class="badge ${s.status==='content_checked'?'pass':''}">${s.status==='content_checked'?'文件通过 · 未实测':s.status==='check_failed'?'文件不可用 · 不替换':s.status==='draft'?'待保存':'等待核对'}</span></div><p class="source-url">${esc(s.url)}</p><p class="source-meta">自添来源 · 可解析 ${Number(s.total_nodes||0)} 个节点</p><div class="source-actions"><button class="button quiet small copy-custom" data-slot="${s.slot}">复制链接</button><button class="button quiet small delete-custom" data-slot="${s.slot}"${!draft||saving?' disabled':''}>删除来源</button></div><details class="custom-details" data-slot="${s.slot}"${expanded.has('custom:'+s.slot)?' open':''}><summary>查看详情</summary>${sourceDetails(s)}</details></article>`).join(''):'<p class="detail-copy">尚未添加独立来源。自动 8 条之外的自添来源会列在这里。</p>';
+  $('custom-sources').innerHTML=values.length?values.map(s=>`<article class="source-card custom-card"><div class="source-heading"><h3>${circle(s.slot)} ${esc(s.name)}</h3><span class="badge ${s.status==='content_checked'?'pass':''}">${s.status==='content_checked'?'文件通过 · 未实测':s.status==='check_failed'?'文件不可用 · 待删除':s.status==='draft'?'待保存':'等待核对'}</span></div><p class="source-url">${esc(s.url)}</p><p class="source-meta">自添来源 · 可解析 ${Number(s.total_nodes||0)} 个节点</p><div class="source-actions"><button class="button quiet small copy-custom" data-slot="${s.slot}">复制链接</button><button class="button quiet small delete-custom" data-slot="${s.slot}"${!draft||saving?' disabled':''}>删除来源</button></div><details class="custom-details" data-slot="${s.slot}"${expanded.has('custom:'+s.slot)?' open':''}><summary>查看详情</summary>${sourceDetails(s)}</details></article>`).join(''):'<p class="detail-copy">尚未添加独立来源。自动 8 条之外的自添来源会列在这里。</p>';
   document.querySelectorAll('.copy-custom').forEach(button=>button.onclick=()=>copyText(values.find(s=>s.slot===Number(button.dataset.slot)).url));
   document.querySelectorAll('.delete-custom').forEach(button=>button.onclick=()=>{if(!draft||saving)return;const number=Number(button.dataset.slot);exclude(values.find(s=>s.slot===number));draft.custom_sources=draft.custom_sources.filter(s=>s.slot!==number);savedDraft=false;message(`已移除独立来源 ${circle(number)}，点击“保存并刷新”后生效，不自动补位。`);render(true)});
   document.querySelectorAll('.custom-details').forEach(detail=>detail.addEventListener('toggle',()=>{if(!detail.isConnected)return;const key='custom:'+detail.dataset.slot;if(detail.open)expanded.add(key);else expanded.delete(key)}));
@@ -62,7 +72,7 @@
  }
  function renderSettings(){
   const settings=latest?.settings||{};const hours=settings.refresh_hours||6;
-  $('schedule-summary').textContent=(settings.refresh_enabled===false?'自动刷新已关闭。':`自动刷新间隔：${hours} 小时。`)+ 'GitHub 每小时检查是否到期，可能稍晚执行；保存设置会立即请求一轮刷新。';
+  $('schedule-summary').textContent=(settings.refresh_enabled===false?'自动刷新已关闭。':`自动刷新间隔：${hours} 小时。`)+ '后台约每 5 分钟处理队列，可能排队延迟；自动刷新仍按你设置的间隔执行。';
   $('manage-form').hidden=!draft;$('manage-connect').hidden=!!draft;renderCustom();
  }
  $('manage-connect').onclick=()=>{$('auth-error').textContent='';$('auth-dialog').showModal()};
@@ -70,8 +80,9 @@
  $('auth-dialog').addEventListener('close',()=>{$('github-token').value='';if(!draft){attempt++;token=''}});
  $('auth-form').onsubmit=async event=>{
   event.preventDefault();const currentAttempt=++attempt;$('auth-submit').disabled=true;token=$('github-token').value.trim();$('github-token').value='';
-  try{const file=await api('GET');if(currentAttempt!==attempt)return;baseConfig=decode(file.content);baseSha=file.sha;savedDraft=true;draft=clone(baseConfig);draft.slots=initialSlots(baseConfig);draft.excluded_sources=draft.excluded_sources||[];draft.custom_sources=draft.custom_sources||[];
-   $('max-nodes').value=baseConfig.max_nodes||1000;$('refresh-hours').value=baseConfig.refresh_hours||6;$('refresh-enabled').checked=baseConfig.refresh_enabled!==false;selected='';$('history').value='';$('auth-dialog').close();message('管理已连接。修改后点击“保存并刷新”；凭证仅保留在当前标签页内存。');render(true);
+  try{if(PASSWORD_MODE){const response=await fetch('/api/manage-login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:token})});token='';const value=await response.json();if(!response.ok)throw Error(value.error||'管理密码不正确')}
+   const file=await api('GET');if(currentAttempt!==attempt)return;baseConfig=decode(file.content);baseSha=file.sha;savedDraft=true;draft=clone(baseConfig);draft.slots=initialSlots(baseConfig);draft.excluded_sources=draft.excluded_sources||[];draft.custom_sources=draft.custom_sources||[];
+   $('max-nodes').value=baseConfig.max_nodes||1000;$('refresh-hours').value=baseConfig.refresh_hours||6;$('refresh-enabled').checked=baseConfig.refresh_enabled!==false;selected='';$('history').value='';$('auth-dialog').close();message(PASSWORD_MODE?'管理已解锁，修改后点击“保存并刷新”。管理会话有效期 15 分钟。':'管理已连接。修改后点击“保存并刷新”；凭证仅保留在当前标签页内存。');render(true);
   }catch(error){if(currentAttempt===attempt){token='';draft=null;$('auth-error').textContent=error.message}}finally{$('auth-submit').disabled=false}
  };
  $('replace-cancel').onclick=()=>$('replace-dialog').close();
@@ -81,18 +92,38 @@
   }catch(error){$('replace-error').textContent=error.message}
  };
  $('copy-custom-all').onclick=()=>copyText(customList().map(s=>s.url).join('\n'));
+ $('paste-custom-sources').onclick=async()=>{
+  try{if(!navigator.clipboard?.readText)throw Error();const text=await navigator.clipboard.readText();
+   if(text.length>200000){$('paste-custom-help').textContent='剪贴板内容过长，请只粘贴订阅地址。';return}
+   $('add-source-url').value=text;$('add-source-url').focus();$('paste-custom-help').textContent='已粘贴剪贴板内容，检查后点击“批量添加来源”，再保存。';
+  }catch{$('add-source-url').focus();$('paste-custom-help').textContent='浏览器不允许直接读取剪贴板。请长按输入框 → 粘贴，同样支持批量添加。'}
+ };
  $('add-source-form').onsubmit=event=>{
   event.preventDefault();if(!draft||saving||selected)return;
-  try{const url=validateUrl($('add-source-url').value.trim());const list=draft.custom_sources||[];
-   if(list.some(s=>s.url===url))throw Error('已添加过此独立来源');
-   if(slots().some(s=>s.mode==='pinned'&&s.url===url))throw Error('固定槽位已使用此地址，请避免重复');
-   const number=Array.from({length:42},(_,i)=>i+9).find(n=>!list.some(s=>s.slot===n));if(!number)throw Error('独立来源已达到 42 条上限');
-   list.push({slot:number,url,name:$('add-source-name').value.trim().slice(0,100)||`我的来源${circle(number)}`});draft.custom_sources=list;savedDraft=false;
-   $('add-source-error').textContent='';message(`已添加独立来源 ${circle(number)}，不占自动名额。点击“保存并刷新”后生效。`);$('add-source-url').value='';$('add-source-name').value='';render(true);
+  try{
+   if($('add-source-url').value.length>200000)throw Error('内容过长，请只粘贴订阅地址');
+   const automatic=automaticKeys();let duplicated=pruneDraftDuplicates(),existing=0,invalid=0,full=0,added=0;
+   const list=draft.custom_sources||[],seen=new Set(list.map(s=>urlKey(s.url))),baseName=$('add-source-name').value.trim();
+   const lines=$('add-source-url').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+   for(const line of lines){
+    const matches=[...line.matchAll(/https?:\/\/[^\s<>"']+/gi)];
+    if(!matches.length){invalid++;continue}
+    for(const match of matches){
+     let url;try{url=validateUrl(match[0])}catch{invalid++;continue}
+     const key=urlKey(url);if(automatic.has(key)){duplicated++;continue}if(seen.has(key)){existing++;continue}
+     const number=Array.from({length:42},(_,i)=>i+9).find(n=>!list.some(s=>s.slot===n));if(!number){full++;continue}
+     const label=matches.length===1?line.slice(0,match.index).trim().replace(/[：:]+$/,''):'';
+     list.push({slot:number,url,name:(label||baseName||( `我的来源${circle(number)}`)).slice(0,100)});seen.add(key);added++;
+    }
+   }
+   draft.custom_sources=list;if(added||duplicated)savedDraft=false;
+   const result=`已添加 ${added} 条；与前八条重复移除 ${duplicated} 条，已添加过跳过 ${existing} 条，无效 ${invalid} 条${full?`，容量不足 ${full} 条`:''}。`;
+   $('add-source-error').textContent=result;message(result+' 点击“保存并刷新”后生效。');
+   if(!invalid&&!full){$('add-source-url').value='';$('add-source-name').value=''}render(true);
   }catch(error){$('add-source-error').textContent=error.message}
  };
  $('manage-reset').onclick=()=>{if(saving)return;savedDraft=true;draft=clone(baseConfig);draft.slots=initialSlots(baseConfig);$('max-nodes').value=baseConfig.max_nodes||1000;$('refresh-hours').value=baseConfig.refresh_hours||6;$('refresh-enabled').checked=baseConfig.refresh_enabled!==false;message('已撤销未保存的修改。');render(true)};
- $('manage-disconnect').onclick=()=>{if(saving)return;token='';draft=null;baseConfig=null;baseSha='';message('已退出管理；当前标签页中的 GitHub 凭证已清除。');render(true)};
+ $('manage-disconnect').onclick=()=>{if(saving)return;if(PASSWORD_MODE)fetch('/api/manage-logout',{method:'POST'}).catch(()=>{});token='';draft=null;baseConfig=null;baseSha='';message(PASSWORD_MODE?'已退出管理。':'已退出管理；当前标签页中的 GitHub 凭证已清除。');render(true)};
  $('manage-save').onclick=async()=>{
   if(!draft||saving)return;const hours=Number($('refresh-hours').value),maximum=Number($('max-nodes').value);
   if(!Number.isInteger(hours)||hours<1||hours>168){message('刷新间隔须为 1–168 小时的整数。');return}
@@ -101,9 +132,9 @@
   saving=true;$('manage-save').disabled=true;document.querySelectorAll('.replace-slot,.delete-slot').forEach(b=>b.disabled=true);
   try{
    const current=await api('GET');if(current.sha!==baseSha)throw Error('GitHub 设置已被其他页面修改。请退出后重新连接，避免覆盖新设置。');
-   const update=clone(draft);update.max_nodes=maximum;update.refresh_hours=hours;update.refresh_enabled=$('refresh-enabled').checked;
+   const removedDuplicates=pruneDraftDuplicates();const update=clone(draft);update.max_nodes=maximum;update.refresh_hours=hours;update.refresh_enabled=$('refresh-enabled').checked;
    const result=await api('PUT',{message:'Update managed subscription slots and refresh settings',branch:'main',sha:baseSha,content:encode(update)});
-   savedDraft=true;baseSha=result.content.sha;baseConfig=clone(update);draft=clone(update);message('已保存到 GitHub，后台正在排队刷新。完成后此页自动显示新结果，客户端订阅地址不变。');
+   savedDraft=true;baseSha=result.content.sha;baseConfig=clone(update);draft=clone(update);message((PASSWORD_MODE?'已保存到工作台，约 5 分钟内开始处理（可能排队延迟）。':'已保存到 GitHub，后台正在排队刷新。')+'完成后此页自动显示新结果，客户端订阅地址不变。'+(removedDuplicates?` 已移除 ${removedDuplicates} 条重复自添来源。`:''));
   }catch(error){message('保存失败：'+error.message)}finally{saving=false;$('manage-save').disabled=false;render(true)}
  };
  window.radarManage={overlay,controls,bind,renderSettings};renderSettings();

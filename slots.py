@@ -1,9 +1,16 @@
 """Eight stable subscription slots and explicit user exclusions."""
 from __future__ import annotations
 import copy
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit,urlunsplit
 
 CIRCLES='①②③④⑤⑥⑦⑧'
+
+def url_key(value):
+    p=urlsplit(value);host=(p.hostname or '').lower()
+    if ':' in host:host='['+host+']'
+    port=p.port
+    if port and not (p.scheme.lower()=='https' and port==443 or p.scheme.lower()=='http' and port==80):host+=':'+str(port)
+    return urlunsplit((p.scheme.lower(),host,p.path or '/',p.query,''))
 
 def circle(number):
     if 1<=number<=20:return chr(0x2460+number-1)
@@ -20,7 +27,6 @@ def custom_for(config):
         if isinstance(number,bool) or not isinstance(number,int) or not 9<=number<=50 or number in numbers:
             raise ValueError('自添来源编号须为不重复的 9–50')
         url=public_url(value['url'])
-        if url in urls:raise ValueError('自添来源地址重复')
         numbers.add(number);urls.add(url)
         result.append(dict(slot=number,url=url,name=str(value.get('name') or f'我的来源{circle(number)}')[:100],
                            custom=True,pinned=True,mode='pinned'))

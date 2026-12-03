@@ -11,6 +11,7 @@ import uuid
 from urllib.parse import urlsplit
 import subscription
 import slots
+import prune_custom
 from schedule import refresh_settings
 
 DEDUP_SCOPE='交接摘要中已知公开来源＋本 GitHub 项目已展示的来源；原云端及本地私人历史未迁移，完整去重仍有缺口。'
@@ -103,6 +104,10 @@ def run_job(repository, config_path, output):
     continuous=settings['continuous_subscription']
     specs=slots.specs_for(config) if continuous else None
     custom_specs=slots.custom_for(config) if continuous else []
+    removed=[]
+    original_custom={s.get('slot',i):s for i,s in enumerate(config.get('custom_sources',[]),9)}
+    def remove_custom(spec,reason,detail):
+        removed.append(prune_custom.removal(original_custom[spec['slot']],spec['slot'],reason,detail))
     excluded=slots.exclusions_for(config)
     checker.STATE['slot_specs']=specs
     checker.STATE['excluded_sources']=excluded
@@ -118,10 +123,17 @@ def run_job(repository, config_path, output):
     if continuous:
         pool=old_subscription.get('sources') or read_json(output/'latest.json',{}).get('results',[])
         pool=[s for s in pool if not s.get('custom') and (s.get('slot') or 1)<=8]
-        custom_urls={s['url'] for s in custom_specs}
         seeds=(slots.seed_sources(specs,pool,excluded) if specs else pool[:8])
-        if any(s.get('pinned') and s['url'] in custom_urls for s in seeds):raise ValueError('自添来源与固定槽位地址重复')
-        sources=custom_specs+[s for s in seeds+sources if s['url'] not in custom_urls]
+        automatic_urls={slots.url_key(s['url']) for s in seeds}
+        seen_custom=set();kept=[]
+        for spec in custom_specs:
+            key=slots.url_key(spec['url'])
+            if key in automatic_urls or key in seen_custom:
+                remove_custom(spec,'duplicate','地址与前八条或其他自添来源重复，自动删除')
+            else:kept.append(spec);seen_custom.add(key)
+        custom_specs=kept
+        checker.STATE['custom_specs']=custom_specs
+        sources=custom_specs+seeds+sources
     for source in sources:
         if not isinstance(source,dict):raise ValueError('公开来源必须包含 name 和 url')
         url=source['url'];parts=urlsplit(url)
@@ -143,7 +155,28 @@ def run_job(repository, config_path, output):
     checker.CANCEL.clear()
     checker.log(task,REFRESH_SCOPE if continuous else DEDUP_SCOPE)
     checker.run_subscription_checks(task)
+    initial=checker.subscription_results(task)
+    automatic=[s for s in initial if not s.get('custom')]
+    automatic_urls={slots.url_key(s['url']) for s in automatic}
+    automatic_contents={frozenset(s.get('fingerprints',[])) for s in automatic if s.get('fingerprints')}
+    retained_custom=[]
+    for spec in custom_specs:
+        source=next((s for s in task['sources'] if s.get('custom') and s['slot']==spec['slot']),None)
+        reason=None;detail=''
+        if slots.url_key(spec['url']) in automatic_urls:
+            reason='duplicate';detail='地址与本轮前八条重复，自动删除'
+        elif source and source.get('status')=='content_checked' and frozenset(source.get('fingerprints',[])) in automatic_contents:
+            reason='duplicate';detail='可解析节点内容与前八条完全相同，自动删除'
+        elif source and source.get('status')=='check_failed':
+            reason='unavailable';detail='下载或解析检查失败，自动删除且不补位：'+source.get('reason','')
+        if reason:
+            remove_custom(spec,reason,detail)
+            if source:source.update(status='removed',reason=detail)
+        else:retained_custom.append(spec)
+    custom_specs=retained_custom
+    if removed:prune_custom.save_local(config_path,removed)
     report=public_report(task,repository)
+    report['custom_removed']=removed
     selected=checker.subscription_results(task)
     if continuous:
         metadata=subscription.publish(selected,checker.VERIFIED_URIS,output.parent,old_subscription,
@@ -151,6 +184,7 @@ def run_job(repository, config_path, output):
                                       refresh_hours=settings['refresh_hours'],refresh_enabled=settings['refresh_enabled'],
                                       retain_previous=(slots.can_retain(old_subscription,specs,excluded,custom_specs) if specs else True)
                                       and old_subscription.get('node_count',0)<=settings['max_nodes'])
+        metadata['last_request']=config.get('refresh_request',0)
         write_json(output/'subscription.json',metadata)
         report['subscription']=metadata
         if specs:report['slots']=slots.report_slots(specs,task,selected)

@@ -2,7 +2,7 @@ name: 筛选公开订阅
 
 'on':
   schedule:
-    - cron: '37 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       maintenance_days:
@@ -27,6 +27,9 @@ name: 筛选公开订阅
       - 'site/sub.txt'
       - '**.md'
 
+env:
+  RADAR_CONTROL_URL: https://vpn-radar-console-beimux.evergreendrive1.chatgpt.site
+
 permissions:
   contents: write
   pages: write
@@ -43,6 +46,7 @@ jobs:
     timeout-minutes: 3
     permissions:
       contents: read
+      id-token: write
     outputs:
       run: ${{ steps.gate.outputs.run }}
     steps:
@@ -51,6 +55,8 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - name: 读取密码工作台设置
+        run: python3 control_client.py --fetch
       - name: 判断是否到刷新时间
         id: gate
         env:
@@ -78,6 +84,10 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: 验证检查和导出规则
         run: python -m unittest discover -s tests -v
+      - name: 验证两层密码和签名任务权限
+        run: node password-console/tests/security.test.mjs
+      - name: 读取最新密码工作台设置
+        run: python control_client.py --fetch
       - name: 搜索并核对公开订阅文件
         env:
           GH_READ_TOKEN: ${{ github.token }}
@@ -91,6 +101,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python control_client.py --cleanup
+          git restore -- config.json
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' pull --rebase --autostash origin main
           git add -A site/data/
           if [ -f site/sub.txt ] || git ls-files --error-unmatch site/sub.txt >/dev/null 2>&1; then git add -A site/sub.txt; fi
           if git diff --cached --quiet; then

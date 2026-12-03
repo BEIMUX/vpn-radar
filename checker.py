@@ -325,11 +325,12 @@ def discover(task):
         if not pinned and (url.rstrip('/') in deleted_urls or (repo and repo in deleted_repos and url not in active_urls)):return
         if digest(url.rstrip('/')) in SEEN_URLS or repo and digest(repo) in SEEN_REPOS:return
         if not pinned and repo and repo.split('/')[0] in blocked_owners:return
-        if url in seen:return
+        source_key=(url,custom)
+        if source_key in seen:return
         identity=repo or publisher or urllib.parse.urlsplit(url).hostname or name
         if not pinned and per_source.get(identity,0)>=3:return
         per_source[identity]=per_source.get(identity,0)+1
-        seen.add(url); sources.append(dict(name=name,url=url,page=page,updated=updated,repo=repo,
+        seen.add(source_key); sources.append(dict(name=name,url=url,page=page,updated=updated,repo=repo,
                                               publisher=identity,discovered_via=platform,file_ref=file_ref,slot=slot,pinned=pinned,custom=custom))
     for s in manual:
         add(s['name'],s['url'],s.get('page') or s['url'],s.get('updated'),
@@ -506,7 +507,7 @@ def record_subscription_check(task, source, check, fingerprints):
 def subscription_results(task):
     """Return at most eight automatic feeds plus independently managed custom feeds."""
     results=[]; custom=[];seen=set()
-    for source in task['sources']:
+    for source in sorted(task['sources'],key=lambda s:bool(s.get('custom'))):
         url=source.get('url')
         if source['status']!='content_checked' or source.get('format')!='URI / Base64':continue
         if task['settings'].get('continuous_subscription') and not VERIFIED_URIS.get(url):continue
@@ -528,6 +529,7 @@ def run_subscription_checks(task):
         pinned_slots={s['slot'] for s in specs or [] if s['mode']=='pinned'}
         preferred_limit=task['settings'].get('preferred_source_max_nodes',100)
         backups=[]
+        first_snapshots={}
         def accepted():
             return [s for s in task['sources'] if not s.get('custom') and s['status'] in ('content_checked','recheck')]
         def accept(source,backup=False):
@@ -578,7 +580,12 @@ def run_subscription_checks(task):
                 task['sources'].append(source)
                 persist()
             update(task, phase='第一次订阅核对：' + source['name'])
-            check, fingerprints = subscription_snapshot(source)
+            if source['url'] in first_snapshots:
+                check,fingerprints=copy.deepcopy(first_snapshots[source['url']])
+                check.update(bytes=0,reused_snapshot=True)
+            else:
+                check,fingerprints=subscription_snapshot(source)
+                first_snapshots[source['url']]=copy.deepcopy((check,fingerprints))
             record_subscription_check(task, source, check, fingerprints)
             if not check['parse_ok']:
                 source.update(status='check_failed', reason=check.get('error', '无法解析订阅'))
@@ -604,7 +611,7 @@ def run_subscription_checks(task):
                 source.update(status='duplicate', reason='节点内容与本轮其他来源相同')
                 update(task)
                 continue
-            seen_contents.add(content_key)
+            if not source.get('custom'):seen_contents.add(content_key)
             if not source.get('pinned') and source['total_nodes']>preferred_limit:
                 source.update(status='large_backup',selection_priority='backup',
                               reason=f'含 {source["total_nodes"]} 个节点，超过 {preferred_limit}，先列后备并继续查找小订阅')
