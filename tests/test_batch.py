@@ -85,15 +85,18 @@ class CredentialBoundaryTests(unittest.TestCase):
     def test_worker_contains_no_server_or_proxy_engine(self):
         for name in ('Engine','probe','free_port','ThreadingHTTPServer','subprocess'):
             self.assertFalse(hasattr(checker,name),name)
-    def test_workflow_is_public_standard_runner_with_six_hour_schedule(self):
+    def test_workflow_is_public_standard_runner_with_hourly_due_gate(self):
         import yaml
         workflow=yaml.safe_load((Path(__file__).resolve().parents[1]/'.github/workflows/check.yml').read_text())
-        self.assertEqual(workflow['on']['schedule'],[{'cron':'37 */6 * * *'}])
+        self.assertEqual(workflow['on']['schedule'],[{'cron':'37 * * * *'}])
         job=workflow['jobs']['check-and-publish']
         self.assertEqual(job['runs-on'],'ubuntu-24.04')
         self.assertEqual(job['timeout-minutes'],15)
         self.assertIn('private == false',job['if'])
         self.assertFalse(workflow['on']['workflow_dispatch']['inputs']['recheck']['default'])
+        self.assertEqual(job['needs'],'due')
+        self.assertIn("needs.due.outputs.run == 'true'",job['if'])
+        self.assertEqual(workflow['jobs']['due']['permissions'],{'contents':'read'})
 
     def test_publish_only_workflow_does_not_repeat_checks(self):
         import yaml

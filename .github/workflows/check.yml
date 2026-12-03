@@ -2,7 +2,7 @@ name: 筛选公开订阅
 
 'on':
   schedule:
-    - cron: '37 */6 * * *'
+    - cron: '37 * * * *'
   workflow_dispatch:
     inputs:
       maintenance_days:
@@ -37,8 +37,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check-and-publish:
+  due:
     if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - name: 读取最新设置
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: 判断是否到刷新时间
+        id: gate
+        env:
+          RADAR_EVENT: ${{ github.event_name }}
+        run: python3 schedule.py
+  check-and-publish:
+    needs: due
+    if: github.event.repository.private == false && needs.due.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -48,6 +68,7 @@ jobs:
       - name: 读取项目
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: main
           persist-credentials: false
       - name: 准备 Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -70,8 +91,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add site/data/
-          if [ -f site/sub.txt ]; then git add site/sub.txt; fi
+          git add -A site/data/
+          if [ -f site/sub.txt ] || git ls-files --error-unmatch site/sub.txt >/dev/null 2>&1; then git add -A site/sub.txt; fi
           if git diff --cached --quiet; then
             exit 0
           fi

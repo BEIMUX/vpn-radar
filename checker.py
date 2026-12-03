@@ -315,21 +315,25 @@ def discover(task):
     blocked_urls={h.get('url','').rstrip('/') for h in history+retained if h.get('url')}
     blocked_repos={h.get('repo') or repo_identity(h.get('url','')) for h in history+retained}
     blocked_owners={'nodesradar'}|{h['owner_name'].lower() for h in history if h.get('owner_name')}
-    def add(name,url,page,updated=None,platform='手动',publisher='',file_ref=None):
+    exclusions=STATE.get('excluded_sources',[])
+    deleted_urls={s['url'] for s in exclusions};deleted_repos={s['repo'] for s in exclusions if s['repo']}
+    active_urls={s['url'] for s in manual if s.get('slot')}
+    def add(name,url,page,updated=None,platform='手动',publisher='',file_ref=None,slot=None,pinned=False):
         if not url.startswith('https://') and not (platform=='手动' and url.startswith('http://')):return
         repo=repo_identity(url)
-        if url.rstrip('/') in blocked_urls or (repo and repo in blocked_repos): return
+        if not pinned and (url.rstrip('/') in blocked_urls or (repo and repo in blocked_repos)): return
+        if not pinned and (url.rstrip('/') in deleted_urls or (repo and repo in deleted_repos and url not in active_urls)):return
         if digest(url.rstrip('/')) in SEEN_URLS or repo and digest(repo) in SEEN_REPOS:return
-        if repo and repo.split('/')[0] in blocked_owners:return
+        if not pinned and repo and repo.split('/')[0] in blocked_owners:return
         if url in seen:return
         identity=repo or publisher or urllib.parse.urlsplit(url).hostname or name
         if per_source.get(identity,0)>=3:return
         per_source[identity]=per_source.get(identity,0)+1
         seen.add(url); sources.append(dict(name=name,url=url,page=page,updated=updated,repo=repo,
-                                              publisher=identity,discovered_via=platform,file_ref=file_ref))
+                                              publisher=identity,discovered_via=platform,file_ref=file_ref,slot=slot,pinned=pinned))
     for s in manual:
         add(s['name'],s['url'],s.get('page') or s['url'],s.get('updated'),
-            s.get('discovered_via','手动'),s.get('publisher',''),s.get('file_ref'))
+            s.get('discovered_via','手动'),s.get('publisher',''),s.get('file_ref'),s.get('slot'),s.get('pinned',False))
     for platform,language,repo in search_indexes(task,coverage):
         check_cancel()
         if len(scanned)>=min(42, max(12, settings['max_sources']*2)):break
@@ -373,7 +377,10 @@ def discover(task):
     for s in sources:groups.setdefault(s['publisher'],[]).append(s)
     update(task,discovery=dict(platforms=coverage,links=len(sources),publishers=len(groups)))
     log(task,f'发现 {len(sources)} 个公开候选地址，来自 {len(groups)} 个发布者')
-    return list(interleave(groups.values()))[:min(100,settings['max_sources']*4)]
+    ordered=list(interleave(groups.values()))
+    if STATE.get('slot_specs'):
+        ordered=[s for s in sources if s.get('slot')]+[s for s in ordered if not s.get('slot')]
+    return ordered[:min(100,settings['max_sources']*4)]
 
 def parse_date(value):
     if not value:return None
@@ -503,11 +510,11 @@ def subscription_results(task):
         url=source.get('url')
         if source['status']!='content_checked' or source.get('format')!='URI / Base64':continue
         if task['settings'].get('continuous_subscription') and not VERIFIED_URIS.get(url):continue
-        if task['settings'].get('maintenance_days') and not source.get('maintenance',{}).get('recent'):continue
+        if task['settings'].get('maintenance_days') and not source.get('pinned') and not source.get('maintenance',{}).get('recent'):continue
         if not url or url in seen:continue
         seen.add(url);results.append(source)
         if len(results)>=RESULT_LIMIT:break
-    return results
+    return sorted(results,key=lambda s:s.get('slot') or 9)
 
 def run_subscription_checks(task):
     """Public subscription HTTP checks only, with no proxy engine or node probes."""
@@ -517,12 +524,22 @@ def run_subscription_checks(task):
         pending = []
         seen_contents = set()
         maintenance_blocked = set()
+        specs=STATE.get('slot_specs')
+        pinned_slots={s['slot'] for s in specs or [] if s['mode']=='pinned'}
         for candidate in candidates:
             check_cancel()
             if not task['settings'].get('recheck',False) and len(subscription_results(task))>=RESULT_LIMIT:
                 break
             if len(task['sources']) >= task['settings']['max_sources']:
                 break
+            if specs:
+                occupied={s['slot'] for s in task['sources'] if s.get('slot') and s['status'] in ('content_checked','recheck')}
+                number=candidate.get('slot')
+                if number in occupied:continue
+                if not number:
+                    number=next((n for n in range(1,9) if n not in occupied|pinned_slots),None)
+                    if number is None:continue
+                    candidate=dict(candidate,slot=number)
             if task['bytes'] + 4 * 1024 * 1024 > task['settings']['budget_mb'] * 1024 * 1024:
                 log(task, '达到本次订阅下载流量上限，停止读取新候选')
                 break
@@ -547,7 +564,7 @@ def run_subscription_checks(task):
                 continue
             maintenance=maintenance_check(source,check,task['settings'].get('maintenance_days',30),maintenance_blocked)
             source['maintenance']=maintenance
-            if not maintenance['recent']:
+            if not maintenance['recent'] and not source.get('pinned'):
                 source.update(status='maintenance_filtered',reason=maintenance['reason'])
                 update(task)
                 log(task,f'维护筛选未通过：{source["name"]} · {source["reason"]}')
@@ -557,7 +574,7 @@ def run_subscription_checks(task):
                 update(task)
                 continue
             content_key = frozenset(fingerprints)
-            if content_key in seen_contents:
+            if content_key in seen_contents and not source.get('pinned'):
                 source.update(status='duplicate', reason='节点内容与本轮其他来源相同')
                 update(task)
                 continue
@@ -566,7 +583,8 @@ def run_subscription_checks(task):
                 source['status'] = 'recheck'
                 pending.append((source, set(fingerprints), time.monotonic() + task['settings']['interval']))
             else:
-                source.update(status='content_checked', reason='近期更新记录及下载、解析检查通过；节点在线率与速度未验证')
+                source.update(status='content_checked', reason=('用户固定来源下载、解析通过；维护日期见详情，节点未实测' if source.get('pinned')
+                              else '近期更新记录及下载、解析检查通过；节点在线率与速度未验证'))
             update(task)
             log(task, f'订阅可下载并解析：{source["name"]}，节点在线率未验证')
         for source, previous, next_check in pending:
@@ -597,7 +615,7 @@ def run_subscription_checks(task):
         checked_description = '两次可读取' if task['settings'].get('recheck', False) else '可读取'
         update(task, status='completed', finished=now(), next_round_at=None,
                result_limit=RESULT_LIMIT,result_ids=[source['id'] for source in results],
-               phase=f'订阅核对完成：返回 {count}/{RESULT_LIMIT} 条原生订阅，近期更新且{checked_description}；节点在线率与速度未验证')
+               phase=f'订阅核对完成：返回 {count}/{RESULT_LIMIT} 条原生订阅，{checked_description}；维护状态见详情，节点在线率与速度未验证')
     except InterruptedError:
         update(task, status='cancelled', finished=now(), next_round_at=None, phase='订阅核对已停止')
     except Exception as error:

@@ -10,6 +10,8 @@ import tempfile
 import uuid
 from urllib.parse import urlsplit
 import subscription
+import slots
+from schedule import refresh_settings
 
 DEDUP_SCOPE='交接摘要中已知公开来源＋本 GitHub 项目已展示的来源；原云端及本地私人历史未迁移，完整去重仍有缺口。'
 LIMITATION='仅核对订阅文件下载、格式与更新时间；节点在线率、速度、Shadowrocket 和 v2rayN 实际导入均未验证。'
@@ -51,12 +53,12 @@ def settings_for(config, environ):
     if not isinstance(continuous,bool):raise ValueError('自动订阅设置必须为布尔值')
     maximum=integer(config.get('max_nodes',1000),1,5000,'合并节点上限')
     return dict(maintenance_days=days,max_sources=count,recheck=recheck,interval=300,budget_mb=1024,
-                continuous_subscription=continuous,max_nodes=maximum)
+                continuous_subscription=continuous,max_nodes=maximum,**refresh_settings(config))
 
 
 def safe_source(source):
     allowed=('id','name','url','page','repo','discovered_via','status','format','total_nodes',
-             'unsupported','maintenance','checks','shadowrocket','v2rayn','reason','change','fetched','file_ref')
+             'unsupported','maintenance','checks','shadowrocket','v2rayn','reason','change','fetched','file_ref','slot','pinned')
     item={key:copy.deepcopy(source[key]) for key in allowed if key in source}
     # Never export normalized node configs, credentials, raw feed text or fingerprints.
     item.update(node_online_rate=None,download_mbps=None)
@@ -97,6 +99,10 @@ def run_job(repository, config_path, output):
     seen_urls=valid_hashes(seen.get('urls',[]));seen_repos=valid_hashes(seen.get('repos',[]))
     seen_nodes=valid_hashes(seen.get('nodes',[]))
     continuous=settings['continuous_subscription']
+    specs=slots.specs_for(config) if continuous else None
+    excluded=slots.exclusions_for(config)
+    checker.STATE['slot_specs']=specs
+    checker.STATE['excluded_sources']=excluded
     checker.SEEN_URLS=set() if continuous else seen_urls.copy()
     checker.SEEN_REPOS=set() if continuous else seen_repos.copy()
     checker.SEEN_NODES=set() if continuous else seen_nodes.copy()
@@ -107,14 +113,14 @@ def run_job(repository, config_path, output):
     if not isinstance(sources,list) or len(sources)>100:raise ValueError('公开来源最多 100 条')
     if continuous:
         pool=old_subscription.get('sources') or read_json(output/'latest.json',{}).get('results',[])
-        sources=sources+pool[:8]
+        sources=(slots.seed_sources(specs,pool,excluded) if specs else [])+sources+(pool[:8] if not specs else [])
     for source in sources:
         if not isinstance(source,dict):raise ValueError('公开来源必须包含 name 和 url')
         url=source['url'];parts=urlsplit(url)
         if parts.scheme not in ('http','https') or not parts.hostname or parts.username or parts.password or parts.port not in (None,80,443):
             raise ValueError('公开来源必须是 HTTP(S) 地址，端口限 80/443')
         # Resolve and validate each host during its own download, so one dead pool URL cannot abort all sources.
-        loaded={k:copy.deepcopy(source[k]) for k in ('file_ref','discovered_via','updated','page') if k in source}
+        loaded={k:copy.deepcopy(source[k]) for k in ('file_ref','discovered_via','updated','page','slot','pinned') if k in source}
         loaded.update(name=str(source.get('name') or '公开来源')[:100],url=url)
         loaded.setdefault('page',url)
         checker.STATE['sources'].append(loaded)
@@ -133,9 +139,12 @@ def run_job(repository, config_path, output):
     selected=checker.subscription_results(task)
     if continuous:
         metadata=subscription.publish(selected,checker.VERIFIED_URIS,output.parent,old_subscription,
-                                      settings['max_nodes'],checker.now(),repository)
+                                      settings['max_nodes'],checker.now(),repository,
+                                      refresh_hours=settings['refresh_hours'],refresh_enabled=settings['refresh_enabled'],
+                                      retain_previous=slots.can_retain(old_subscription,specs,excluded) if specs else True)
         write_json(output/'subscription.json',metadata)
         report['subscription']=metadata
+        if specs:report['slots']=slots.report_slots(specs,task,selected)
     prior_nodes=[h for h in seen.get('nodes',[]) if h in seen_nodes]
     new_nodes=[]
     for source in selected:
