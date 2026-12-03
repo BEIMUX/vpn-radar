@@ -31,7 +31,7 @@ export function validConfig(config){
 const stable=value=>JSON.stringify(value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,JSON.parse(stable(value[k]))])):Array.isArray(value)?value.map(v=>JSON.parse(stable(v))):value);
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 export async function configEntryHash(value){return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(stable(value)))))}
-export async function verifyGithubOIDC(token,audience,fetcher=fetch,now=Date.now()){
+export async function verifyGithubOIDC(token,audience,fetcher=(...args)=>globalThis.fetch(...args),now=Date.now()){
  try{
   if(!token){console.warn('radar-task-auth: missing-signature');return false}
   if(token.length>16000)return false;const [h,p,signature]=token.split('.');const header=JSON.parse(new TextDecoder().decode(unb64(h))),claims=JSON.parse(new TextDecoder().decode(unb64(p)));
@@ -41,13 +41,13 @@ export async function verifyGithubOIDC(token,audience,fetcher=fetch,now=Date.now
   const response=await fetcher('https://token.actions.githubusercontent.com/.well-known/jwks',{redirect:'error'});if(!response.ok){console.warn('radar-task-auth: jwks-http-'+response.status);return false;}
   const jwk=(await response.json()).keys.find(k=>k.kid===header.kid&&k.kty==='RSA');if(!jwk){console.warn('radar-task-auth: key-not-found');return false;}
   const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);const valid=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,unb64(signature),encoder.encode(h+'.'+p));if(!valid)console.warn('radar-task-auth: signature-mismatch');return valid;
- }catch(error){console.warn('radar-task-auth: exception',error.name);return false}
+ }catch(error){console.warn('radar-task-auth: exception',error.name,String(error.message).replace(/[A-Za-z0-9_-]{100,}/g,'[redacted]').slice(0,200));return false}
 }
 async function state(env){const row=await env.DB.prepare('SELECT value FROM radar_state WHERE key = ?').bind('settings').first();return row?{value:JSON.parse(row.value),raw:row.value}:{value:null,raw:null}}
 async function update(env,old,next){const result=await env.DB.prepare('UPDATE radar_state SET value = ? WHERE key = ? AND value = ?').bind(JSON.stringify(next),'settings',old.raw).run();return result.meta?.changes===1}
 const configResponse=settings=>({sha:settings.revision,content:btoa(Array.from(encoder.encode(JSON.stringify(settings.config,null,2)+'\n'),b=>String.fromCharCode(b)).join(''))});
 function safe(response){const headers=new Headers(response.headers);headers.set('cache-control','no-store');headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");return new Response(response.body,{status:response.status,headers})}
-export async function handle(req,env,assets,fetcher=fetch){
+export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(...args)){
  try{
   const u=new URL(req.url),path=u.pathname;
   if(req.method!=='GET'&&!path.startsWith('/api/worker/')&&req.headers.get('origin')!==u.origin)return safe(json({error:'拒绝跨站操作'},403));
