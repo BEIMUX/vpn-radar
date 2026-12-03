@@ -94,3 +94,13 @@ class CredentialBoundaryTests(unittest.TestCase):
         self.assertEqual(job['timeout-minutes'],15)
         self.assertIn('private == false',job['if'])
         self.assertFalse(workflow['on']['workflow_dispatch']['inputs']['recheck']['default'])
+
+    def test_publish_only_workflow_does_not_repeat_checks(self):
+        import yaml
+        workflow=yaml.safe_load((Path(__file__).resolve().parents[1]/'.github/workflows/publish.yml').read_text())
+        self.assertEqual(set(workflow['on']),{'workflow_dispatch'})
+        self.assertEqual(workflow['permissions']['contents'],'read')
+        job=workflow['jobs']['publish']
+        self.assertEqual(job['runs-on'],'ubuntu-24.04')
+        self.assertIn('private == false',job['if'])
+        self.assertTrue(all('run' not in step for step in job['steps']))
