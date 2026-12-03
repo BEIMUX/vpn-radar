@@ -85,10 +85,10 @@ class CredentialBoundaryTests(unittest.TestCase):
     def test_worker_contains_no_server_or_proxy_engine(self):
         for name in ('Engine','probe','free_port','ThreadingHTTPServer','subprocess'):
             self.assertFalse(hasattr(checker,name),name)
-    def test_workflow_is_public_standard_runner_without_schedule(self):
+    def test_workflow_is_public_standard_runner_with_six_hour_schedule(self):
         import yaml
         workflow=yaml.safe_load((Path(__file__).resolve().parents[1]/'.github/workflows/check.yml').read_text())
-        self.assertNotIn('schedule',workflow['on'])
+        self.assertEqual(workflow['on']['schedule'],[{'cron':'37 */6 * * *'}])
         job=workflow['jobs']['check-and-publish']
         self.assertEqual(job['runs-on'],'ubuntu-24.04')
         self.assertEqual(job['timeout-minutes'],15)

@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 import yaml
+from subscription import exportable_entries
 
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('RADAR_DATA_DIR',str(ROOT/'.run-data')))
@@ -22,6 +23,7 @@ DEFAULTS=dict(max_sources=24,budget_mb=1024,maintenance_days=7,recheck=False,int
 SEEN_URLS=set()
 SEEN_REPOS=set()
 SEEN_NODES=set()
+VERIFIED_URIS={}
 
 
 HISTORICAL = [
@@ -325,7 +327,9 @@ def discover(task):
         per_source[identity]=per_source.get(identity,0)+1
         seen.add(url); sources.append(dict(name=name,url=url,page=page,updated=updated,repo=repo,
                                               publisher=identity,discovered_via=platform,file_ref=file_ref))
-    for s in manual: add(s['name'],s['url'],s.get('page') or s['url'])
+    for s in manual:
+        add(s['name'],s['url'],s.get('page') or s['url'],s.get('updated'),
+            s.get('discovered_via','手动'),s.get('publisher',''),s.get('file_ref'))
     for platform,language,repo in search_indexes(task,coverage):
         check_cancel()
         if len(scanned)>=min(42, max(12, settings['max_sources']*2)):break
@@ -460,12 +464,15 @@ def maintenance_check(source, check, days, blocked=None):
 def subscription_snapshot(source):
     """Download and parse an intentionally public feed; never connect to nodes."""
     check = dict(started=now(), download_ok=False, parse_ok=False)
+    VERIFIED_URIS.pop(source['url'],None)
     try:
         text, headers = fetch(source['url'])
         check.update(download_ok=True, bytes=len(text.encode('utf-8')))
         entries, fmt, rejected = parse_subscription(text)
+        VERIFIED_URIS[source['url']]=exportable_entries(entries)
         fingerprints = sorted(entry['fingerprint'] for entry in entries)
         check.update(parse_ok=True, nodes=len(entries), unsupported=rejected,
+                     exportable_nodes=len(VERIFIED_URIS[source['url']]),
                      format=fmt, content_hash=digest(text),
                      last_modified=next((v for k,v in headers.items() if k.lower()=='last-modified'),None),
                      node_online_rate=None, download_mbps=None)
@@ -495,6 +502,7 @@ def subscription_results(task):
     for source in task['sources']:
         url=source.get('url')
         if source['status']!='content_checked' or source.get('format')!='URI / Base64':continue
+        if task['settings'].get('continuous_subscription') and not VERIFIED_URIS.get(url):continue
         if task['settings'].get('maintenance_days') and not source.get('maintenance',{}).get('recent'):continue
         if not url or url in seen:continue
         seen.add(url);results.append(source)
@@ -531,6 +539,10 @@ def run_subscription_checks(task):
             record_subscription_check(task, source, check, fingerprints)
             if not check['parse_ok']:
                 source.update(status='check_failed', reason=check.get('error', '无法解析订阅'))
+                update(task)
+                continue
+            if task['settings'].get('continuous_subscription') and not VERIFIED_URIS.get(source['url']):
+                source.update(status='check_failed',reason='没有可汇总的受支持原生公网节点')
                 update(task)
                 continue
             maintenance=maintenance_check(source,check,task['settings'].get('maintenance_days',30),maintenance_blocked)

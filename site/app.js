@@ -9,17 +9,24 @@ let latest, tasks=[], selected='', loading=false, rendered='';
 const expanded=new Set();
 function toast(value){$('toast').textContent=value;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,4500)}
 function returned(task){const seen=new Set();return (task?.results||[]).filter(s=>{if(s.status!=='content_checked'||s.format!=='URI / Base64'||s.maintenance?.recent!==true||safeLink(s.url)==='#'||seen.has(s.url))return false;seen.add(s.url);return true}).slice(0,8)}
-async function copyText(value){try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(value);toast('已复制候选订阅；节点尚未实测')}catch{const d=$('copy-dialog');$('copy-text').value=value;if(!d.open)d.showModal();$('copy-text').focus();$('copy-text').select();$('copy-text').setSelectionRange(0,value.length)}}
+async function copyText(value,message='已复制候选订阅；节点尚未实测'){try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(value);toast(message)}catch{const d=$('copy-dialog');$('copy-text').value=value;if(!d.open)d.showModal();$('copy-text').focus();$('copy-text').select();$('copy-text').setSelectionRange(0,value.length)}}
 $('repository').href=`https://github.com/${REPOSITORY}`;
 $('start').href=WORKFLOW;
 $('config').href=`https://github.com/${REPOSITORY}/edit/main/config.json`;
 $('close-copy').addEventListener('click',()=>$('copy-dialog').close());
 $('copy-all').addEventListener('click',()=>{const values=returned(currentTask()).map(s=>s.url);if(values.length)copyText(values.join('\n'))});
+$('subscription-url').value=new URL('./sub.txt',location.href).href;
+$('copy-subscription').addEventListener('click',()=>copyText($('subscription-url').value,'已复制自动订阅链接'));
 $('refresh').addEventListener('click',()=>refresh(true));
 $('history').addEventListener('change',()=>{selected=$('history').value;render(true)});
 function currentTask(){return tasks.find(t=>t.id===selected)||latest}
 function sourceDetails(source){return `<p class="detail-copy">检查时间：${esc(date(source.fetched))}<br>维护证据：${esc(source.maintenance?.evidence||'未确认')}<br>${esc(source.maintenance?.reason||source.reason||'')}<br>可解析 ${Number(source.total_nodes||0)} 个，不支持 ${Number(source.unsupported||0)} 个</p>${(source.checks||[]).map((c,i)=>`<p class="check-line">第 ${i+1} 次：${c.parse_ok?'下载和解析通过':'未通过'} · ${esc(date(c.started))}${c.error?`<br>${esc(c.error)}`:''}</p>`).join('')}<p class="detail-copy">节点在线率：未验证<br>节点下载速度：未验证<br>Shadowrocket：${esc(source.shadowrocket||'实际导入未验证')}<br>v2rayN：${esc(source.v2rayn||'实际导入未验证')}</p>${source.reason?`<p class="detail-copy">${esc(source.reason)}</p>`:''}${source.change?`<p class="detail-copy">复查时新增 ${Number(source.change.added||0)} 个，移除 ${Number(source.change.removed||0)} 个节点。</p>`:''}<a href="${esc(safeLink(source.page||source.url))}" target="_blank" rel="noopener noreferrer">来源页面 ↗</a>`}
 function render(force=false){
+ const sub=latest?.subscription;
+ $('copy-subscription').disabled=!sub?.node_count;
+ $('subscription-status').textContent=({updated:'已自动生成',retained:'保留上次内容',no_data:'暂无内容'})[sub?.status]||'等待生成';
+ $('subscription-status').className='badge '+(sub?.status==='updated'?'pass':'');
+ $('subscription-summary').textContent=sub?.node_count?`合并 ${sub.source_count} 个来源 · ${sub.node_count} 个去重节点（上限 ${sub.node_limit}）。上次成功更新：${date(sub.last_successful_update)}。最近尝试：${date(sub.last_attempt)}。${sub.status==='retained'?'本轮未取得新内容，链接仍提供上次结果。':''}`:'自动订阅尚未生成，请查看最近任务状态。';
  const task=currentTask();const key=[task?.id,task?.finished,task?.status,task?.phase].join(':');if(!force&&key===rendered)return;rendered=key;
  const sources=returned(task);$('returned').textContent=`${sources.length}/8`;$('count').textContent=`${sources.length}/8`;$('copy-all').textContent=`复制全部 (${sources.length})`;$('copy-all').disabled=!sources.length;
  $('inspected').textContent=task?.audit?.length??'—';$('maintenance').textContent=`${task?.settings?.maintenance_days||7} 天`;$('method').textContent=task?.settings?.recheck?'两次检查':'单次检查';$('downloaded').textContent=`订阅下载 ${(Number(task?.bytes||0)/1048576).toFixed(1)} MB`;

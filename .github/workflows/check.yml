@@ -1,6 +1,8 @@
 name: 筛选公开订阅
 
 'on':
+  schedule:
+    - cron: '37 */6 * * *'
   workflow_dispatch:
     inputs:
       maintenance_days:
@@ -22,6 +24,7 @@ name: 筛选公开订阅
     branches: [main]
     paths-ignore:
       - 'site/data/**'
+      - 'site/sub.txt'
       - '**.md'
 
 permissions:
@@ -67,7 +70,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add site/data/latest.json site/data/history.json site/data/seen.json
+          git add site/data/
+          if [ -f site/sub.txt ]; then git add site/sub.txt; fi
           if git diff --cached --quiet; then
             exit 0
           fi
