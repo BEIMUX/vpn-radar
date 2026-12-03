@@ -38,7 +38,7 @@ export async function verifyGithubOIDC(token,audience,fetcher=(...args)=>globalT
   if(header.alg!=='RS256'||typeof header.kid!=='string')return false;
   const seconds=now/1000;if(![claims.exp,claims.iat,claims.nbf].every(Number.isFinite)||claims.exp>seconds+600){console.warn('radar-task-auth: invalid-time',{now:seconds,iat:claims.iat,nbf:claims.nbf,exp:claims.exp});return false;}if(claims.iss!=='https://token.actions.githubusercontent.com'||claims.aud!==audience||claims.exp<=seconds||claims.nbf>seconds+30||claims.iat>seconds+30||claims.iat<seconds-600){console.warn('radar-task-auth: claim-time-or-audience',{now:seconds,iat:claims.iat,exp:claims.exp,aud:claims.aud,expected:audience});return false;}
   if(claims.repository!==REPOSITORY||String(claims.repository_id)!=='1482313861'||claims.ref!=='refs/heads/main'||claims.workflow_ref!==REPOSITORY+'/.github/workflows/check.yml@refs/heads/main'||!['push','schedule','workflow_dispatch'].includes(claims.event_name))return false;
-  const response=await fetcher('https://token.actions.githubusercontent.com/.well-known/jwks',{redirect:'error'});if(!response.ok){console.warn('radar-task-auth: jwks-http-'+response.status);return false;}
+  const response=await fetcher('https://token.actions.githubusercontent.com/.well-known/jwks',{redirect:'manual'});if(!response.ok){console.warn('radar-task-auth: jwks-http-'+response.status);return false;}
   const jwk=(await response.json()).keys.find(k=>k.kid===header.kid&&k.kty==='RSA');if(!jwk){console.warn('radar-task-auth: key-not-found');return false;}
   const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);const valid=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,unb64(signature),encoder.encode(h+'.'+p));if(!valid)console.warn('radar-task-auth: signature-mismatch');return valid;
  }catch(error){console.warn('radar-task-auth: exception',error.name,String(error.message).replace(/[A-Za-z0-9_-]{100,}/g,'[redacted]').slice(0,200));return false}
@@ -73,7 +73,7 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
   if(path==='/api/setup'&&req.method==='POST'){
    if(settings)return safe(json({error:'已完成初始化'},409));
    const data=await body(req,10000);if(typeof data.setup_key!=='string'||!same(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(data.setup_key))),unb64(env.SETUP_HASH)))return safe(json({error:'首次设置链接无效，请使用聊天中提供的专属链接'},403));if(typeof data.view_password!=='string'||typeof data.manage_password!=='string'||data.view_password.length<8||data.manage_password.length<8||data.view_password===data.manage_password)throw Error('请填写两个不同且至少 8 位的密码');
-   const initialResponse=await fetcher('https://raw.githubusercontent.com/BEIMUX/vpn-radar/main/config.json?setup='+Date.now(),{redirect:'error',headers:{'cache-control':'no-cache'}});if(!initialResponse.ok)throw Error('暂时无法读取现有设置，请稍后重试');const initialConfig=validConfig(await initialResponse.json());
+   const initialResponse=await fetcher('https://raw.githubusercontent.com/BEIMUX/vpn-radar/main/config.json?setup='+Date.now(),{redirect:'manual',headers:{'cache-control':'no-cache'}});if(!initialResponse.ok)throw Error('暂时无法读取现有设置，请稍后重试');const initialConfig=validConfig(await initialResponse.json());
    const viewSalt=random(16),manageSalt=random(16);const value={version:1,view_salt:viewSalt,view_hash:b64(await passwordHash(data.view_password,viewSalt)),manage_salt:manageSalt,manage_hash:b64(await passwordHash(data.manage_password,manageSalt)),revision:random(18),config:{...initialConfig,refresh_request:Date.now()}};
    const written=await env.DB.prepare('INSERT OR IGNORE INTO radar_state (key,value) VALUES (?,?)').bind('settings',JSON.stringify(value)).run();if(written.meta?.changes===0)return safe(json({error:'已被初始化，请登录'},409));return safe(json({ok:true,next:'/login'}));
   }
@@ -106,7 +106,7 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
   }
   if(req.method!=='GET')return safe(json({error:'不支持此操作'},405));
   if(path.startsWith('/data/')&&/^\/data\/(latest|history|subscription)\.json$/.test(path)){
-   const result=await fetcher(ORIGIN+path.slice(1),{redirect:'error',headers:{'cache-control':'no-cache'}});if(!result.ok)return safe(json({error:'暂时无法读取已发布结果'},502));return safe(new Response(result.body,{headers:{'content-type':'application/json; charset=utf-8'}}));
+   const result=await fetcher(ORIGIN+path.slice(1),{redirect:'manual',headers:{'cache-control':'no-cache'}});if(!result.ok)return safe(json({error:'暂时无法读取已发布结果'},502));return safe(new Response(result.body,{headers:{'content-type':'application/json; charset=utf-8'}}));
   }
   if(path==='/runtime.js')return safe(new Response(assets['runtime.js'],{headers:{'content-type':'text/javascript'}}));
   const file=path==='/'?'index.html':path.slice(1);if(Object.hasOwn(assets,file))return safe(new Response(assets[file],{headers:{'content-type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript':'text/css'}}));
