@@ -10,7 +10,7 @@ import json
 import os
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit, unquote,quote
-from slots import CIRCLES,SLOT_COUNT
+from slots import circle
 
 
 def insecure_key(key):
@@ -48,22 +48,22 @@ def exportable_entries(entries):
 
 
 def prefix_name(raw,number,fingerprint):
-    prefix=CIRCLES[number-1]+' '
+    prefix=circle(number)+' '
     if raw.lower().startswith('vmess://'):
         value=raw.split('://',1)[1]
         data=json.loads(base64.urlsafe_b64decode(value+'='*(-len(value)%4)))
         name=str(data.get('ps') or '节点 '+fingerprint[:8])
-        data['ps']=prefix+re.sub(r'^[①②③④⑤⑥⑦⑧]\s*','',name)
+        data['ps']=prefix+re.sub(r'^[①-⑳㉑-㉟㊱-㊿]\s*','',name)
         return 'vmess://'+base64.b64encode(json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()).decode()
     parts=urlsplit(raw)
     name=unquote(parts.fragment) or '节点 '+fingerprint[:8]
-    name=prefix+re.sub(r'^[①②③④⑤⑥⑦⑧]\s*','',name)
+    name=prefix+re.sub(r'^[①-⑳㉑-㉟㊱-㊿]\s*','',name)
     return urlunsplit((parts.scheme,parts.netloc,parts.path,parts.query,quote(name,safe='')))
 
 
 def combine(sources, snapshots, limit):
     """Give each source an equal turn; never let a large source fill the feed."""
-    groups=[(dict(s,slot=s.get('slot') or i),sorted(snapshots.get(s['url'],[]),key=lambda e:e['fingerprint'])) for i,s in enumerate(sources[:SLOT_COUNT],1)]
+    groups=[(dict(s,slot=s.get('slot') or i),sorted(snapshots.get(s['url'],[]),key=lambda e:e['fingerprint'])) for i,s in enumerate(sources,1)]
     seen=set();lines=[];contributors=set();position=0
     while len(lines)<limit and any(position<len(entries) for _,entries in groups):
         for source,entries in groups:
@@ -88,7 +88,7 @@ def publish(sources, snapshots, site, previous, limit, timestamp, repository,ref
     if content:
         site.mkdir(parents=True,exist_ok=True)
         temp=path.with_suffix('.tmp');temp.write_text(content,encoding='ascii');temp.replace(path)
-        fields=('name','url','page','repo','discovered_via','file_ref','updated','slot','pinned')
+        fields=('name','url','page','repo','discovered_via','file_ref','updated','slot','pinned','custom')
         metadata.update(status='updated',last_successful_update=timestamp,source_count=len(contributors),node_count=count,
                         content_sha256=hashlib.sha256(content.encode()).hexdigest(),
                         sources=[{k:s[k] for k in fields if k in s} for s in contributors])
@@ -100,5 +100,5 @@ def publish(sources, snapshots, site, previous, limit, timestamp, repository,ref
             if key in previous:metadata[key]=previous[key]
         metadata.update(status='retained' if path.exists() and previous.get('node_count') else 'no_data',
                         reason=('本轮没有可汇总的近期原生订阅；继续保留上次成功内容。' if retain_previous
-                                else '本轮没有可汇总内容；已清除用户删除或替换前的旧订阅，请等待后续刷新。'))
+                                else '本轮没有可汇总内容；旧文件不再符合当前来源或节点上限设置，已清除，请等待后续刷新。'))
     return metadata

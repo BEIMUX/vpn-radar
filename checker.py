@@ -8,7 +8,6 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 import yaml
 from subscription import exportable_entries
-from slots import SLOT_COUNT
 
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('RADAR_DATA_DIR',str(ROOT/'.run-data')))
@@ -17,7 +16,7 @@ STATE_FILE=DATA/'state.json'
 LOCK=threading.RLock()
 CANCEL=threading.Event()
 DEADLINE=time.monotonic()+12*60
-RESULT_LIMIT=SLOT_COUNT
+RESULT_LIMIT=8
 SEARCH_VERSION=2
 QUALITY_VERSION=2
 DEFAULTS=dict(max_sources=24,budget_mb=1024,maintenance_days=7,recheck=False,interval=300)
@@ -319,7 +318,7 @@ def discover(task):
     exclusions=STATE.get('excluded_sources',[])
     deleted_urls={s['url'] for s in exclusions};deleted_repos={s['repo'] for s in exclusions if s['repo']}
     active_urls={s['url'] for s in manual if s.get('slot')}
-    def add(name,url,page,updated=None,platform='手动',publisher='',file_ref=None,slot=None,pinned=False):
+    def add(name,url,page,updated=None,platform='手动',publisher='',file_ref=None,slot=None,pinned=False,custom=False):
         if not url.startswith('https://') and not (platform=='手动' and url.startswith('http://')):return
         repo=repo_identity(url)
         if not pinned and (url.rstrip('/') in blocked_urls or (repo and repo in blocked_repos)): return
@@ -328,13 +327,13 @@ def discover(task):
         if not pinned and repo and repo.split('/')[0] in blocked_owners:return
         if url in seen:return
         identity=repo or publisher or urllib.parse.urlsplit(url).hostname or name
-        if per_source.get(identity,0)>=3:return
+        if not pinned and per_source.get(identity,0)>=3:return
         per_source[identity]=per_source.get(identity,0)+1
         seen.add(url); sources.append(dict(name=name,url=url,page=page,updated=updated,repo=repo,
-                                              publisher=identity,discovered_via=platform,file_ref=file_ref,slot=slot,pinned=pinned))
+                                              publisher=identity,discovered_via=platform,file_ref=file_ref,slot=slot,pinned=pinned,custom=custom))
     for s in manual:
         add(s['name'],s['url'],s.get('page') or s['url'],s.get('updated'),
-            s.get('discovered_via','手动'),s.get('publisher',''),s.get('file_ref'),s.get('slot'),s.get('pinned',False))
+            s.get('discovered_via','手动'),s.get('publisher',''),s.get('file_ref'),s.get('slot'),s.get('pinned',False),s.get('custom',False))
     for platform,language,repo in search_indexes(task,coverage):
         check_cancel()
         if len(scanned)>=min(42, max(12, settings['max_sources']*2)):break
@@ -380,8 +379,8 @@ def discover(task):
     log(task,f'发现 {len(sources)} 个公开候选地址，来自 {len(groups)} 个发布者')
     ordered=list(interleave(groups.values()))
     if STATE.get('slot_specs'):
-        ordered=[s for s in sources if s.get('slot')]+[s for s in ordered if not s.get('slot')]
-    return ordered[:min(100,settings['max_sources']*4)]
+        ordered=sorted([s for s in sources if s.get('slot')],key=lambda s:not s.get('custom'))+[s for s in ordered if not s.get('slot')]
+    return [s for s in ordered if s.get('custom')]+[s for s in ordered if not s.get('custom')][:min(100,settings['max_sources']*4)]
 
 def parse_date(value):
     if not value:return None
@@ -505,40 +504,66 @@ def record_subscription_check(task, source, check, fingerprints):
         persist()
 
 def subscription_results(task):
-    """Return at most five distinct native feed URLs; audit records stay intact."""
-    results=[]; seen=set()
+    """Return at most eight automatic feeds plus independently managed custom feeds."""
+    results=[]; custom=[];seen=set()
     for source in task['sources']:
         url=source.get('url')
         if source['status']!='content_checked' or source.get('format')!='URI / Base64':continue
         if task['settings'].get('continuous_subscription') and not VERIFIED_URIS.get(url):continue
         if task['settings'].get('maintenance_days') and not source.get('pinned') and not source.get('maintenance',{}).get('recent'):continue
         if not url or url in seen:continue
-        seen.add(url);results.append(source)
-        if len(results)>=RESULT_LIMIT:break
-    return sorted(results,key=lambda s:s.get('slot') or (RESULT_LIMIT+1))
+        if source.get('custom'):custom.append(source);seen.add(url)
+        elif len(results)<RESULT_LIMIT:results.append(source);seen.add(url)
+    return sorted(results,key=lambda s:s.get('slot') or 9)+sorted(custom,key=lambda s:s['slot'])
 
 def run_subscription_checks(task):
     """Public subscription HTTP checks only, with no proxy engine or node probes."""
     try:
         update(task, status='running', phase='搜索公开订阅；节点在线率未验证')
-        candidates = discover(task)
+        candidates = sorted(discover(task),key=lambda s:not s.get('custom'))
         pending = []
         seen_contents = set()
         maintenance_blocked = set()
         specs=STATE.get('slot_specs')
         pinned_slots={s['slot'] for s in specs or [] if s['mode']=='pinned'}
+        preferred_limit=task['settings'].get('preferred_source_max_nodes',100)
+        backups=[]
+        def accepted():
+            return [s for s in task['sources'] if not s.get('custom') and s['status'] in ('content_checked','recheck')]
+        def accept(source,backup=False):
+            if not source.get('custom') and len(accepted())>=RESULT_LIMIT:return False
+            if specs and not source.get('custom'):
+                occupied={s['slot'] for s in accepted()}
+                number=source.get('slot')
+                if number in occupied or not number or (number in pinned_slots and not source.get('pinned')):
+                    number=next((n for n in range(1,RESULT_LIMIT+1) if n not in occupied|pinned_slots),None)
+                if number is None:return False
+                source['slot']=number
+            source['selection_priority']='pinned' if source.get('pinned') else 'backup' if backup else 'preferred'
+            description=('用户固定来源' if source.get('pinned') else f'小订阅优先（不超过 {preferred_limit} 节点）' if not backup
+                         else f'大订阅后备（超过 {preferred_limit} 节点），小订阅不足时补充')
+            if task['settings'].get('recheck',False):
+                source['status']='recheck'
+                pending.append((source,set(source['fingerprints']),time.monotonic()+task['settings']['interval']))
+            else:source.update(status='content_checked',reason=description+'；下载、解析通过，维护状态见详情；节点未实测')
+            return True
+        def fill_backups():
+            for source in sorted(backups,key=lambda s:s['total_nodes']):
+                if source['status']!='large_backup':continue
+                if len(accepted())>=RESULT_LIMIT:break
+                accept(source,backup=True)
         for candidate in candidates:
             check_cancel()
-            if not task['settings'].get('recheck',False) and len(subscription_results(task))>=RESULT_LIMIT:
+            if not candidate.get('custom') and len(accepted())>=RESULT_LIMIT:
                 break
-            if len(task['sources']) >= task['settings']['max_sources']:
+            if not candidate.get('custom') and sum(not s.get('custom') for s in task['sources']) >= task['settings']['max_sources']:
                 break
-            if specs:
+            if specs and not candidate.get('custom'):
                 occupied={s['slot'] for s in task['sources'] if s.get('slot') and s['status'] in ('content_checked','recheck')}
                 number=candidate.get('slot')
                 if number in occupied:continue
                 if not number:
-                    number=next((n for n in range(1,RESULT_LIMIT+1) if n not in occupied|pinned_slots),None)
+                    number=next((n for n in range(1,9) if n not in occupied|pinned_slots),None)
                     if number is None:continue
                     candidate=dict(candidate,slot=number)
             if task['bytes'] + 4 * 1024 * 1024 > task['settings']['budget_mb'] * 1024 * 1024:
@@ -580,14 +605,16 @@ def run_subscription_checks(task):
                 update(task)
                 continue
             seen_contents.add(content_key)
-            if task['settings'].get('recheck', False):
-                source['status'] = 'recheck'
-                pending.append((source, set(fingerprints), time.monotonic() + task['settings']['interval']))
+            if not source.get('pinned') and source['total_nodes']>preferred_limit:
+                source.update(status='large_backup',selection_priority='backup',
+                              reason=f'含 {source["total_nodes"]} 个节点，超过 {preferred_limit}，先列后备并继续查找小订阅')
+                backups.append(source)
             else:
-                source.update(status='content_checked', reason=('用户固定来源下载、解析通过；维护日期见详情，节点未实测' if source.get('pinned')
-                              else '近期更新记录及下载、解析检查通过；节点在线率与速度未验证'))
+                accept(source)
             update(task)
             log(task, f'订阅可下载并解析：{source["name"]}，节点在线率未验证')
+        fill_backups()
+        update(task)
         for source, previous, next_check in pending:
             check_cancel()
             wait = max(0, next_check - time.monotonic())
@@ -612,13 +639,14 @@ def run_subscription_checks(task):
                 source.update(status='check_failed', reason='第二次核对失败：' + check.get('error', '无法解析'))
             update(task)
         results=subscription_results(task)
-        count=len(results)
+        count=sum(not s.get('custom') for s in results)
         checked_description = '两次可读取' if task['settings'].get('recheck', False) else '可读取'
         update(task, status='completed', finished=now(), next_round_at=None,
                result_limit=RESULT_LIMIT,result_ids=[source['id'] for source in results],
-               phase=f'订阅核对完成：返回 {count}/{RESULT_LIMIT} 条原生订阅，{checked_description}；维护状态见详情，节点在线率与速度未验证')
+               phase=f'订阅核对完成：自动 {count}/{RESULT_LIMIT} 条，另有 {sum(bool(s.get("custom")) for s in results)} 条自添来源{checked_description}；维护状态见详情，节点在线率与速度未验证')
     except InterruptedError:
         update(task, status='cancelled', finished=now(), next_round_at=None, phase='订阅核对已停止')
     except Exception as error:
+        if not task['settings'].get('recheck') and 'fill_backups' in locals():fill_backups()
         log(task, '订阅核对中断：' + str(error)[:160])
         update(task, status='blocked', finished=now(), phase='订阅核对中断：' + str(error)[:160])

@@ -1,10 +1,30 @@
-"""Five stable subscription slots and explicit user exclusions."""
+"""Eight stable subscription slots and explicit user exclusions."""
 from __future__ import annotations
 import copy
 from urllib.parse import urlsplit
 
-CIRCLES='①②③④⑤'
-SLOT_COUNT=len(CIRCLES)
+CIRCLES='①②③④⑤⑥⑦⑧'
+
+def circle(number):
+    if 1<=number<=20:return chr(0x2460+number-1)
+    if 21<=number<=35:return chr(0x3251+number-21)
+    if 36<=number<=50:return chr(0x32b1+number-36)
+    raise ValueError('来源编号须为 1–50')
+
+def custom_for(config):
+    values=config.get('custom_sources',[])
+    if not isinstance(values,list) or len(values)>42:raise ValueError('自添来源最多 42 条')
+    result=[];numbers=set();urls=set()
+    for i,value in enumerate(values,9):
+        number=value.get('slot',i)
+        if isinstance(number,bool) or not isinstance(number,int) or not 9<=number<=50 or number in numbers:
+            raise ValueError('自添来源编号须为不重复的 9–50')
+        url=public_url(value['url'])
+        if url in urls:raise ValueError('自添来源地址重复')
+        numbers.add(number);urls.add(url)
+        result.append(dict(slot=number,url=url,name=str(value.get('name') or f'我的来源{circle(number)}')[:100],
+                           custom=True,pinned=True,mode='pinned'))
+    return sorted(result,key=lambda s:s['slot'])
 
 
 def public_url(value):
@@ -19,7 +39,7 @@ def public_url(value):
 def specs_for(config):
     values=config.get('slots')
     if values is None:return None
-    if not isinstance(values,list) or len(values)!=SLOT_COUNT:raise ValueError('必须保留五个订阅槽位')
+    if not isinstance(values,list) or len(values)!=8:raise ValueError('必须保留八个订阅槽位')
     result=[];seen=set()
     for i,value in enumerate(values,1):
         if not isinstance(value,dict) or value.get('mode','auto') not in ('auto','pinned'):
@@ -27,7 +47,7 @@ def specs_for(config):
         item=dict(slot=i,mode=value.get('mode','auto'),url=value.get('url',''),name=str(value.get('name',''))[:100])
         if item['url']:
             public_url(item['url'])
-            if item['url'] in seen:raise ValueError('五个槽位不能填写相同订阅地址')
+            if item['url'] in seen:raise ValueError('八个槽位不能填写相同订阅地址')
             seen.add(item['url'])
         elif item['mode']=='pinned':raise ValueError('手动固定的订阅不能为空')
         result.append(item)
@@ -68,7 +88,7 @@ def report_slots(specs, task, selected):
         source=next((s for s in selected if s.get('slot')==number),None)
         attempt=next((s for s in task['sources'] if s.get('slot')==number),{})
         value=source or attempt
-        item={k:copy.deepcopy(value[k]) for k in ('id','name','url','repo','reason','maintenance','checks','format','total_nodes','fetched','shadowrocket','v2rayn') if k in value}
+        item={k:copy.deepcopy(value[k]) for k in ('id','name','url','repo','reason','maintenance','checks','format','total_nodes','fetched','shadowrocket','v2rayn','selection_priority') if k in value}
         item.update(slot=number,mode=spec['mode'],status=value.get('status','empty'))
         if spec['mode']=='pinned':item.update(url=spec['url'],name=spec['name'] or item.get('name','手动订阅'))
         item.setdefault('url','');item.setdefault('name',f'订阅{CIRCLES[number-1]}')
@@ -76,11 +96,14 @@ def report_slots(specs, task, selected):
     return result
 
 
-def can_retain(previous,specs,excluded):
+def can_retain(previous,specs,excluded,custom_specs=None):
     """Explicit deletion/replacement must never silently retain the removed feed."""
     blocked={e['url'] for e in excluded}
     for i,source in enumerate(previous.get('sources',[]),1):
         number=source.get('slot',i)
+        if source.get('custom') or isinstance(number,int) and number>8:
+            if not any(s['slot']==number and s['url']==source['url'] for s in custom_specs or []):return False
+            continue
         if not isinstance(number,int) or not 1<=number<=len(specs):return False
         spec=specs[number-1]
         if spec['mode']=='pinned':
