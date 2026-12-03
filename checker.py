@@ -1,0 +1,593 @@
+"""Public subscription-file checks. No proxy engine, node probes or HTTP server."""
+from __future__ import annotations
+import base64, copy, hashlib, ipaddress, json, os, re, socket, threading, time
+import urllib.error, urllib.parse, urllib.request, uuid
+from collections import deque
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+import yaml
+
+ROOT=Path(__file__).resolve().parent
+DATA=Path(os.environ.get('RADAR_DATA_DIR',str(ROOT/'.run-data')))
+DATA.mkdir(parents=True,exist_ok=True)
+STATE_FILE=DATA/'state.json'
+LOCK=threading.RLock()
+CANCEL=threading.Event()
+DEADLINE=time.monotonic()+12*60
+RESULT_LIMIT=8
+SEARCH_VERSION=2
+QUALITY_VERSION=2
+DEFAULTS=dict(max_sources=24,budget_mb=1024,maintenance_days=7,recheck=False,interval=300)
+SEEN_URLS=set()
+SEEN_REPOS=set()
+SEEN_NODES=set()
+
+
+HISTORICAL = [
+ dict(name='Pawdroid', url='https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub', repo='pawdroid/free-servers'),
+ dict(name='SSRSub', url='https://raw.githubusercontent.com/ssrsub/ssr/master/v2ray', repo='ssrsub/ssr'),
+ dict(name='HiddenIO', url='https://hiddenio.com/sub/shadowsocks?format=raw&limit=12', repo=''),
+ dict(name='Ruk1ng001', url='', repo='', owner_name='ruk1ng001')]
+
+def now(): return datetime.now(timezone.utc).isoformat(timespec='seconds')
+
+def digest(value): return hashlib.sha256(value.encode()).hexdigest()
+
+def base_state():
+    return dict(settings=DEFAULTS.copy(), tasks=[], history=copy.deepcopy(HISTORICAL),
+                retained=[dict(name=n,url='') for n in ['Nodes Radar','freeSub','Free-nodes']], sources=[],
+                search_version=SEARCH_VERSION, quality_version=QUALITY_VERSION)
+
+try: STATE=json.loads(STATE_FILE.read_text(encoding='utf-8'))
+except FileNotFoundError: STATE=base_state()
+
+def persist():
+    # Called with LOCK held; readers get the last complete snapshot after a crash.
+    temp = STATE_FILE.with_suffix('.tmp')
+    temp.write_text(json.dumps(STATE,ensure_ascii=False,indent=2))
+    temp.replace(STATE_FILE)
+
+def update(task, **kwargs):
+    with LOCK: task.update(kwargs); persist()
+
+def log(task, message):
+    print(f'[{now()}] {message}',flush=True)
+    with LOCK:
+        task['logs'].append(dict(time=now(),message=message))
+        task['logs']=task['logs'][-500:]
+        persist()
+
+def check_cancel():
+    if CANCEL.is_set(): raise InterruptedError('用户停止任务')
+    if time.monotonic()>DEADLINE:raise TimeoutError('达到本次任务 12 分钟上限，保留已完成检查')
+
+def public_host(host):
+    if not host: raise ValueError('缺少主机名')
+    try: addresses=socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except socket.gaierror as e: raise ValueError('无法解析主机名') from e
+    if not addresses or any(not ipaddress.ip_address(a[4][0]).is_global for a in addresses):
+        raise ValueError('只允许公开网络主机')
+
+def safe_url(url):
+    p=urllib.parse.urlsplit(url)
+    if p.scheme not in ['http','https'] or p.username or p.password or p.port not in [None,80,443]:
+        raise ValueError('订阅必须为公开 HTTP(S) 地址，端口限 80/443')
+    public_host(p.hostname)
+    return url
+
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        safe_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+def request_for(url):
+    host=urllib.parse.urlsplit(url).hostname
+    req=urllib.request.Request(url,headers={'User-Agent':'VPN-Radar/2.0 (public-file-checker)',
+                'Accept':'application/vnd.github+json' if host=='api.github.com' else '*/*'})
+    token=os.environ.get('GH_READ_TOKEN','')
+    if token and host=='api.github.com' and urllib.parse.urlsplit(url).scheme=='https':
+        # urllib drops unredirected headers when following a redirect. Never
+        # send the Actions credential to subscription providers or raw hosts.
+        req.add_unredirected_header('Authorization','Bearer '+token)
+    return req
+
+def fetch(url, limit=4*1024*1024):
+    check_cancel(); safe_url(url)
+    req=request_for(url)
+    with urllib.request.build_opener(SafeRedirect()).open(req,timeout=20) as r:
+        raw=r.read(limit+1)
+        if len(raw)>limit: raise ValueError('内容超过大小限制')
+        return raw.decode('utf-8-sig'), dict(r.headers)
+
+def unb64(s):
+    return base64.urlsafe_b64decode(s.strip()+'='*((-len(s.strip()))%4)).decode('utf-8')
+
+def uri_node(raw):
+    """Normalize common URI fields for format checking and duplicate detection."""
+    scheme=raw.split('://',1)[0].lower()
+    if scheme=='vmess':
+        d=json.loads(unb64(raw.split('://',1)[1]))
+        n=dict(type='vmess',server=d['add'],port=int(d['port']),uuid=d['id'],alterId=int(d.get('aid') or 0),cipher=d.get('scy','auto'),udp=True)
+        if d.get('tls') in ['tls','1',True]: n.update(tls=True,servername=d.get('sni') or d.get('host') or d['add'])
+        network=d.get('net','tcp')
+        if network=='ws': n.update(network='ws',**{'ws-opts':{'path':d.get('path') or '/', 'headers':{'Host':d.get('host') or d['add']}}})
+        elif network not in ['tcp','']: raise ValueError('暂不支持此 VMess 传输')
+        return n
+    p=urllib.parse.urlsplit(raw); q=urllib.parse.parse_qs(p.query)
+    val=lambda k,default='':q.get(k,[default])[0]
+    if scheme=='ss':
+        authority=raw[5:].split('#',1)[0].split('?',1)[0]
+        if '@' not in authority: authority=unb64(authority)
+        user,host=authority.rsplit('@',1)
+        if ':' not in user: user=unb64(user)
+        method,password=urllib.parse.unquote(user).split(':',1)
+        hp=urllib.parse.urlsplit('ss://'+host)
+        if val('plugin'): raise ValueError('SS 插件暂不支持')
+        return dict(type='ss',server=hp.hostname,port=hp.port,cipher=method,password=password,udp=True)
+    kinds={'vless':'vless','trojan':'trojan','hysteria2':'hysteria2','hy2':'hysteria2','tuic':'tuic'}
+    if scheme not in kinds: raise ValueError('不支持的订阅协议：'+scheme)
+    n=dict(type=kinds[scheme],server=p.hostname,port=p.port or 443,udp=True)
+    if scheme in ['vless','tuic']: n['uuid']=urllib.parse.unquote(p.username or '')
+    if scheme in ['trojan','hy2','hysteria2']: n['password']=urllib.parse.unquote(p.username or '')
+    if scheme=='tuic': n['password']=urllib.parse.unquote(p.password or '')
+    security=val('security','tls' if scheme!='vless' else 'none')
+    if security in ['tls','reality']: n.update(tls=True,servername=val('sni',p.hostname))
+    if scheme in ['trojan','hy2','hysteria2','tuic']:
+        n['sni']=val('sni',p.hostname)
+        n.pop('tls',None); n.pop('servername',None)
+    # Never inherit insecure TLS verification flags from public subscriptions.
+    if val('flow'): n['flow']=val('flow')
+    if val('fp'): n['client-fingerprint']=val('fp')
+    if security=='reality': n['reality-opts']={'public-key':val('pbk'),'short-id':val('sid')}
+    transport=val('type','tcp')
+    if transport=='ws': n.update(network='ws',**{'ws-opts':{'path':val('path','/'),'headers':{'Host':val('host',p.hostname)}}})
+    elif transport=='grpc': n.update(network='grpc',**{'grpc-opts':{'grpc-service-name':val('serviceName')}})
+    elif transport!='tcp': raise ValueError('暂不支持此传输：'+transport)
+    if val('obfs'): n.update(obfs=val('obfs'),**{'obfs-password':val('obfs-password')})
+    return n
+
+def fingerprint(node):
+    n={k:v for k,v in node.items() if k not in ['name','udp','tfo','skip-cert-verify']}
+    return digest(json.dumps(n,sort_keys=True,separators=(',',':'),ensure_ascii=False))
+
+def parse_subscription(text):
+    text=text.strip()
+    if '://' not in text and not re.search(r'(?m)^\s*proxies\s*:',text):
+        try: text=unb64(text)
+        except Exception: pass
+    entries=[]; rejected=0; seen=set()
+    if re.search(r'(?m)^\s*proxies\s*:',text):
+        doc=yaml.safe_load(text)
+        if not isinstance(doc,dict) or not isinstance(doc.get('proxies'),list): raise ValueError('无有效 proxies 列表')
+        candidates=[(x,None) for x in doc['proxies'][:5000]]
+        fmt='Clash YAML'
+    else:
+        candidates=[(None,l.strip()) for l in text.splitlines() if re.match(r'^[a-zA-Z0-9]+://',l.strip())][:5000]
+        fmt='URI / Base64'
+    allowed={'type','server','port','uuid','password','cipher','alterId','tls','servername','sni','network','ws-opts','grpc-opts','http-opts','h2-opts','udp','flow','client-fingerprint','reality-opts','obfs','obfs-password','alpn','congestion-controller','udp-relay-mode','disable-sni','reduce-rtt','plugin','plugin-opts'}
+    for obj,uri in candidates:
+        try:
+            node=uri_node(uri) if uri else {k:v for k,v in obj.items() if k in allowed}
+            if node['type'] not in ['ss','vmess','vless','trojan','hysteria2','tuic']: raise ValueError('不支持的协议')
+            if not isinstance(node['server'],str) or not 1<=int(node['port'])<=65535: raise ValueError('无效节点')
+            if node['type'] in ['vmess','vless','tuic']:
+                uuid.UUID(str(node.get('uuid','')))
+            if node['type'] in ['ss','trojan','hysteria2','tuic'] and not str(node.get('password','')):
+                raise ValueError('缺少认证密码')
+            node['port']=int(node['port']); node['skip-cert-verify']=False
+            f=fingerprint(node)
+            if f in seen: continue
+            seen.add(f); node['name']='n-'+f[:16]
+            entries.append(dict(node=node,uri=uri,fingerprint=f))
+        except Exception: rejected+=1
+    if not entries: raise ValueError('未解析出受支持的节点；不把格式错误或不支持协议当作已验证')
+    return entries,fmt,rejected
+
+def repo_identity(url):
+    p=urllib.parse.urlsplit(url); parts=p.path.strip('/').split('/')
+    if p.hostname in ['github.com','raw.githubusercontent.com'] and len(parts)>=2: return '/'.join(parts[:2]).lower()
+    if p.hostname == 'gitlab.com' and '-' in parts:
+        project=parts[:parts.index('-')]
+        if len(project)>=2:return 'gitlab.com/'+'/'.join(project).lower()
+    return ''
+
+GITHUB_SEARCHES = (
+    ('英文', 'free shadowrocket subscription'), ('简体中文', 'v2ray 免费 订阅'),
+    ('俄文', 'vless подписка'), ('波斯文', 'v2ray رایگان'),
+    ('西语', 'v2ray gratis'), ('英文', 'free v2ray subscription'),
+)
+
+GITLAB_SEARCHES = ('shadowrocket', 'v2ray', 'vless')
+
+SUBSCRIPTION_WORD = re.compile(r'(?i)sub(?:scription|scribe)?|v2ray|vless|vmess|shadowrocket|shadowsocks|base64|nodes?|free|订阅|节点|подпис|اشتراک')
+
+def interleave(groups):
+    pending=deque(deque(group) for group in groups if group)
+    while pending:
+        group=pending.popleft()
+        yield group.popleft()
+        if group:pending.append(group)
+
+def search_indexes(task, coverage):
+    """Fetch bounded project indexes. Every language gets a chance before file reads."""
+    cutoff=(datetime.now(timezone.utc)-timedelta(days=task['settings'].get('maintenance_days',30))).date().isoformat()
+    groups=[]
+    for platform in ('GitHub','GitLab'):
+        status=coverage[platform]
+        searches=GITHUB_SEARCHES if platform=='GitHub' else [('项目名',q) for q in GITLAB_SEARCHES]
+        for language,query in searches:
+            check_cancel()
+            status['attempted']+=1
+            if platform=='GitHub':
+                params=dict(q=f'{query} fork:false archived:false pushed:>{cutoff}',sort='updated',per_page=6)
+                endpoint='https://api.github.com/search/repositories?'
+            else:
+                params=dict(search=query,visibility='public',archived='false',order_by='last_activity_at',per_page=5)
+                endpoint='https://gitlab.com/api/v4/projects?'
+            try:
+                result=json.loads(fetch(endpoint+urllib.parse.urlencode(params),1_000_000)[0])
+                repos=result.get('items',[]) if platform=='GitHub' else result
+                if not isinstance(repos,list):raise ValueError('搜索结果格式不符')
+                groups.append([(platform, language, repo) for repo in repos])
+                status['succeeded']+=1
+                if language not in status['languages']:status['languages'].append(language)
+            except InterruptedError:raise
+            except Exception as e:
+                status['failed']+=1
+                log(task,f'{platform} {language}搜索未完成：{str(e)[:115]}')
+                if isinstance(e,urllib.error.HTTPError) and e.code in (401,403,429):break
+    return interleave(groups)
+
+def project_files(platform,repo):
+    """Return raw file URLs from nested paths, falling back to the GitHub root."""
+    branch=urllib.parse.quote(repo.get('default_branch') or '',safe='')
+    if platform=='GitHub':
+        name=repo['full_name']
+        if branch:
+            try:
+                api=f'https://api.github.com/repos/{name}/git/trees/{branch}?recursive=1'
+                result=json.loads(fetch(api,2_000_000)[0])
+                files=[f for f in result['tree'] if f['type']=='blob']
+                raw=f'https://raw.githubusercontent.com/{name}/{branch}/'
+                return [(f['path'],raw+urllib.parse.quote(f['path']),f.get('size')) for f in files]
+            except InterruptedError:raise
+            except (ValueError,KeyError,urllib.error.HTTPError):pass
+        files=json.loads(fetch(repo['contents_url'].replace('{+path}',''))[0])
+        return [(f['name'],f['download_url'],f.get('size')) for f in files if f.get('type')=='file' and f.get('download_url')]
+    if not branch:return []
+    api=f'https://gitlab.com/api/v4/projects/{int(repo["id"])}/repository/tree?'+urllib.parse.urlencode(
+        dict(recursive='true',ref=repo['default_branch'],per_page=100))
+    files=json.loads(fetch(api,1_000_000)[0])
+    raw=f'https://gitlab.com/{repo["path_with_namespace"]}/-/raw/{branch}/'
+    return [(f['path'],raw+urllib.parse.quote(f['path']),None) for f in files if f.get('type')=='blob']
+
+def candidate_priority(path):
+    p=urllib.parse.urlsplit(path).path.lower()
+    leaf=p.rsplit('/',1)[-1]
+    if leaf.startswith('readme') and '/' not in p:return 1
+    if leaf.startswith(('license','changelog','requirements','constraints')) or leaf.endswith(('.yaml','.yml','.json','.zip','.py','.js','.md','.png','.html','.svg','.git','.jpg','.gif','.pdf')):return 4
+    if re.search(r'shadowrocket|base64|(?:^|[._/-])(?:sub(?:scription)?|v2ray|uri)(?:$|[._/-])',p):return 0
+    if SUBSCRIPTION_WORD.search(p) and leaf.endswith(('.txt','.list','.conf')):return 2
+    if leaf.endswith(('.txt','.list')) or re.fullmatch(r'(?:all|latest|node\w*|eternity)',leaf):return 3
+    return 4
+
+def file_sort_key(file):
+    path=file[0]
+    # Daily archives often sort oldest first. Prefer dated recent files, but
+    # still verify their real commit date; a filename is not maintenance proof.
+    dates=re.findall(r'(20\d{2})[-_]?([01]\d)[-_]?([0-3]\d)',path)
+    ordinal=0
+    for year,month,day in dates:
+        try:ordinal=max(ordinal,datetime(int(year),int(month),int(day)).toordinal())
+        except ValueError:pass
+    return (candidate_priority(path),-ordinal,path.count('/'),path)
+
+def subscription_link(url):
+    """README mentions are noisy: require a file or an explicit feed endpoint."""
+    p=urllib.parse.urlsplit(url)
+    parts=p.path.strip('/').split('/')
+    if p.scheme!='https' or not p.hostname:return None
+    if re.search(r'(?i)YOUR[_-](?:USERNAME|REPO)|example\.(?:com|org|net)',url):return None
+    if p.hostname=='github.com':
+        if len(parts)<5 or parts[2] not in ('blob','raw'):return None
+        url='https://raw.githubusercontent.com/'+'/'.join(parts[:2]+parts[3:])
+        return url if candidate_priority('/'.join(parts[4:]))<4 else None
+    if p.hostname=='raw.githubusercontent.com':
+        ref=file_reference(url)
+        return url if ref and candidate_priority(ref['path'])<4 else None
+    if p.hostname=='gitlab.com':
+        ref=file_reference(url)
+        return url if ref and candidate_priority(ref['path'])<4 else None
+    leaf=parts[-1].lower()
+    if leaf.endswith(('.txt','.list','.conf')) and candidate_priority(leaf)<4:return url
+    if re.search(r'(?i)(?:^|/)(?:sub|subscribe|subscription|subscriptions)(?:/|$)',p.path):return url
+    if re.fullmatch(r'v2ray|vless|vmess|shadowrocket|base64|nodes?',leaf):return url
+    return None
+
+def discover(task):
+    settings=task['settings']; sources=[]; seen=set(); per_source={}; scanned=set()
+    coverage={p:dict(attempted=0,succeeded=0,failed=0,languages=[],projects=0) for p in ('GitHub','GitLab')}
+    with LOCK:
+        history=copy.deepcopy(STATE['history']); retained=copy.deepcopy(STATE['retained']); manual=STATE['sources'][:]
+    blocked_urls={h.get('url','').rstrip('/') for h in history+retained if h.get('url')}
+    blocked_repos={h.get('repo') or repo_identity(h.get('url','')) for h in history+retained}
+    blocked_owners={'nodesradar'}|{h['owner_name'].lower() for h in history if h.get('owner_name')}
+    def add(name,url,page,updated=None,platform='手动',publisher='',file_ref=None):
+        if not url.startswith('https://') and not (platform=='手动' and url.startswith('http://')):return
+        repo=repo_identity(url)
+        if url.rstrip('/') in blocked_urls or (repo and repo in blocked_repos): return
+        if digest(url.rstrip('/')) in SEEN_URLS or repo and digest(repo) in SEEN_REPOS:return
+        if repo and repo.split('/')[0] in blocked_owners:return
+        if url in seen:return
+        identity=repo or publisher or urllib.parse.urlsplit(url).hostname or name
+        if per_source.get(identity,0)>=3:return
+        per_source[identity]=per_source.get(identity,0)+1
+        seen.add(url); sources.append(dict(name=name,url=url,page=page,updated=updated,repo=repo,
+                                              publisher=identity,discovered_via=platform,file_ref=file_ref))
+    for s in manual: add(s['name'],s['url'],s.get('page') or s['url'])
+    for platform,language,repo in search_indexes(task,coverage):
+        check_cancel()
+        if len(scanned)>=min(42, max(12, settings['max_sources']*2)):break
+        name=repo.get('full_name') if platform=='GitHub' else repo.get('path_with_namespace')
+        page=repo.get('html_url') if platform=='GitHub' else repo.get('web_url')
+        if not name or not page or repo.get('archived'):continue
+        activity=parse_date(repo.get('pushed_at') or repo.get('last_activity_at'))
+        if activity and datetime.now(timezone.utc)-activity>timedelta(days=settings.get('maintenance_days',30)):
+            continue
+        publisher=name.lower() if platform=='GitHub' else 'gitlab.com/'+name.lower()
+        if publisher in blocked_repos or publisher.split('/')[0] in blocked_owners or publisher in scanned:continue
+        scanned.add(publisher)
+        coverage[platform]['projects']+=1
+        pushed=repo.get('pushed_at') or repo.get('last_activity_at')
+        log(task,f'{platform} · {language} · 检查公开项目：{name}')
+        try:
+            files=sorted(project_files(platform,repo),key=file_sort_key)
+            before=len(sources)
+            for path,url,size in files:
+                if len(sources)-before>=4:break
+                priority=candidate_priority(path)
+                if priority>=4 or size is not None and not 0<size<=4*1024*1024:continue
+                if priority==1:
+                    readme=fetch(url,1_000_000)[0]
+                    for line in readme.splitlines():
+                        if not SUBSCRIPTION_WORD.search(line):continue
+                        for link in re.findall(r'https://[^\s<>\[\]()"\x27`]+',line):
+                            link=link.rstrip('.,，。')
+                            subscription=subscription_link(link)
+                            if subscription:
+                                add(name,subscription,page,pushed,platform,publisher)
+                            if len(sources)-before>=4:break
+                        if len(sources)-before>=4:break
+                else:
+                    ref=dict(platform=platform,project=name,ref=repo.get('default_branch'),path=path)
+                    add(name,url,page,pushed,platform,publisher,ref if ref['ref'] else None)
+        except InterruptedError:raise
+        except Exception as e:log(task,f'{platform} 项目文件读取失败：{name} · {type(e).__name__}')
+    # Give each publisher one slot before considering a second URL.
+    groups={}
+    for s in sources:groups.setdefault(s['publisher'],[]).append(s)
+    update(task,discovery=dict(platforms=coverage,links=len(sources),publishers=len(groups)))
+    log(task,f'发现 {len(sources)} 个公开候选地址，来自 {len(groups)} 个发布者')
+    return list(interleave(groups.values()))[:min(100,settings['max_sources']*4)]
+
+def parse_date(value):
+    if not value:return None
+    try:
+        stamp=datetime.fromisoformat(value.replace('Z','+00:00'))
+        if stamp.tzinfo is None:return None
+        return stamp.astimezone(timezone.utc)
+    except (ValueError,TypeError,AttributeError):return None
+
+def file_reference(url):
+    """Infer common public raw URLs. Discovery supplies exact refs for slash branches."""
+    p=urllib.parse.urlsplit(url); parts=p.path.strip('/').split('/')
+    if p.hostname=='raw.githubusercontent.com' and len(parts)>=4:
+        tail=parts[2:]
+        if tail[:2]==['refs','heads']:tail=tail[2:]
+        if len(tail)>=2:
+            return dict(platform='GitHub',project='/'.join(parts[:2]),
+                        ref=urllib.parse.unquote(tail[0]),path=urllib.parse.unquote('/'.join(tail[1:])))
+    if p.hostname=='gitlab.com' and '-' in parts:
+        i=parts.index('-')
+        if i>=2 and len(parts)>i+3 and parts[i+1]=='raw':
+            return dict(platform='GitLab',project='/'.join(parts[:i]),
+                        ref=urllib.parse.unquote(parts[i+2]),path=urllib.parse.unquote('/'.join(parts[i+3:])))
+    return None
+
+def maintenance_check(source, check, days, blocked=None):
+    """Date evidence concerns this feed file, never the reachability of its nodes."""
+    checked=datetime.now(timezone.utc)
+    result=dict(recent=False,updated_at=None,checked_at=checked.isoformat(timespec='seconds'),
+                window_days=days,evidence='无',reason='维护日期无法确认，未列入候选')
+    ref=source.get('file_ref') or file_reference(source['url'])
+    if ref:
+        platform=ref['platform']
+        result['evidence']=platform+' 订阅文件提交记录'
+        project=urllib.parse.quote(ref['project'],safe='/' if platform=='GitHub' else '')
+        params={'path':ref['path'],'per_page':1}
+        if platform=='GitHub':
+            params['sha']=ref['ref']; endpoint=f'https://api.github.com/repos/{project}/commits?'
+        else:
+            params['ref_name']=ref['ref']; endpoint=f'https://gitlab.com/api/v4/projects/{project}/repository/commits?'
+        url=endpoint+urllib.parse.urlencode(params)
+        key=digest(url)
+        with LOCK:cached=copy.deepcopy(STATE.get('maintenance_cache',{}).get(key,{}))
+        cached_at=parse_date(cached.get('checked_at'))
+        if cached_at and timedelta(0)<=checked-cached_at<timedelta(hours=1):
+            result['updated_at']=cached.get('updated_at')
+            result['cached']=True
+        elif blocked is not None and platform in blocked:
+            result['reason']=platform+' 更新记录接口限流，维护日期未确认'
+            return result
+        else:
+            try:
+                rows=json.loads(fetch(url,256*1024)[0])
+                if not isinstance(rows,list) or not rows:raise ValueError('没有该文件的提交记录')
+                row=rows[0]
+                result['updated_at']=(row.get('commit',{}).get('committer',{}).get('date')
+                                      if platform=='GitHub' else row.get('committed_date'))
+                if parse_date(result['updated_at']):
+                    with LOCK:
+                        cache=STATE.setdefault('maintenance_cache',{})
+                        cache[key]=dict(updated_at=result['updated_at'],checked_at=result['checked_at'])
+                        if len(cache)>300:del cache[next(iter(cache))]
+                        persist()
+            except InterruptedError:raise
+            except Exception as error:
+                if isinstance(error,urllib.error.HTTPError) and error.code in (401,403,429):
+                    if blocked is not None:blocked.add(platform)
+                    result['reason']=platform+' 更新记录接口限流，维护日期未确认'
+                else:result['reason']='无法取得订阅文件更新记录，未列入候选'
+                return result
+    else:
+        result['evidence']='HTTP Last-Modified（发布者声明）'
+        try:
+            stamp=parsedate_to_datetime(check.get('last_modified') or '')
+            if stamp.tzinfo:result['updated_at']=stamp.astimezone(timezone.utc).isoformat()
+        except (ValueError,TypeError,IndexError):pass
+    stamp=parse_date(result['updated_at'])
+    if not stamp:return result
+    age=checked-stamp
+    if age<timedelta(0):
+        result['reason']='更新时间晚于当前时间，日期不可信'
+    elif age>timedelta(days=days):
+        result['reason']=f'订阅文件超过 {days} 天未更新，未列入候选'
+    else:
+        result.update(recent=True,reason=f'订阅文件有近 {days} 天更新记录；节点可用性未验证')
+    return result
+
+def subscription_snapshot(source):
+    """Download and parse an intentionally public feed; never connect to nodes."""
+    check = dict(started=now(), download_ok=False, parse_ok=False)
+    try:
+        text, headers = fetch(source['url'])
+        check.update(download_ok=True, bytes=len(text.encode('utf-8')))
+        entries, fmt, rejected = parse_subscription(text)
+        fingerprints = sorted(entry['fingerprint'] for entry in entries)
+        check.update(parse_ok=True, nodes=len(entries), unsupported=rejected,
+                     format=fmt, content_hash=digest(text),
+                     last_modified=next((v for k,v in headers.items() if k.lower()=='last-modified'),None),
+                     node_online_rate=None, download_mbps=None)
+    except InterruptedError:
+        raise
+    except Exception as error:
+        check['error'] = f'{type(error).__name__}: {str(error)[:160]}'
+        fingerprints = []
+    check['finished'] = now()
+    return check, fingerprints
+
+def record_subscription_check(task, source, check, fingerprints):
+    with LOCK:
+        source['checks'].append(check)
+        task['bytes'] += check.get('bytes', 0)
+        if check['parse_ok']:
+            source.update(total_nodes=check['nodes'], unsupported=check['unsupported'],
+                          format=check['format'], fingerprints=fingerprints)
+            source['shadowrocket'] = ('URI 格式可识别；iPhone 实际导入未验证'
+                                      if check['format'] == 'URI / Base64'
+                                      else 'Clash YAML；Shadowrocket 导入未验证')
+        persist()
+
+def subscription_results(task):
+    """Return at most eight distinct native feed URLs; audit records stay intact."""
+    results=[]; seen=set()
+    for source in task['sources']:
+        url=source.get('url')
+        if source['status']!='content_checked' or source.get('format')!='URI / Base64':continue
+        if task['settings'].get('maintenance_days') and not source.get('maintenance',{}).get('recent'):continue
+        if not url or url in seen:continue
+        seen.add(url);results.append(source)
+        if len(results)>=RESULT_LIMIT:break
+    return results
+
+def run_subscription_checks(task):
+    """Public subscription HTTP checks only, with no proxy engine or node probes."""
+    try:
+        update(task, status='running', phase='搜索公开订阅；节点在线率未验证')
+        candidates = discover(task)
+        pending = []
+        seen_contents = set()
+        maintenance_blocked = set()
+        for candidate in candidates:
+            check_cancel()
+            if not task['settings'].get('recheck',False) and len(subscription_results(task))>=RESULT_LIMIT:
+                break
+            if len(task['sources']) >= task['settings']['max_sources']:
+                break
+            if task['bytes'] + 4 * 1024 * 1024 > task['settings']['budget_mb'] * 1024 * 1024:
+                log(task, '达到本次订阅下载流量上限，停止读取新候选')
+                break
+            source = dict(candidate, id=uuid.uuid4().hex, checks=[], rounds=[],
+                          status='checking', total_nodes=0, unsupported=0,
+                          node_online_rate=None, download_mbps=None,
+                          shadowrocket='格式待检查；实际导入未验证',
+                          v2rayn='实际导入未验证', fetched=now())
+            with LOCK:
+                task['sources'].append(source)
+                persist()
+            update(task, phase='第一次订阅核对：' + source['name'])
+            check, fingerprints = subscription_snapshot(source)
+            record_subscription_check(task, source, check, fingerprints)
+            if not check['parse_ok']:
+                source.update(status='check_failed', reason=check.get('error', '无法解析订阅'))
+                update(task)
+                continue
+            maintenance=maintenance_check(source,check,task['settings'].get('maintenance_days',30),maintenance_blocked)
+            source['maintenance']=maintenance
+            if not maintenance['recent']:
+                source.update(status='maintenance_filtered',reason=maintenance['reason'])
+                update(task)
+                log(task,f'维护筛选未通过：{source["name"]} · {source["reason"]}')
+                continue
+            if fingerprints and len(set(fingerprints)&SEEN_NODES)/len(fingerprints)>=0.5:
+                source.update(status='duplicate',reason='与本 GitHub 项目以前展示的节点内容重合至少 50%')
+                update(task)
+                continue
+            content_key = frozenset(fingerprints)
+            if content_key in seen_contents:
+                source.update(status='duplicate', reason='节点内容与本轮其他来源相同')
+                update(task)
+                continue
+            seen_contents.add(content_key)
+            if task['settings'].get('recheck', False):
+                source['status'] = 'recheck'
+                pending.append((source, set(fingerprints), time.monotonic() + task['settings']['interval']))
+            else:
+                source.update(status='content_checked', reason='近期更新记录及下载、解析检查通过；节点在线率与速度未验证')
+            update(task)
+            log(task, f'订阅可下载并解析：{source["name"]}，节点在线率未验证')
+        for source, previous, next_check in pending:
+            check_cancel()
+            wait = max(0, next_check - time.monotonic())
+            if wait:
+                update(task, status='waiting', phase='等待第二次订阅核对：' + source['name'],
+                       next_round_at=datetime.fromtimestamp(time.time() + wait, timezone.utc).isoformat())
+                if CANCEL.wait(wait):
+                    check_cancel()
+            if task['bytes'] + 4 * 1024 * 1024 > task['settings']['budget_mb'] * 1024 * 1024:
+                source.update(status='check_failed', reason='触及下载流量上限，第二次核对未完成')
+                update(task)
+                continue
+            update(task, status='running', phase='第二次订阅核对：' + source['name'], next_round_at=None)
+            check, fingerprints = subscription_snapshot(source)
+            record_subscription_check(task, source, check, fingerprints)
+            if check['parse_ok']:
+                current = set(fingerprints)
+                source.update(status='content_checked', change=dict(
+                    added=len(current - previous), removed=len(previous - current), time=now()),
+                    reason='两次可下载并解析；节点在线率与速度未验证')
+            else:
+                source.update(status='check_failed', reason='第二次核对失败：' + check.get('error', '无法解析'))
+            update(task)
+        results=subscription_results(task)
+        count=len(results)
+        checked_description = '两次可读取' if task['settings'].get('recheck', False) else '可读取'
+        update(task, status='completed', finished=now(), next_round_at=None,
+               result_limit=RESULT_LIMIT,result_ids=[source['id'] for source in results],
+               phase=f'订阅核对完成：返回 {count}/{RESULT_LIMIT} 条原生订阅，近期更新且{checked_description}；节点在线率与速度未验证')
+    except InterruptedError:
+        update(task, status='cancelled', finished=now(), next_round_at=None, phase='订阅核对已停止')
+    except Exception as error:
+        log(task, '订阅核对中断：' + str(error)[:160])
+        update(task, status='blocked', finished=now(), phase='订阅核对中断：' + str(error)[:160])
