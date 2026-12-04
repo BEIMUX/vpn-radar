@@ -15,7 +15,7 @@ $('start').href=WORKFLOW;
 $('config').href=`https://github.com/${REPOSITORY}/edit/main/config.json`;
 $('close-copy').addEventListener('click',()=>$('copy-dialog').close());
 $('copy-all').addEventListener('click',()=>{const values=listed(currentTask()).map(s=>s.url);if(values.length)copyText(values.join('\n'))});
-$('subscription-url').value=globalThis.RADAR_PASSWORD_MODE?'https://beimux.github.io/vpn-radar/sub.txt':new URL('./sub.txt',location.href).href;
+$('subscription-url').value=globalThis.RADAR_PASSWORD_MODE?new URL('./subscription.txt',location.href).href:new URL('./sub.txt',location.href).href;
 $('copy-subscription').addEventListener('click',()=>copyText($('subscription-url').value,'已复制自动订阅链接'));
 $('refresh').addEventListener('click',()=>refresh(true));
 $('history').addEventListener('change',()=>{selected=$('history').value;render(true)});

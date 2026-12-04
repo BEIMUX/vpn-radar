@@ -21,6 +21,7 @@ export function validConfig(config){
  if(!config||typeof config!=='object'||!Array.isArray(config.slots)||config.slots.length!==8)throw Error('需保留八个自动槽位');
  if(!Number.isInteger(config.max_nodes)||config.max_nodes<1||config.max_nodes>5000)throw Error('节点上限须为 1–5000');
  if(!Number.isInteger(config.refresh_hours)||config.refresh_hours<1||config.refresh_hours>168||typeof config.refresh_enabled!=='boolean')throw Error('刷新设置无效');
+ subscriptionTitle(config);
  const custom=config.custom_sources||[];if(!Array.isArray(custom)||custom.length>42)throw Error('自添来源最多 42 条');
  const seen=new Set();for(const [i,s] of [...config.slots,...custom].entries()){
   if(s.url){const u=new URL(s.url);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||!['','80','443'].includes(u.port)||s.url.length>4096)throw Error('订阅地址无效')}
@@ -28,6 +29,7 @@ export function validConfig(config){
  }
  return config;
 }
+export function subscriptionTitle(config){const value=config.subscription_title??'';if(typeof value!=='string'||value.length>64||/[\u0000-\u001f\u007f]/.test(value))throw Error('订阅标题须为不超过 64 字的单行文字');return value.trim()||'星河订阅'}
 const stable=value=>JSON.stringify(value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,JSON.parse(stable(value[k]))])):Array.isArray(value)?value.map(v=>JSON.parse(stable(v))):value);
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 export async function configEntryHash(value){return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(stable(value)))))}
@@ -51,8 +53,16 @@ function safe(response){const headers=new Headers(response.headers);headers.set(
 export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(...args)){
  try{
   const u=new URL(req.url),path=u.pathname;
-  if(req.method!=='GET'&&!path.startsWith('/api/worker/')&&req.headers.get('origin')!==u.origin)return safe(json({error:'拒绝跨站操作'},403));
+  if(!['GET','HEAD'].includes(req.method)&&!path.startsWith('/api/worker/')&&req.headers.get('origin')!==u.origin)return safe(json({error:'拒绝跨站操作'},403));
   const current=await state(env),settings=current.value;
+  if(path==='/subscription.txt'){
+   if(!['GET','HEAD'].includes(req.method))return safe(json({error:'不支持此操作'},405));
+   if(!settings)return safe(json({error:'工作台尚未初始化'},503));
+   const result=await fetcher(ORIGIN+'sub.txt?t='+Date.now(),{method:req.method,redirect:'manual',headers:{'cache-control':'no-cache'}});
+   if(!result.ok)return safe(json({error:'订阅文件暂不可读取，请稍后更新'},502));
+   const title=subscriptionTitle(settings.config),encoded=btoa(Array.from(encoder.encode(title),b=>String.fromCharCode(b)).join(''));
+   return safe(new Response(req.method==='HEAD'?null:result.body,{headers:{'content-type':'text/plain; charset=utf-8','profile-title':'base64:'+encoded,'content-disposition':`attachment; filename="radar-subscription.txt"; filename*=UTF-8''${encodeURIComponent(title+'.txt').replace(/['()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())}`}}));
+  }
   if(path.startsWith('/api/worker/')){
    const token=req.headers.get('x-radar-task-token')||(req.headers.get('authorization')||'').replace(/^Bearer /,'');if(!await verifyGithubOIDC(token,u.origin,fetcher))return safe(json({error:'任务签名无效'},403));
    if(!settings)return safe(json({ready:false}));

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {handle,session,verifySession,configEntryHash,verifyGithubOIDC} from '../worker/gateway.mjs';
+import {handle,session,verifySession,configEntryHash,verifyGithubOIDC,subscriptionTitle} from '../worker/gateway.mjs';
 const origin='https://radar.test',enc=new TextEncoder();
 const b64=x=>Buffer.from(x).toString('base64url');
 class DB{rows=new Map();prepare(sql){const db=this;let args=[];return {bind(...v){args=v;return this},async first(){return db.rows.has(args[0])?{value:db.rows.get(args[0])}:null},async run(){if(sql.startsWith('UPDATE')){const [next,key,old]=args;if(db.rows.get(key)!==old)return {meta:{changes:0}};db.rows.set(key,next);return {meta:{changes:1}}}const [key,value]=args;if(sql.startsWith('INSERT OR IGNORE')&&db.rows.has(key))return {meta:{changes:0}};db.rows.set(key,value);return {meta:{changes:1}}}}}}
@@ -49,4 +49,22 @@ test('maintenance verification queues the same refresh operation without changin
  assert.equal(r.status,200);const value=await r.json(),after=JSON.parse(f.env.DB.rows.get('settings'));
  assert.ok(value.request>before.config.refresh_request);assert.equal(value.request,after.config.refresh_request);
  assert.deepEqual({...after,config:{...after.config,refresh_request:before.config.refresh_request}},before);
+});
+test('named subscription exposes only the existing public file with safe UTF-8 title headers',async()=>{
+ const f=await fixture();await f.setup();const settings=JSON.parse(f.env.DB.rows.get('settings'));settings.config.subscription_title='我的星河 🌟';f.env.DB.rows.set('settings',JSON.stringify(settings));
+ const payload='dHJvamFuOi8vZXhhbXBsZQ==\n',calls=[];
+ const fetcher=async(url,options)=>{calls.push({url,options});return new Response(options.method==='HEAD'?null:payload)};
+ const response=await handle(new Request(origin+'/subscription.txt'),f.env,f.assets,fetcher);
+ assert.equal(response.status,200);assert.equal(await response.text(),payload);
+ assert.equal(Buffer.from(response.headers.get('profile-title').slice(7),'base64').toString('utf8'),'我的星河 🌟');
+ assert.ok(response.headers.get('content-disposition').includes(encodeURIComponent('我的星河 🌟.txt')));
+ assert.ok(calls[0].url.startsWith('https://beimux.github.io/vpn-radar/sub.txt?t='));assert.deepEqual(calls[0].options.headers,{'cache-control':'no-cache'});assert.equal(calls[0].options.redirect,'manual');
+ const head=await handle(new Request(origin+'/subscription.txt',{method:'HEAD'}),f.env,f.assets,fetcher);assert.equal(head.status,200);assert.equal(await head.text(),'');
+ assert.equal((await f.call('/api/state')).status,401);assert.equal((await f.call('/api/config')).status,401);
+});
+test('subscription title has a neutral default and rejects header injection or excessive lengths',async()=>{
+ assert.equal(subscriptionTitle({}),'星河订阅');assert.equal(subscriptionTitle({subscription_title:'  '}),'星河订阅');
+ for(const value of ['bad\r\nInjected: true','x'.repeat(65),123])assert.throws(()=>subscriptionTitle({subscription_title:value}));
+ const f=await fixture(),{both}=await signedIn(f),current=await(await f.call('/api/config','GET',null,both)).json(),bad={...config(),subscription_title:'bad\nname'};
+ assert.equal((await f.call('/api/config','PUT',{sha:current.sha,content:Buffer.from(JSON.stringify(bad)).toString('base64')},both)).status,400);
 });
