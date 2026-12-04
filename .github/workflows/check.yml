@@ -1,10 +1,16 @@
 name: 筛选公开订阅
+run-name: ${{ inputs.timer_tick && '自动检查订阅队列' || '筛选公开订阅' }}
 
 'on':
   schedule:
     - cron: '2-57/5 * * * *'
   workflow_dispatch:
     inputs:
+      timer_tick:
+        description: 内部队列轮询（使用 GitHub 五分钟等待计时器）
+        required: false
+        default: false
+        type: boolean
       maintenance_days:
         description: 订阅文件近多少天有更新记录（1–365）
         required: true
@@ -31,9 +37,7 @@ env:
   RADAR_CONTROL_URL: https://vpn-radar-console-beimux.evergreendrive1.chatgpt.site
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: subscription-file-check-and-publish
@@ -41,9 +45,11 @@ concurrency:
 
 jobs:
   due:
-    if: github.event.repository.private == false
+    if: github.repository == 'BEIMUX/vpn-radar' && github.ref == 'refs/heads/main' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 3
+    environment:
+      name: ${{ inputs.timer_tick && 'radar-schedule-delay' || 'radar-schedule-immediate' }}
     permissions:
       contents: read
       id-token: write
@@ -60,13 +66,17 @@ jobs:
       - name: 判断是否到刷新时间
         id: gate
         env:
-          RADAR_EVENT: ${{ github.event_name }}
+          RADAR_EVENT: ${{ inputs.timer_tick && 'timer' || github.event_name }}
         run: python3 schedule.py
   check-and-publish:
     needs: due
     if: github.event.repository.private == false && needs.due.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -136,3 +146,22 @@ jobs:
             cancelled) python control_client.py --status cancelled ;;
             *) python control_client.py --status failed ;;
           esac
+  continue-scheduler:
+    name: 接续下一次队列检查
+    needs: [due, check-and-publish]
+    if: ${{ always() && !cancelled() && github.repository == 'BEIMUX/vpn-radar' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: 读取最新调度开关
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: 验证免费等待计时器并提交下次检查
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 relay.py

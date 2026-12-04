@@ -15,7 +15,7 @@ def refresh_settings(config):
 
 def is_due(config,previous,current,event):
     settings=refresh_settings(config)
-    if event!='schedule':return True
+    if event not in ('schedule','timer'):return True
     requested=config.get('refresh_request',0);handled=previous.get('last_request',0)
     if isinstance(requested,int) and not isinstance(requested,bool) and requested>handled:return True
     if not settings['refresh_enabled']:return False
