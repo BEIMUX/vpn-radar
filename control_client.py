@@ -61,8 +61,16 @@ def publish_status(base,phase,config_path,request=control_request):
     return request(base,'/api/worker/status','POST',{'phase':phase,'run_id':os.environ['GITHUB_RUN_ID'],'request':stamp})
 
 
+def queue_verification(base,request=control_request):
+    value=request(base,'/api/worker/request','POST')
+    if not value.get('ready') or type(value.get('request')) is not int:
+        raise ValueError('工作台尚未初始化，不能提交维护验证请求')
+    return value['request']
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--fetch',action='store_true');parser.add_argument('--cleanup',action='store_true')
+    parser.add_argument('--request',action='store_true')
     parser.add_argument('--status',choices=('checking','publishing','completed','failed','cancelled'))
     parser.add_argument('--config',type=Path,default=Path('config.json'));parser.add_argument('--report',type=Path,default=Path('site/data/latest.json'))
     args=parser.parse_args();url=os.environ['RADAR_CONTROL_URL']
@@ -78,3 +86,6 @@ if __name__=='__main__':
     if args.status:
         publish_status(url,args.status,args.config)
         print('已同步后台任务状态：'+args.status)
+    if args.request:
+        stamp=queue_verification(url)
+        print(f'已提交工作台刷新请求 {stamp}，等待后续自动轮询处理。')

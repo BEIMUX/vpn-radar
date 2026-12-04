@@ -41,3 +41,12 @@ test('only signed jobs publish progress and older runs cannot overwrite newer pr
  assert.equal((await post({phase:'completed',run_id:'200',request:123})).status,200);
  const value=await(await f.call('/api/state','GET',null,v)).json();assert.deepEqual(value.run,{phase:'completed',run_id:'200',request:123,run_url:'https://github.com/BEIMUX/vpn-radar/actions/runs/200',updated:value.run.updated});
 });
+test('maintenance verification queues the same refresh operation without changing sources, settings or revision',async()=>{
+ const f=await fixture();await f.setup();const before=JSON.parse(f.env.DB.rows.get('settings'));
+ assert.equal((await f.call('/api/worker/request','POST')).status,403);
+ const token=await jwt({event_name:'workflow_dispatch'});
+ const r=await handle(new Request(origin+'/api/worker/request',{method:'POST',headers:{'x-radar-task-token':token}}),f.env,f.assets,keyFetch);
+ assert.equal(r.status,200);const value=await r.json(),after=JSON.parse(f.env.DB.rows.get('settings'));
+ assert.ok(value.request>before.config.refresh_request);assert.equal(value.request,after.config.refresh_request);
+ assert.deepEqual({...after,config:{...after.config,refresh_request:before.config.refresh_request}},before);
+});

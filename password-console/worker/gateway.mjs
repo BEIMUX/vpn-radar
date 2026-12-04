@@ -45,6 +45,7 @@ export async function verifyGithubOIDC(token,audience,fetcher=(...args)=>globalT
 }
 async function state(env){const row=await env.DB.prepare('SELECT value FROM radar_state WHERE key = ?').bind('settings').first();return row?{value:JSON.parse(row.value),raw:row.value}:{value:null,raw:null}}
 async function update(env,old,next){const result=await env.DB.prepare('UPDATE radar_state SET value = ? WHERE key = ? AND value = ?').bind(JSON.stringify(next),'settings',old.raw).run();return result.meta?.changes===1}
+async function enqueueRefresh(env,current){const next={...current.value,config:{...current.value.config,refresh_request:Math.max(Date.now(),(current.value.config.refresh_request||0)+1)}};if(!await update(env,current,next))return null;return next}
 const configResponse=settings=>({sha:settings.revision,content:btoa(Array.from(encoder.encode(JSON.stringify(settings.config,null,2)+'\n'),b=>String.fromCharCode(b)).join(''))});
 function safe(response){const headers=new Headers(response.headers);headers.set('cache-control','no-store');headers.set('x-content-type-options','nosniff');headers.set('referrer-policy','no-referrer');headers.set('content-security-policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");return new Response(response.body,{status:response.status,headers})}
 export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(...args)){
@@ -56,6 +57,9 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
    const token=req.headers.get('x-radar-task-token')||(req.headers.get('authorization')||'').replace(/^Bearer /,'');if(!await verifyGithubOIDC(token,u.origin,fetcher))return safe(json({error:'任务签名无效'},403));
    if(!settings)return safe(json({ready:false}));
    if(path==='/api/worker/config'&&req.method==='GET')return safe(json({ready:true,config:settings.config}));
+   if(path==='/api/worker/request'&&req.method==='POST'){
+    const next=await enqueueRefresh(env,current);if(!next)return safe(json({error:'配置已变化，请稍后重试'},409));return safe(json({ready:true,request:next.config.refresh_request}));
+   }
    if(path==='/api/worker/status'&&req.method==='POST'){
     const data=await body(req,10000),runId=String(data.run_id||'');
     if(!['checking','publishing','completed','failed','cancelled'].includes(data.phase)||!/^\d{1,20}$/.test(runId)||!Number.isSafeInteger(data.request)||data.request<0)throw Error('任务状态无效');
@@ -109,7 +113,7 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
     if(data.sha!==settings.revision)return safe(json({error:'设置已经变化，请重新解锁后再保存'},409));const next={...settings,revision:random(18),config:{...config,refresh_request:Math.max(Date.now(),(settings.config.refresh_request||0)+1)}};if(!await update(env,current,next))return safe(json({error:'设置已经变化，请重新解锁后再保存'},409));return safe(json({...configResponse(next),content:{sha:next.revision},config:next.config}));
    }
    if(path==='/api/run'&&req.method==='POST'){
-    const next={...settings,config:{...settings.config,refresh_request:Math.max(Date.now(),(settings.config.refresh_request||0)+1)}};if(!await update(env,current,next))return safe(json({error:'配置已变化，请再点击一次'},409));return safe(json({ok:true,request:next.config.refresh_request,sha:next.revision,config:next.config}));
+    const next=await enqueueRefresh(env,current);if(!next)return safe(json({error:'配置已变化，请再点击一次'},409));return safe(json({ok:true,request:next.config.refresh_request,sha:next.revision,config:next.config}));
    }
    return safe(json({error:'不支持此操作'},405));
   }
