@@ -55,11 +55,26 @@ def clean_sources(base,operations,repository,request=control_request,fallback=sa
     return 0
 
 
+def publish_status(base,phase,config_path,request=control_request):
+    config=json.loads(config_path.read_text())
+    stamp=int(os.environ.get('RADAR_TASK_REQUEST',config.get('refresh_request',0)))
+    return request(base,'/api/worker/status','POST',{'phase':phase,'run_id':os.environ['GITHUB_RUN_ID'],'request':stamp})
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--fetch',action='store_true');parser.add_argument('--cleanup',action='store_true')
+    parser.add_argument('--status',choices=('checking','publishing','completed','failed','cancelled'))
     parser.add_argument('--config',type=Path,default=Path('config.json'));parser.add_argument('--report',type=Path,default=Path('site/data/latest.json'))
     args=parser.parse_args();url=os.environ['RADAR_CONTROL_URL']
-    if args.fetch:print('已读取密码工作台设置' if fetch_config(url,args.config) else '密码工作台尚未初始化，本轮继续使用仓库已有设置')
+    if args.fetch:
+        ready=fetch_config(url,args.config)
+        print('已读取密码工作台设置' if ready else '密码工作台尚未初始化，本轮继续使用仓库已有设置')
+        stamp=json.loads(args.config.read_text()).get('refresh_request',0)
+        if isinstance(stamp,int) and not isinstance(stamp,bool) and os.environ.get('GITHUB_ENV'):
+            with open(os.environ['GITHUB_ENV'],'a') as stream:stream.write(f'RADAR_TASK_REQUEST={stamp}\n')
     if args.cleanup:
         count=clean_sources(url,json.loads(args.report.read_text()).get('custom_removed',[]),os.environ['GITHUB_REPOSITORY'])
         print(f'已自动删除 {count} 条重复或不可读取的自添来源，不补位。')
+    if args.status:
+        publish_status(url,args.status,args.config)
+        print('已同步后台任务状态：'+args.status)

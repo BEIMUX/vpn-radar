@@ -88,7 +88,9 @@ class CredentialBoundaryTests(unittest.TestCase):
     def test_workflow_is_public_standard_runner_with_hourly_due_gate(self):
         import yaml
         workflow=yaml.safe_load((Path(__file__).resolve().parents[1]/'.github/workflows/check.yml').read_text())
-        self.assertEqual(workflow['on']['schedule'],[{'cron':'*/5 * * * *'}])
+        cron=workflow['on']['schedule'][0]['cron'].split()
+        self.assertEqual(cron[1:],['*','*','*','*'])
+        self.assertEqual(cron[0].split('/')[-1],'5')
         job=workflow['jobs']['check-and-publish']
         self.assertEqual(job['runs-on'],'ubuntu-24.04')
         self.assertEqual(job['timeout-minutes'],15)

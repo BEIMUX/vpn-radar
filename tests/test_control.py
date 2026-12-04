@@ -1,9 +1,16 @@
-import json,tempfile,unittest,urllib.error
+import json,tempfile,unittest,urllib.error,os
+from unittest.mock import patch
 from pathlib import Path
 from datetime import datetime,timezone
 import control_client,schedule
 
 class ControlTests(unittest.TestCase):
+    def test_progress_uses_the_checked_request_even_after_config_was_restored(self):
+        calls=[]
+        with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{'GITHUB_RUN_ID':'123','RADAR_TASK_REQUEST':'987'}):
+            path=Path(folder)/'config.json';path.write_text('{"refresh_request":1}')
+            control_client.publish_status('https://site.test','completed',path,lambda *args:calls.append(args))
+        self.assertEqual(calls,[('https://site.test','/api/worker/status','POST',{'phase':'completed','run_id':'123','request':987})])
     def test_not_initialized_preserves_existing_config(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'config.json';path.write_text('{"max_nodes":1000}')

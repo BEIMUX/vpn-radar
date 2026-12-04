@@ -56,6 +56,14 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
    const token=req.headers.get('x-radar-task-token')||(req.headers.get('authorization')||'').replace(/^Bearer /,'');if(!await verifyGithubOIDC(token,u.origin,fetcher))return safe(json({error:'任务签名无效'},403));
    if(!settings)return safe(json({ready:false}));
    if(path==='/api/worker/config'&&req.method==='GET')return safe(json({ready:true,config:settings.config}));
+   if(path==='/api/worker/status'&&req.method==='POST'){
+    const data=await body(req,10000),runId=String(data.run_id||'');
+    if(!['checking','publishing','completed','failed','cancelled'].includes(data.phase)||!/^\d{1,20}$/.test(runId)||!Number.isSafeInteger(data.request)||data.request<0)throw Error('任务状态无效');
+    const prior=await stored(env,'run_status');
+    if(prior&&(BigInt(runId)<BigInt(prior.run_id)||(runId===prior.run_id&&data.request<prior.request)))return safe(json({ready:true,ignored:true}));
+    await put(env,'run_status',{phase:data.phase,run_id:runId,request:data.request,updated:Date.now(),run_url:`https://github.com/${REPOSITORY}/actions/runs/${runId}`});
+    return safe(json({ready:true}));
+   }
    if(path==='/api/worker/cleanup'&&req.method==='POST'){
     const data=await body(req);if(!Array.isArray(data.operations)||data.operations.length>42)throw Error('清理记录无效');
     const kept=[];let removed=0;for(const [i,item] of (settings.config.custom_sources||[]).entries()){
@@ -86,6 +94,7 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
   }
   const c=cookies(req),view=await verifySession(c.radar_view||'','view',settings.version,env);
   if(!view)return path.startsWith('/api/')?safe(json({error:'请先输入访问密码'},401)):Response.redirect(u.origin+'/login',303);
+  if(path==='/api/state'&&req.method==='GET')return safe(json({config:settings.config,sha:settings.revision,run:await stored(env,'run_status')}));
   if(path==='/api/manage-login'&&req.method==='POST'){
    if(await limited(req,env,'manage'))return safe(json({error:'尝试过多，请 15 分钟后再试'},429));
    const data=await body(req,10000);if(typeof data.password!=='string'||!same(await passwordHash(data.password,settings.manage_salt),unb64(settings.manage_hash)))return safe(json({error:'管理密码不正确'},401));
@@ -97,16 +106,16 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
    if(path==='/api/config'&&req.method==='GET')return safe(json(configResponse(settings)));
    if(path==='/api/config'&&req.method==='PUT'){
     const data=await body(req);const config=validConfig(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(data.content.replace(/\s/g,'')),x=>x.charCodeAt(0)))));
-    if(data.sha!==settings.revision)return safe(json({error:'设置已经变化，请重新解锁后再保存'},409));const next={...settings,revision:random(18),config:{...config,refresh_request:Math.max(Date.now(),(settings.config.refresh_request||0)+1)}};if(!await update(env,current,next))return safe(json({error:'设置已经变化，请重新解锁后再保存'},409));return safe(json({content:{sha:next.revision}}));
+    if(data.sha!==settings.revision)return safe(json({error:'设置已经变化，请重新解锁后再保存'},409));const next={...settings,revision:random(18),config:{...config,refresh_request:Math.max(Date.now(),(settings.config.refresh_request||0)+1)}};if(!await update(env,current,next))return safe(json({error:'设置已经变化，请重新解锁后再保存'},409));return safe(json({...configResponse(next),content:{sha:next.revision},config:next.config}));
    }
    if(path==='/api/run'&&req.method==='POST'){
-    const next={...settings,revision:random(18),config:{...settings.config,refresh_request:Math.max(Date.now(),(settings.config.refresh_request||0)+1)}};if(!await update(env,current,next))return safe(json({error:'配置已变化，请再点击一次'},409));return safe(json({ok:true}));
+    const next={...settings,config:{...settings.config,refresh_request:Math.max(Date.now(),(settings.config.refresh_request||0)+1)}};if(!await update(env,current,next))return safe(json({error:'配置已变化，请再点击一次'},409));return safe(json({ok:true,request:next.config.refresh_request,sha:next.revision,config:next.config}));
    }
    return safe(json({error:'不支持此操作'},405));
   }
   if(req.method!=='GET')return safe(json({error:'不支持此操作'},405));
   if(path.startsWith('/data/')&&/^\/data\/(latest|history|subscription)\.json$/.test(path)){
-   const result=await fetcher(ORIGIN+path.slice(1),{redirect:'manual',headers:{'cache-control':'no-cache'}});if(!result.ok)return safe(json({error:'暂时无法读取已发布结果'},502));return safe(new Response(result.body,{headers:{'content-type':'application/json; charset=utf-8'}}));
+   const result=await fetcher(ORIGIN+path.slice(1)+'?t='+Date.now(),{redirect:'manual',headers:{'cache-control':'no-cache'}});if(!result.ok)return safe(json({error:'暂时无法读取已发布结果'},502));return safe(new Response(result.body,{headers:{'content-type':'application/json; charset=utf-8'}}));
   }
   if(path==='/runtime.js')return safe(new Response(assets['runtime.js'],{headers:{'content-type':'text/javascript'}}));
   const file=path==='/'?'index.html':path.slice(1);if(Object.hasOwn(assets,file))return safe(new Response(assets[file],{headers:{'content-type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript':'text/css'}}));

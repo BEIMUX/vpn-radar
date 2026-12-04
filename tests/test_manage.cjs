@@ -42,5 +42,37 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict');
  await page.locator('#manage-disconnect').click();assert.equal(await page.locator('.delete-slot:disabled').count(),8);assert.equal(await page.locator('#manage-form').isHidden(),true);
  unauthorized=true;await page.locator('#manage-connect').click();assert.equal(await page.locator('#github-token').inputValue(),'');await page.locator('#github-token').fill('TEST_ONLY_MEMORY_CREDENTIAL');await page.locator('#auth-submit').click();await page.waitForFunction(()=>document.querySelector('#auth-error').textContent.includes('凭证无效'));assert.equal(await page.locator('#manage-form').isHidden(),true);
  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{readText:()=>Promise.reject(Error('denied'))},configurable:true}));await page.locator('#auth-cancel').click();await page.locator('#paste-custom-sources').click();assert.match(await page.locator('#paste-custom-help').innerText(),/长按/);
- assert.deepEqual(errors,[]);await browser.close();console.log('Mobile management passed: 8 addresses, delete/refill, pin replacement, interval save, 403 recovery, concurrent edits, no credential storage, escaping and mobile layout.');
+ assert.deepEqual(errors,[]);await passwordConsole(browser,root);await browser.close();console.log('Mobile management passed: 8 addresses, delete/refill, pin replacement, interval save, 403 recovery, concurrent edits, no credential storage, escaping and mobile layout.');
 })().catch(error=>{console.error(error);process.exit(1)});
+
+async function passwordConsole(browser,root){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),origin='https://radar.test',errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const sources=Array.from({length:8},(_,i)=>({id:'s'+i,slot:i+1,name:'Auto '+i,url:`https://s${i+1}.example/sub`,mode:'auto',status:'content_checked',format:'URI / Base64',maintenance:{recent:true},checks:[],total_nodes:5}));
+ let config={slots:Array.from({length:8},()=>({mode:'auto',url:'',name:''})),custom_sources:[{slot:9,url:'https://persisted.example/sub',name:'Saved before visit'}],excluded_sources:[],max_nodes:1000,refresh_hours:2,refresh_enabled:true,refresh_request:1000},sha='s1',run=null,authorized=false,runCalls=0,writeCalls=0;
+ let report={schema_version:1,id:'r1',finished:new Date().toISOString(),status:'completed',settings:{},slots:sources,results:sources,custom_sources:[],audit:[],subscription:{node_count:40,source_count:8,node_limit:1000,status:'updated',last_request:0}};
+ await page.route(origin+'/**',async route=>{
+  const req=route.request(),name=new URL(req.url()).pathname.slice(1);
+  if(name==='api/state')return route.fulfill({json:{config,sha,run}});
+  if(name==='api/manage-login'){assert.equal(req.postDataJSON().password,'TEST_MANAGE');authorized=true;return route.fulfill({json:{ok:true}})}
+  if(name==='api/manage-logout'){authorized=false;return route.fulfill({json:{ok:true}})}
+  if(name==='api/config'){
+   if(!authorized)return route.fulfill({status:403,json:{error:'请先输入管理密码'}});
+   if(req.method()==='GET')return route.fulfill({json:{sha,content:Buffer.from(JSON.stringify(config)).toString('base64')}});
+   const value=req.postDataJSON();assert.equal(value.sha,sha);config=JSON.parse(Buffer.from(value.content,'base64').toString());config.refresh_request=Date.now();sha='s'+(++writeCalls+1);return route.fulfill({json:{content:{sha},config}});
+  }
+  if(name==='api/run'){assert.ok(authorized);runCalls++;config.refresh_request=Date.now();return route.fulfill({json:{ok:true,request:config.refresh_request,sha,config}})}
+  if(name==='data/latest.json')return route.fulfill({json:report});if(name==='data/history.json')return route.fulfill({json:[report]});
+  if(name==='runtime.js')return route.fulfill({body:'globalThis.RADAR_PASSWORD_MODE=true;',contentType:'text/javascript'});
+  const file=name||'index.html';if(['index.html','app.js','manage.js','style.css'].includes(file))return route.fulfill({body:fs.readFileSync(path.join(root,'password-console/assets',file)),contentType:file.endsWith('.html')?'text/html':file.endsWith('.js')?'text/javascript':'text/css'});return route.abort();
+ });
+ await page.goto(origin+'/');await page.waitForSelector('.custom-card');assert.equal(await page.locator('#custom-queue-count').innerText(),'1');assert.match(await page.locator('.custom-card').innerText(),/已保存.*等待核对/);assert.equal(await page.locator('#manage-form').isHidden(),true);
+ await page.locator('#add-source-url').fill('https://s1.example/sub\nMy extra https://new.example/sub');await page.locator('#add-source-submit').click();await page.locator('#auth-dialog').waitFor({state:'visible'});await page.locator('#github-token').fill('TEST_MANAGE');await page.locator('#auth-submit').click();await page.waitForFunction(()=>document.querySelector('#add-source-error').textContent.includes('已保存并提交'));
+ assert.equal(writeCalls,1);assert.equal(config.custom_sources.length,2);assert.equal(config.custom_sources[1].slot,10);assert.equal(await page.locator('.custom-card').count(),2);assert.match(await page.locator('#queue-status').innerText(),/已提交/);
+ await page.reload();await page.waitForFunction(()=>document.querySelectorAll('.custom-card').length===2);assert.equal(await page.locator('#manage-form').isHidden(),true);
+ await page.locator('#refresh').click();assert.equal(runCalls,0);assert.equal(writeCalls,1);
+ await page.locator('#start').click();await page.locator('#auth-dialog').waitFor({state:'visible'});await page.locator('#github-token').fill('TEST_MANAGE');await page.locator('#auth-submit').click();await page.waitForFunction(()=>document.querySelector('#manage-status').textContent.includes('新一轮核对已提交'));assert.equal(runCalls,1);
+ run={request:config.refresh_request,phase:'checking',run_url:'https://github.com/BEIMUX/vpn-radar/actions/runs/123'};await page.locator('#refresh').click();await page.waitForFunction(()=>document.querySelector('#queue-status').textContent==='正在核对订阅');assert.equal(await page.locator('#start').isDisabled(),true);
+ run.phase='completed';report={...report,id:'r2',subscription:{...report.subscription,last_request:config.refresh_request}};await page.locator('#refresh').click();await page.waitForFunction(()=>document.querySelector('#queue-status').textContent==='最近一轮已完成');assert.equal(await page.locator('#start').isDisabled(),false);
+ await page.locator('#refresh-hours').fill('3');config={...config,refresh_hours:4};sha='other-page';await page.locator('#refresh').click();assert.equal(await page.locator('#refresh-hours').inputValue(),'3');await page.locator('#manage-save').click();await page.waitForFunction(()=>document.querySelector('#manage-status').textContent.includes('其他页面修改'));assert.equal(writeCalls,1);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errors,[]);await page.close();console.log('Password workbench passed: saved queue visible while locked, bulk autosave after password, persistence after reopen, resume manual request, distinct read-only refresh, progress and concurrent-edit protection.');
+}

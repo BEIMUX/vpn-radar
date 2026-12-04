@@ -4,7 +4,7 @@ const WORKFLOW=`https://github.com/${REPOSITORY}/actions/workflows/check.yml`;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function safeLink(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
-function date(value){if(!value||!Number.isFinite(Date.parse(value)))return '—';return new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}
+function date(value){if(!value||!Number.isFinite((typeof value==='number'?value:Date.parse(value))))return '—';return new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}
 let latest, tasks=[], selected='', loading=false, rendered='';
 const expanded=new Set();
 function toast(value){$('toast').textContent=value;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,4500)}
@@ -46,9 +46,10 @@ function render(force=false){
 }
 async function get(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json()}
 async function refresh(force=false){if(loading)return;loading=true;$('refresh').disabled=true;try{
+ await window.radarManage?.sync();window.radarManage?.renderSettings();
  const report=await get(`./data/latest.json?t=${Date.now()}`);if(report.schema_version!==1||!Array.isArray(report.results))throw Error('报告格式不符');
  const changed=latest?.id!==report.id;latest=report;
  if(changed||!tasks.length||force){const history=await get(`./data/history.json?t=${Date.now()}`);tasks=Array.isArray(history)?history:[];$('history').innerHTML='<option value="">最近一轮</option>'+tasks.map(t=>`<option value="${esc(t.id)}">${esc(date(t.finished||t.created))} · ${returned(t).length} 条</option>`).join('');if(tasks.some(t=>t.id===selected))$('history').value=selected;else selected=''}
- $('connection').textContent=report.status==='not_run'?'网页已就绪，等待首次运行。':'已读取已发布结果。新任务完成后自动更新，也可点击刷新。';$('connection').className='connection';render(force||changed);
+ $('connection').textContent=report.status==='not_run'?'网页已就绪，等待首次运行。':'已读取最近发布的结果和已保存来源。提交核对后请查看任务状态，完成后此页自动更新。';$('connection').className='connection';render(force||changed);
  }catch(error){$('connection').textContent='暂时无法读取最新结果，请稍后刷新或查看 GitHub 任务记录。'+(latest?' 当前保留上次读取的结果。':'');$('connection').className='connection error';if(!latest)render()}finally{loading=false;$('refresh').disabled=false}}
-refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);
+document.addEventListener('DOMContentLoaded',()=>{refresh();setInterval(()=>{if(!document.hidden)refresh()},30000)});

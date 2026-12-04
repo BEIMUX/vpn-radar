@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 const assets=Object.fromEntries(fs.readdirSync('assets').map(name=>[name,fs.readFileSync('assets/'+name,'utf8')]));
-assets['runtime.js']=`globalThis.RADAR_PASSWORD_MODE=true;document.addEventListener('DOMContentLoaded',()=>{document.getElementById('start').addEventListener('click',async event=>{event.preventDefault();const button=event.currentTarget;button.disabled=true;try{const response=await fetch('/api/run',{method:'POST'}),value=await response.json();if(!response.ok){if(response.status===403)document.getElementById('manage-connect').click();throw Error(value.error||'暂时无法刷新')}document.getElementById('manage-status').textContent='已请求刷新，已加入队列，约 5 分钟内开始处理（可能排队延迟）；完成后此页自动显示新结果。'}catch(error){document.getElementById('manage-status').textContent=error.message}finally{button.disabled=false}})})`;
+assets['runtime.js']='globalThis.RADAR_PASSWORD_MODE=true;';
 fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true});
 fs.writeFileSync('dist/server/index.js','const ASSETS='+JSON.stringify(assets)+';\n'+fs.readFileSync('worker/gateway.mjs','utf8')+'\nexport default {fetch(request,env){return handle(request,env,ASSETS)}};\n');
 fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');fs.cpSync('drizzle','dist/drizzle',{recursive:true});console.log('Built password console Worker with protected assets and schema migrations.');

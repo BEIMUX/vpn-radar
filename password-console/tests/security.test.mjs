@@ -17,3 +17,27 @@ const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLeng
 async function jwt(overrides={}){const now=Math.floor(Date.now()/1000),head=b64(JSON.stringify({alg:'RS256',kid:'test-key'})),body=b64(JSON.stringify({iss:'https://token.actions.githubusercontent.com',aud:origin,iat:now,nbf:now-1,exp:now+300,repository:'BEIMUX/vpn-radar',repository_id:'1482313861',ref:'refs/heads/main',workflow_ref:'BEIMUX/vpn-radar/.github/workflows/check.yml@refs/heads/main',event_name:'schedule',...overrides}));return head+'.'+body+'.'+b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,enc.encode(head+'.'+body)))}
 test('only signed main-branch jobs from the exact repository/workflow can read or clean settings',async()=>{assert.equal(await verifyGithubOIDC(await jwt(),origin,keyFetch),true);for(const value of [{repository:'attacker/fork'},{aud:'https://other.test'},{ref:'refs/pull/1/merge'},{workflow_ref:'BEIMUX/vpn-radar/.github/workflows/other.yml@refs/heads/main'},{event_name:'pull_request'},{exp:0},{iat:0}])assert.equal(await verifyGithubOIDC(await jwt(value),origin,keyFetch),false);assert.equal(await verifyGithubOIDC((await jwt())+'x',origin,keyFetch),false)});
 test('worker cleanup removes only the checked revision, preserves edited entries and never replaces',async()=>{const f=await fixture();await f.setup();const saved=JSON.parse(f.env.DB.rows.get('settings'));const item={slot:9,url:'https://custom.example/sub',name:'Original'};saved.config.custom_sources=[item,{slot:10,url:'https://ok.example/sub',name:'Keep'}];f.env.DB.rows.set('settings',JSON.stringify(saved));const token=await jwt(),operations=[{slot:9,config_hash:await configEntryHash(item)}];const response=await handle(new Request(origin+'/api/worker/cleanup',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({operations})}),f.env,f.assets,keyFetch);assert.equal(response.status,200);assert.deepEqual(JSON.parse(f.env.DB.rows.get('settings')).config.custom_sources,[saved.config.custom_sources[1]]);assert.equal((await f.call('/api/worker/config')).status,403)});
+test('saved source queue is readable with only access password and never exposes password hashes',async()=>{
+ const f=await fixture(),{v}=await signedIn(f),saved=JSON.parse(f.env.DB.rows.get('settings'));
+ saved.config.custom_sources=[{slot:9,name:'My source',url:'https://custom.example/sub'}];f.env.DB.rows.set('settings',JSON.stringify(saved));
+ assert.equal((await f.call('/api/state')).status,401);
+ const response=await f.call('/api/state','GET',null,v),value=await response.json();assert.equal(response.status,200);assert.deepEqual(value.config.custom_sources,saved.config.custom_sources);
+ for(const key of ['view_hash','view_salt','manage_hash','manage_salt','VAULT_KEY'])assert.ok(!JSON.stringify(value).includes(key));
+});
+test('requesting another check needs management password, returns queue id, and preserves config revision',async()=>{
+ const f=await fixture(),{v,both}=await signedIn(f),before=JSON.parse(f.env.DB.rows.get('settings'));
+ assert.equal((await f.call('/api/run','POST',null,v)).status,403);
+ assert.equal((await f.call('/api/run','POST',null,both,{origin:'https://evil.test'})).status,403);
+ const response=await f.call('/api/run','POST',null,both),value=await response.json();assert.equal(response.status,200);assert.ok(value.request>before.config.refresh_request);assert.equal(value.sha,before.revision);assert.equal(value.config.refresh_request,value.request);
+});
+test('only signed jobs publish progress and older runs cannot overwrite newer progress',async()=>{
+ const f=await fixture(),{v,both}=await signedIn(f);
+ assert.equal((await f.call('/api/worker/status','POST',{phase:'completed',run_id:'2',request:1},both)).status,403);
+ const token=await jwt();
+ const post=data=>handle(new Request(origin+'/api/worker/status',{method:'POST',headers:{'x-radar-task-token':token,'content-type':'application/json'},body:JSON.stringify(data)}),f.env,f.assets,keyFetch);
+ assert.equal((await post({phase:'checking',run_id:'200',request:123})).status,200);
+ assert.equal((await post({phase:'anything',run_id:'201',request:123})).status,400);
+ assert.equal((await post({phase:'completed',run_id:'199',request:123})).status,200);
+ assert.equal((await post({phase:'completed',run_id:'200',request:123})).status,200);
+ const value=await(await f.call('/api/state','GET',null,v)).json();assert.deepEqual(value.run,{phase:'completed',run_id:'200',request:123,run_url:'https://github.com/BEIMUX/vpn-radar/actions/runs/200',updated:value.run.updated});
+});

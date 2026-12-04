@@ -3,10 +3,33 @@
  const PASSWORD_MODE=globalThis.RADAR_PASSWORD_MODE===true;
  const API=PASSWORD_MODE?'/api/config':`https://api.github.com/repos/${REPOSITORY}/contents/config.json`;
  const circles='①②③④⑤⑥⑦⑧';
- let token='',baseConfig,baseSha='',draft,editingSlot=0,saving=false,attempt=0,savedDraft=true;
+ let token='',baseConfig,baseSha='',draft,liveConfig,liveSha='',runState,editingSlot=0,saving=false,queueing=false,afterUnlock=null,attempt=0,savedDraft=true;
  const clone=value=>JSON.parse(JSON.stringify(value));
  const message=value=>$('manage-status').textContent=value;
  function slots(){return draft?.slots||[]}
+ function effectiveConfig(){return draft||liveConfig}
+ function applyFields(config){$('max-nodes').value=config.max_nodes||1000;$('refresh-hours').value=config.refresh_hours||6;$('refresh-enabled').checked=config.refresh_enabled!==false}
+ function withManagement(action){if(draft)return action();afterUnlock=action;$('manage-connect').click()}
+ async function sync(){
+  if(!PASSWORD_MODE)return;
+  const response=await fetch('/api/state',{cache:'no-store'}),value=await response.json();
+  if(!response.ok)throw Error(value.error||'暂时无法读取已保存来源');
+  liveConfig=value.config;liveSha=value.sha;runState=value.run;
+  if(draft&&savedDraft&&!saving&&baseSha!==liveSha){baseConfig=clone(liveConfig);baseSha=liveSha;draft=clone(liveConfig);draft.slots=initialSlots(draft);applyFields(draft)}
+ }
+ function renderQueue(){
+  if(!PASSWORD_MODE||!$('queue-status'))return;
+  const requested=Number(liveConfig?.refresh_request||0),handled=Number(latest?.subscription?.last_request||0),run=runState;
+  const relevant=run&&run.request>=requested,active=relevant&&['checking','publishing'].includes(run.phase),pending=requested>handled;
+  let title='暂无待处理任务',detail='“提交新一轮核对”会请求后台重新检查订阅；“查看最新结果”只读取结果，不运行任务。';
+  if(active){title=run.phase==='checking'?'正在核对订阅':'正在发布结果';detail='后台已经开始，完成后此页自动显示新结果。'}
+  else if(relevant&&['failed','cancelled'].includes(run.phase)){title=run.phase==='failed'?'最近任务失败':'最近任务已取消';detail='尚未生成新结果，可以重新提交，或查看任务记录。'}
+  else if(pending&&relevant&&run.phase==='completed'){title='核对完成，正在读取新结果';detail='后台已发布，请稍候或点击“查看最新结果”。'}
+  else if(pending){const delayed=Date.now()-requested>15*60000;title=delayed?'等待后台（已延迟）':'已提交，等待后台';detail=`提交时间：${date(requested)}。后台计划每 5 分钟查看一次请求；GitHub 可能延迟，当前还未开始。无需重复点击。`}
+  else if(handled){title='最近一轮已完成';detail='“提交新一轮核对”重新检查订阅；“查看最新结果”只读取已发布结果。'}
+  $('queue-status').textContent=title;$('queue-detail').textContent=detail;$('start').disabled=queueing||saving||active;$('start').textContent=queueing?'正在提交…':active?'核对进行中…':'提交新一轮核对';
+  $('queue-log').href=safeLink(relevant?run.run_url:WORKFLOW);
+ }
  function validateUrl(value){const u=new URL(value);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||!['','80','443'].includes(u.port)||value.length>4096||/[\u0000-\u001f\u007f]/.test(value))throw Error('请填写公开 HTTP(S) 订阅地址，端口限 80/443');return value}
  function encode(value){const bytes=new TextEncoder().encode(JSON.stringify(value,null,2)+'\n');let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s)}
  function decode(value){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(value.replace(/\s/g,'')),c=>c.charCodeAt(0))))}
@@ -19,11 +42,11 @@
  function initialSlots(config){return Array.from({length:8},(_,i)=>({...config.slots?.[i]||{mode:'auto',url:'',name:''}}))}
  function overlay(task){
   if(!task?.slots)return null;
-  if(!draft||selected)return task.slots;
+  const config=effectiveConfig();if(!config||selected)return task.slots;
   return task.slots.map((source,i)=>{
-   const spec=slots()[i];
+   const spec=config.slots?.[i]||{mode:'auto'};
    if(spec.mode==='pinned')return {...(source.url===spec.url?source:{slot:i+1,status:savedDraft?'pending':'draft',checks:[],reason:'替换后的地址尚未完成本轮核对'}),mode:'pinned',url:spec.url,name:spec.name||`订阅${circles[i]}`};
-   if((draft.excluded_sources||[]).some(e=>e.url.replace(/\/$/,'')===source.url?.replace(/\/$/,'')))return {slot:i+1,mode:'auto',name:`订阅${circles[i]}`,url:'',status:savedDraft?'pending':'draft',checks:[],reason:'删除后下次刷新自动寻找新来源补位'};
+   if((config.excluded_sources||[]).some(e=>e.url.replace(/\/$/,'')===source.url?.replace(/\/$/,'')))return {slot:i+1,mode:'auto',name:`订阅${circles[i]}`,url:'',status:savedDraft?'pending':'draft',checks:[],reason:'删除后下次核对自动寻找新来源补位'};
    return {...source,mode:'auto'};
   });
  }
@@ -49,21 +72,22 @@
  function circle(n){return String.fromCodePoint(n<=20?0x2460+n-1:n<=35?0x3251+n-21:0x32b1+n-36)}
  function customList(){
   const published=latest?.custom_sources||[];
-  if(!draft)return published;
-  return (draft.custom_sources||[]).map(spec=>({...published.find(s=>s.slot===spec.slot&&s.url===spec.url)||{checks:[],status:savedDraft?'pending':'draft'},...spec,custom:true}));
+  const config=effectiveConfig();if(!config)return published;
+  return (config.custom_sources||[]).map(spec=>({...published.find(s=>s.slot===spec.slot&&s.url===spec.url)||{checks:[],status:savedDraft?'pending':'draft'},...spec,custom:true}));
  }
  function renderCustom(){
   const removed=latest?.custom_removed||[];$('custom-cleanup-summary').textContent=removed.length?`最近一轮自动删除 ${removed.length} 条自添来源（重复 ${removed.filter(s=>s.reason==='duplicate').length}，下载或解析失败 ${removed.filter(s=>s.reason==='unavailable').length}），不补位。记录可在检查明细查看。`:'';
-  const values=customList();$('add-source-submit').disabled=!draft||saving||!!selected;$('copy-custom-all').disabled=!values.length;
-  $('custom-sources').innerHTML=values.length?values.map(s=>`<article class="source-card custom-card"><div class="source-heading"><h3>${circle(s.slot)} ${esc(s.name)}</h3><span class="badge ${s.status==='content_checked'?'pass':''}">${s.status==='content_checked'?'文件通过 · 未实测':s.status==='check_failed'?'文件不可用 · 待删除':s.status==='draft'?'待保存':'等待核对'}</span></div><p class="source-url">${esc(s.url)}</p><p class="source-meta">自添来源 · 可解析 ${Number(s.total_nodes||0)} 个节点</p><div class="source-actions"><button class="button quiet small copy-custom" data-slot="${s.slot}">复制链接</button><button class="button quiet small delete-custom" data-slot="${s.slot}"${!draft||saving?' disabled':''}>删除来源</button></div><details class="custom-details" data-slot="${s.slot}"${expanded.has('custom:'+s.slot)?' open':''}><summary>查看详情</summary>${sourceDetails(s)}</details></article>`).join(''):'<p class="detail-copy">尚未添加独立来源。自动 8 条之外的自添来源会列在这里。</p>';
+  const values=customList();$('add-source-submit').disabled=(!draft&&!PASSWORD_MODE)||saving||!!selected;$('copy-custom-all').disabled=!values.length;
+  if($('custom-queue-count'))$('custom-queue-count').textContent=values.length;
+  $('custom-sources').innerHTML=values.length?values.map(s=>`<article class="source-card custom-card"><div class="source-heading"><h3>${circle(s.slot)} ${esc(s.name)}</h3><span class="badge ${s.status==='content_checked'?'pass':''}">${s.status==='content_checked'?'文件通过 · 未实测':s.status==='check_failed'?'文件不可用 · 待删除':s.status==='draft'?'待保存':'已保存 · 等待核对'}</span></div><p class="source-url">${esc(s.url)}</p><p class="source-meta">自添来源 · 可解析 ${Number(s.total_nodes||0)} 个节点</p><div class="source-actions"><button class="button quiet small copy-custom" data-slot="${s.slot}">复制链接</button><button class="button quiet small delete-custom" data-slot="${s.slot}"${!draft||saving?' disabled':''}>删除来源</button></div><details class="custom-details" data-slot="${s.slot}"${expanded.has('custom:'+s.slot)?' open':''}><summary>查看详情</summary>${sourceDetails(s)}</details></article>`).join(''):'<p class="detail-copy">尚未添加独立来源。自动 8 条之外的自添来源会列在这里。</p>';
   document.querySelectorAll('.copy-custom').forEach(button=>button.onclick=()=>copyText(values.find(s=>s.slot===Number(button.dataset.slot)).url));
-  document.querySelectorAll('.delete-custom').forEach(button=>button.onclick=()=>{if(!draft||saving)return;const number=Number(button.dataset.slot);exclude(values.find(s=>s.slot===number));draft.custom_sources=draft.custom_sources.filter(s=>s.slot!==number);savedDraft=false;message(`已移除独立来源 ${circle(number)}，点击“保存并刷新”后生效，不自动补位。`);render(true)});
+  document.querySelectorAll('.delete-custom').forEach(button=>button.onclick=()=>{if(!draft||saving)return;const number=Number(button.dataset.slot);exclude(values.find(s=>s.slot===number));draft.custom_sources=draft.custom_sources.filter(s=>s.slot!==number);savedDraft=false;message(`已移除独立来源 ${circle(number)}，点击“保存设置并排队核对”后生效，不自动补位。`);render(true)});
   document.querySelectorAll('.custom-details').forEach(detail=>detail.addEventListener('toggle',()=>{if(!detail.isConnected)return;const key='custom:'+detail.dataset.slot;if(detail.open)expanded.add(key);else expanded.delete(key)}));
  }
  function controls(source){if(!source.slot)return '';const disabled=!draft||selected?' disabled':'';return `<button class="button quiet small replace-slot" data-slot="${source.slot}"${disabled}>替换</button><button class="button quiet small delete-slot" data-slot="${source.slot}"${disabled}>删除并补位</button>`}
  function bind(){
   document.querySelectorAll('.delete-slot').forEach(button=>button.onclick=()=>{
-   if(!draft||saving)return;const n=Number(button.dataset.slot);savedDraft=false;exclude(currentSource(n));draft.slots[n-1]={mode:'auto',url:'',name:''};message(`已移除 ${circles[n-1]}，点击“保存并刷新”后自动补位。`);render(true);
+   if(!draft||saving)return;const n=Number(button.dataset.slot);savedDraft=false;exclude(currentSource(n));draft.slots[n-1]={mode:'auto',url:'',name:''};message(`已移除 ${circles[n-1]}，点击“保存设置并排队核对”后自动补位。`);render(true);
   });
   document.querySelectorAll('.replace-slot').forEach(button=>button.onclick=()=>{
    if(!draft||saving)return;editingSlot=Number(button.dataset.slot);const source=currentSource(editingSlot);
@@ -72,34 +96,36 @@
  }
  function renderSettings(){
   const settings=latest?.settings||{};const hours=settings.refresh_hours||6;
-  $('schedule-summary').textContent=(settings.refresh_enabled===false?'自动刷新已关闭。':`自动刷新间隔：${hours} 小时。`)+ '后台约每 5 分钟处理队列，可能排队延迟；自动刷新仍按你设置的间隔执行。';
-  $('manage-form').hidden=!draft;$('manage-connect').hidden=!!draft;renderCustom();
+  const actual=liveConfig||settings;
+  $('schedule-summary').textContent=(actual.refresh_enabled===false?'自动刷新已关闭。':`已保存的自动核对间隔：${actual.refresh_hours||hours} 小时。`)+ '后台计划每 5 分钟检查是否到期，GitHub 可能延迟。';
+  $('manage-form').hidden=!draft;$('manage-connect').hidden=!!draft;renderCustom();renderQueue();
  }
  $('manage-connect').onclick=()=>{$('auth-error').textContent='';$('auth-dialog').showModal()};
- $('auth-cancel').onclick=()=>{$('github-token').value='';$('auth-dialog').close()};
+ $('auth-cancel').onclick=()=>{afterUnlock=null;$('github-token').value='';$('auth-dialog').close()};
  $('auth-dialog').addEventListener('close',()=>{$('github-token').value='';if(!draft){attempt++;token=''}});
  $('auth-form').onsubmit=async event=>{
   event.preventDefault();const currentAttempt=++attempt;$('auth-submit').disabled=true;token=$('github-token').value.trim();$('github-token').value='';
   try{if(PASSWORD_MODE){const response=await fetch('/api/manage-login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:token})});token='';const value=await response.json();if(!response.ok)throw Error(value.error||'管理密码不正确')}
    const file=await api('GET');if(currentAttempt!==attempt)return;baseConfig=decode(file.content);baseSha=file.sha;savedDraft=true;draft=clone(baseConfig);draft.slots=initialSlots(baseConfig);draft.excluded_sources=draft.excluded_sources||[];draft.custom_sources=draft.custom_sources||[];
-   $('max-nodes').value=baseConfig.max_nodes||1000;$('refresh-hours').value=baseConfig.refresh_hours||6;$('refresh-enabled').checked=baseConfig.refresh_enabled!==false;selected='';$('history').value='';$('auth-dialog').close();message(PASSWORD_MODE?'管理已解锁，修改后点击“保存并刷新”。管理会话有效期 15 分钟。':'管理已连接。修改后点击“保存并刷新”；凭证仅保留在当前标签页内存。');render(true);
+   if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}applyFields(baseConfig);selected='';$('history').value='';$('auth-dialog').close();message(PASSWORD_MODE?'管理已解锁。添加来源会自动保存；其他设置修改后点击“保存设置并排队核对”。管理会话有效期 15 分钟。':'管理已连接。修改后点击“保存设置并排队核对”；凭证仅保留在当前标签页内存。');render(true);
+   const action=afterUnlock;afterUnlock=null;if(action)await action();
   }catch(error){if(currentAttempt===attempt){token='';draft=null;$('auth-error').textContent=error.message}}finally{$('auth-submit').disabled=false}
  };
  $('replace-cancel').onclick=()=>$('replace-dialog').close();
  $('replace-form').onsubmit=event=>{
   event.preventDefault();if(!draft||saving)return;
-  try{setPinned(editingSlot,$('replace-url').value,$('replace-name').value);$('replace-dialog').close();message(`已替换 ${circles[editingSlot-1]}，点击“保存并刷新”后生效。`);render(true);
+  try{setPinned(editingSlot,$('replace-url').value,$('replace-name').value);$('replace-dialog').close();message(`已替换 ${circles[editingSlot-1]}，点击“保存设置并排队核对”后生效。`);render(true);
   }catch(error){$('replace-error').textContent=error.message}
  };
  $('copy-custom-all').onclick=()=>copyText(customList().map(s=>s.url).join('\n'));
  $('paste-custom-sources').onclick=async()=>{
   try{if(!navigator.clipboard?.readText)throw Error();const text=await navigator.clipboard.readText();
    if(text.length>200000){$('paste-custom-help').textContent='剪贴板内容过长，请只粘贴订阅地址。';return}
-   $('add-source-url').value=text;$('add-source-url').focus();$('paste-custom-help').textContent='已粘贴剪贴板内容，检查后点击“批量添加来源”，再保存。';
+   $('add-source-url').value=text;$('add-source-url').focus();$('paste-custom-help').textContent='已粘贴剪贴板内容，检查后点击“添加并保存来源”。';
   }catch{$('add-source-url').focus();$('paste-custom-help').textContent='浏览器不允许直接读取剪贴板。请长按输入框 → 粘贴，同样支持批量添加。'}
  };
- $('add-source-form').onsubmit=event=>{
-  event.preventDefault();if(!draft||saving||selected)return;
+ async function addBatch(){
+  if(!draft||saving||selected)return;
   try{
    if($('add-source-url').value.length>200000)throw Error('内容过长，请只粘贴订阅地址');
    const automatic=automaticKeys();let duplicated=pruneDraftDuplicates(),existing=0,invalid=0,full=0,added=0;
@@ -118,24 +144,34 @@
    }
    draft.custom_sources=list;if(added||duplicated)savedDraft=false;
    const result=`已添加 ${added} 条；与前八条重复移除 ${duplicated} 条，已添加过跳过 ${existing} 条，无效 ${invalid} 条${full?`，容量不足 ${full} 条`:''}。`;
-   $('add-source-error').textContent=result;message(result+' 点击“保存并刷新”后生效。');
+   $('add-source-error').textContent=result;message(result+(PASSWORD_MODE?' 正在保存…':' 点击“保存设置并排队核对”后生效。'));
    if(!invalid&&!full){$('add-source-url').value='';$('add-source-name').value=''}render(true);
+   if(PASSWORD_MODE&&(added||duplicated)){const ok=await saveChanges();$('add-source-error').textContent=result+(ok?' 已保存并提交核对；下方可查看来源队列。':' 保存失败，来源仍为待保存，请查看管理提示后重试。')}
   }catch(error){$('add-source-error').textContent=error.message}
- };
+ }
+ $('add-source-form').onsubmit=event=>{event.preventDefault();if(saving||selected)return;withManagement(addBatch)};
  $('manage-reset').onclick=()=>{if(saving)return;savedDraft=true;draft=clone(baseConfig);draft.slots=initialSlots(baseConfig);$('max-nodes').value=baseConfig.max_nodes||1000;$('refresh-hours').value=baseConfig.refresh_hours||6;$('refresh-enabled').checked=baseConfig.refresh_enabled!==false;message('已撤销未保存的修改。');render(true)};
  $('manage-disconnect').onclick=()=>{if(saving)return;if(PASSWORD_MODE)fetch('/api/manage-logout',{method:'POST'}).catch(()=>{});token='';draft=null;baseConfig=null;baseSha='';message(PASSWORD_MODE?'已退出管理。':'已退出管理；当前标签页中的 GitHub 凭证已清除。');render(true)};
- $('manage-save').onclick=async()=>{
+ async function saveChanges(){
   if(!draft||saving)return;const hours=Number($('refresh-hours').value),maximum=Number($('max-nodes').value);
   if(!Number.isInteger(hours)||hours<1||hours>168){message('刷新间隔须为 1–168 小时的整数。');return}
   if(!Number.isInteger(maximum)||maximum<1||maximum>5000){message('节点总数上限须为 1–5000 的整数。');return}
   if((draft.excluded_sources||[]).length>1000){message('删除记录已达上限，请先整理 config.json 中的排除清单。');return}
   saving=true;$('manage-save').disabled=true;document.querySelectorAll('.replace-slot,.delete-slot').forEach(b=>b.disabled=true);
   try{
-   const current=await api('GET');if(current.sha!==baseSha)throw Error('GitHub 设置已被其他页面修改。请退出后重新连接，避免覆盖新设置。');
+   const current=await api('GET');if(current.sha!==baseSha)throw Error('设置已被其他页面修改。请退出后重新解锁，避免覆盖新设置。');
    const removedDuplicates=pruneDraftDuplicates();const update=clone(draft);update.max_nodes=maximum;update.refresh_hours=hours;update.refresh_enabled=$('refresh-enabled').checked;
    const result=await api('PUT',{message:'Update managed subscription slots and refresh settings',branch:'main',sha:baseSha,content:encode(update)});
-   savedDraft=true;baseSha=result.content.sha;baseConfig=clone(update);draft=clone(update);message((PASSWORD_MODE?'已保存到工作台，约 5 分钟内开始处理（可能排队延迟）。':'已保存到 GitHub，后台正在排队刷新。')+'完成后此页自动显示新结果，客户端订阅地址不变。'+(removedDuplicates?` 已移除 ${removedDuplicates} 条重复自添来源。`:''));
-  }catch(error){message('保存失败：'+error.message)}finally{saving=false;$('manage-save').disabled=false;render(true)}
- };
- window.radarManage={overlay,controls,bind,renderSettings};renderSettings();
+   savedDraft=true;baseSha=result.content.sha;baseConfig=clone(result.config||update);draft=clone(baseConfig);if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}message((PASSWORD_MODE?'已保存到工作台并提交核对，请查看顶部任务状态。':'已保存到 GitHub，后台正在排队刷新。')+'完成后此页自动显示新结果，客户端订阅地址不变。'+(removedDuplicates?` 已移除 ${removedDuplicates} 条重复自添来源。`:''));return true;
+  }catch(error){message('保存失败：'+error.message);return false}finally{saving=false;$('manage-save').disabled=false;render(true)}
+ }
+ $('manage-save').onclick=saveChanges;
+ for(const id of ['max-nodes','refresh-hours','refresh-enabled'])$(id).addEventListener('input',()=>{savedDraft=false});
+ if(PASSWORD_MODE)$('start').onclick=event=>{event.preventDefault();withManagement(async()=>{
+  if(!savedDraft){message('正在先保存修改，再提交核对。');await saveChanges();return}
+  queueing=true;renderQueue();
+  try{const response=await fetch('/api/run',{method:'POST'}),value=await response.json();if(!response.ok)throw Error(value.error||'提交失败');liveConfig=value.config;liveSha=value.sha;baseConfig=clone(value.config);baseSha=value.sha;draft=clone(value.config);message('新一轮核对已提交。请查看顶部的等待或执行状态。');toast('核对请求已提交，等待后台处理')}
+  catch(error){message(error.message);toast(error.message)}finally{queueing=false;render(true)}
+ })};
+ window.radarManage={overlay,controls,bind,renderSettings,sync};renderSettings();
 })();

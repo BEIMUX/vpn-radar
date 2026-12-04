@@ -2,7 +2,7 @@ name: 筛选公开订阅
 
 'on':
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '2-57/5 * * * *'
   workflow_dispatch:
     inputs:
       maintenance_days:
@@ -88,6 +88,8 @@ jobs:
         run: node password-console/tests/security.test.mjs
       - name: 读取最新密码工作台设置
         run: python control_client.py --fetch
+      - name: 通知工作台核对已开始
+        run: python control_client.py --status checking
       - name: 搜索并核对公开订阅文件
         env:
           GH_READ_TOKEN: ${{ github.token }}
@@ -112,6 +114,8 @@ jobs:
           git commit -m 'Update public file checks [skip ci]'
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' pull --rebase origin main
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
+      - name: 通知工作台正在发布
+        run: python control_client.py --status publishing
       - name: 配置网页发布
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: 上传网页
@@ -122,3 +126,13 @@ jobs:
       - name: 发布固定网址
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1, Node 24
+      - name: 通知工作台最终结果
+        if: always()
+        env:
+          RADAR_JOB_STATUS: ${{ job.status }}
+        run: |
+          case "$RADAR_JOB_STATUS" in
+            success) python control_client.py --status completed ;;
+            cancelled) python control_client.py --status cancelled ;;
+            *) python control_client.py --status failed ;;
+          esac
