@@ -7,7 +7,12 @@ run-name: ${{ inputs.timer_tick && '自动检查订阅队列' || '筛选公开�
   workflow_dispatch:
     inputs:
       timer_tick:
-        description: 内部队列轮询（使用 GitHub 五分钟等待计时器）
+        description: 内部队列轮询（标准免费运行器等待五分钟）
+        required: false
+        default: false
+        type: boolean
+      verify_queue:
+        description: 维护验证：仅提交真实请求，由后续自动轮询执行
         required: false
         default: false
         type: boolean
@@ -47,27 +52,41 @@ jobs:
   due:
     if: github.repository == 'BEIMUX/vpn-radar' && github.ref == 'refs/heads/main' && github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    environment:
-      name: ${{ inputs.timer_tick && 'radar-schedule-delay' || 'radar-schedule-immediate' }}
+    timeout-minutes: 8
     permissions:
       contents: read
       id-token: write
     outputs:
       run: ${{ steps.gate.outputs.run }}
+      waited: ${{ steps.cooldown.outputs.waited }}
     steps:
       - name: 读取最新设置
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: main
           persist-credentials: false
+      - name: 等待下一次队列检查
+        if: inputs.timer_tick
+        id: cooldown
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 relay.py --wait
       - name: 读取密码工作台设置
         run: python3 control_client.py --fetch
+      - name: 提交维护验证请求，等待后续自动轮询
+        if: inputs.verify_queue
+        run: python3 control_client.py --request
       - name: 判断是否到刷新时间
         id: gate
         env:
           RADAR_EVENT: ${{ inputs.timer_tick && 'timer' || github.event_name }}
-        run: python3 schedule.py
+          RADAR_VERIFY_QUEUE: ${{ inputs.verify_queue && 'true' || 'false' }}
+        run: |
+          if [ "$RADAR_VERIFY_QUEUE" = 'true' ]; then
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          else
+            python3 schedule.py
+          fi
   check-and-publish:
     needs: due
     if: github.event.repository.private == false && needs.due.outputs.run == 'true'
@@ -161,7 +180,9 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - name: 验证免费等待计时器并提交下次检查
+      - name: 验证公开仓库和等待结果并提交下次检查
         env:
           GH_TOKEN: ${{ github.token }}
+          RADAR_TIMER_TICK: ${{ inputs.timer_tick && 'true' || 'false' }}
+          RADAR_WAIT_CONFIRMED: ${{ needs.due.outputs.waited }}
         run: python3 relay.py

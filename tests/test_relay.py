@@ -4,14 +4,12 @@ import relay,schedule
 
 
 class RelayTests(unittest.TestCase):
-    def request(self,wait=5,repo=None,rules=None):
+    def request(self,repo=None):
         calls=[]
         def api(path,method='GET',payload=None):
             calls.append((path,method,payload))
             if path==f'/repos/{relay.REPOSITORY}':
                 return repo or {'private':False,'full_name':relay.REPOSITORY,'default_branch':'main'}
-            if '/environments/' in path:
-                return {'protection_rules':rules if rules is not None else [{'type':'wait_timer','wait_timer':wait}]}
         return calls,api
 
     def test_relay_dispatches_exactly_one_delayed_tick_with_only_repository_job_token(self):
@@ -33,15 +31,28 @@ class RelayTests(unittest.TestCase):
             with self.assertRaises(ValueError):relay.schedule_next({'enabled':True},api)
             self.assertTrue(all(c[1]=='GET' for c in calls))
 
-    def test_missing_short_or_manual_wait_environment_stops_fast_dispatch_loop(self):
-        variants=[[],[{'type':'wait_timer','wait_timer':0}],
-                  [{'type':'wait_timer','wait_timer':4}],
-                  [{'type':'wait_timer','wait_timer':True}],
-                  [{'type':'wait_timer','wait_timer':5},{'type':'required_reviewers'}]]
-        for rules in variants:
-            calls,api=self.request(rules=rules)
-            with self.assertRaises(ValueError):relay.schedule_next({'enabled':True},api)
-            self.assertTrue(all(c[1]=='GET' for c in calls))
+    def test_incomplete_delay_stops_fast_dispatch_loop(self):
+        calls,api=self.request()
+        with self.assertRaises(ValueError):relay.schedule_next({'enabled':True},api,timer_tick=True,wait_confirmed=False)
+        self.assertTrue(all(c[1]=='GET' for c in calls))
+        self.assertTrue(relay.schedule_next({'enabled':True},api,timer_tick=True,wait_confirmed=True))
+
+    def test_tick_waits_five_minutes_in_bounded_intervals_before_reading_queue(self):
+        calls,api=self.request();now=[0];sleeps=[]
+        def sleep(seconds):
+            sleeps.append(seconds);now[0]+=seconds
+        self.assertTrue(relay.wait_for_tick({'enabled':True},api,sleep=sleep,clock=lambda:now[0]))
+        self.assertEqual(sum(sleeps),300)
+        self.assertTrue(all(0<s<=30 for s in sleeps))
+        self.assertTrue(all(c[1]=='GET' for c in calls))
+
+    def test_disabled_or_private_tick_does_not_wait(self):
+        calls,api=self.request();sleeps=[]
+        self.assertFalse(relay.wait_for_tick({'enabled':False},api,sleep=sleeps.append))
+        self.assertEqual(calls,[]);self.assertEqual(sleeps,[])
+        calls,api=self.request(repo={'private':True})
+        with self.assertRaises(ValueError):relay.wait_for_tick({'enabled':True},api,sleep=sleeps.append)
+        self.assertEqual(sleeps,[])
 
     def test_background_tick_obeys_interval_and_does_not_force_a_file_check(self):
         now=datetime.now(timezone.utc)
@@ -56,7 +67,7 @@ class RelayTests(unittest.TestCase):
     def test_github_token_cannot_target_another_repository(self):
         with self.assertRaises(ValueError):relay.github_request('/repos/another/repo')
 
-    def test_only_relay_has_actions_write_and_no_workflow_sleeps(self):
+    def test_only_relay_has_actions_write_and_all_jobs_use_standard_free_runners(self):
         import yaml
         from pathlib import Path
         workflow=yaml.safe_load((Path(__file__).resolve().parents[1]/'.github/workflows/check.yml').read_text())
@@ -64,5 +75,8 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(workflow['permissions'],{'contents':'read'})
         for job in workflow['jobs'].values():
             self.assertEqual(job['runs-on'],'ubuntu-24.04')
-            self.assertNotIn('sleep ',str(job.get('steps',[])))
-        self.assertIn('radar-schedule-delay',workflow['jobs']['due']['environment']['name'])
+        due=workflow['jobs']['due'];wait=next(s for s in due['steps'] if s.get('id')=='cooldown')
+        self.assertEqual(wait['if'],'inputs.timer_tick')
+        self.assertEqual(wait['run'],'python3 relay.py --wait')
+        self.assertIn('steps.cooldown.outputs.waited',due['outputs']['waited'])
+        self.assertGreaterEqual(due['timeout-minutes'],6)

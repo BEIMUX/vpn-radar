@@ -5,6 +5,12 @@ from datetime import datetime,timezone
 import control_client,schedule
 
 class ControlTests(unittest.TestCase):
+    def test_verification_queues_a_real_request_and_rejects_an_uninitialized_console(self):
+        calls=[]
+        def request(*args):calls.append(args);return {'ready':True,'request':12345}
+        self.assertEqual(control_client.queue_verification('https://site.test',request),12345)
+        self.assertEqual(calls,[('https://site.test','/api/worker/request','POST')])
+        with self.assertRaises(ValueError):control_client.queue_verification('https://site.test',lambda *args:{'ready':False})
     def test_progress_uses_the_checked_request_even_after_config_was_restored(self):
         calls=[]
         with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{'GITHUB_RUN_ID':'123','RADAR_TASK_REQUEST':'987'}):

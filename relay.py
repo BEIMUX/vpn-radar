@@ -1,17 +1,14 @@
-"""Re-arm the queue poller using GitHub's server-side environment wait timer.
-
-Each tick exits after a cheap due check. No runner sleeps, long-lived credential,
-third-party scheduler, or proxy is used. Only this repository's job token is used.
-"""
+"""Re-arm the public-repository queue poller with GitHub's short-lived job token."""
+import argparse
 import json
 import os
 from pathlib import Path
+import time
 import urllib.request
 
 REPOSITORY='BEIMUX/vpn-radar'
 WORKFLOW='check.yml'
-DELAY_ENVIRONMENT='radar-schedule-delay'
-MINIMUM_WAIT_MINUTES=5
+WAIT_SECONDS=300
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -33,18 +30,31 @@ def github_request(path,method='GET',payload=None):
         return json.loads(raw) if raw else None
 
 
-def schedule_next(settings,request=github_request):
-    if settings.get('enabled') is not True:
-        return False
+def public_repository(request):
     repo=request(f'/repos/{REPOSITORY}')
     if repo.get('private') is not False or repo.get('full_name')!=REPOSITORY or repo.get('default_branch')!='main':
         raise ValueError('备用调度仅允许本项目的公开 main 分支，避免产生收费运行')
-    environment=request(f'/repos/{REPOSITORY}/environments/{DELAY_ENVIRONMENT}')
-    waits=[r.get('wait_timer') for r in environment.get('protection_rules',[]) if r.get('type')=='wait_timer']
-    if not any(type(n) is int and MINIMUM_WAIT_MINUTES<=n<=60 for n in waits):
-        raise ValueError('未验证到至少五分钟的 GitHub 等待计时器，拒绝连续触发任务')
-    if any(r.get('type')=='required_reviewers' for r in environment.get('protection_rules',[])):
-        raise ValueError('调度环境含人工审批规则，不能无人值守运行')
+
+
+def wait_for_tick(settings,request=github_request,sleep=time.sleep,clock=time.monotonic):
+    if settings.get('enabled') is not True:
+        return False
+    public_repository(request)
+    started=clock()
+    while True:
+        remaining=WAIT_SECONDS-(clock()-started)
+        if remaining<=0:
+            break
+        sleep(min(30,remaining))
+    return True
+
+
+def schedule_next(settings,request=github_request,*,timer_tick=False,wait_confirmed=False):
+    if settings.get('enabled') is not True:
+        return False
+    public_repository(request)
+    if timer_tick and not wait_confirmed:
+        raise ValueError('本轮五分钟等待没有完成，拒绝快速连续触发')
     request(f'/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/dispatches','POST',
             {'ref':'main','inputs':{'timer_tick':True}})
     return True
@@ -53,5 +63,14 @@ def schedule_next(settings,request=github_request):
 if __name__=='__main__':
     if os.environ.get('GITHUB_REPOSITORY')!=REPOSITORY or os.environ.get('GITHUB_REF')!='refs/heads/main':
         raise SystemExit('只允许在指定仓库主分支接续调度')
-    enabled=schedule_next(json.loads(Path('scheduler.json').read_text()))
-    print('下一次队列检查已提交，由 GitHub 等待五分钟后启动。' if enabled else '备用调度已关闭，不接续运行。')
+    parser=argparse.ArgumentParser();parser.add_argument('--wait',action='store_true');args=parser.parse_args()
+    settings=json.loads(Path('scheduler.json').read_text())
+    if args.wait:
+        print('开始五分钟队列等待；仅允许公开仓库标准免费运行器。',flush=True)
+        enabled=wait_for_tick(settings)
+        with open(os.environ['GITHUB_OUTPUT'],'a') as stream:stream.write('waited='+str(enabled).lower()+'\n')
+        print('队列等待已完成。' if enabled else '备用调度已关闭。')
+    else:
+        enabled=schedule_next(settings,timer_tick=os.environ.get('RADAR_TIMER_TICK')=='true',
+                              wait_confirmed=os.environ.get('RADAR_WAIT_CONFIRMED')=='true')
+        print('下一次五分钟队列检查已提交。' if enabled else '备用调度已关闭，不接续运行。')
