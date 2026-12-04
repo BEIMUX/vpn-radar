@@ -10,6 +10,7 @@ class RelayTests(unittest.TestCase):
             calls.append((path,method,payload))
             if path==f'/repos/{relay.REPOSITORY}':
                 return repo or {'private':False,'full_name':relay.REPOSITORY,'default_branch':'main'}
+            if '/runs?' in path:return {'workflow_runs':[]}
         return calls,api
 
     def test_relay_dispatches_exactly_one_delayed_tick_with_only_repository_job_token(self):
@@ -22,6 +23,14 @@ class RelayTests(unittest.TestCase):
         calls,api=self.request()
         self.assertFalse(relay.schedule_next({'enabled':False},api))
         self.assertEqual(calls,[])
+
+    def test_existing_manual_run_is_not_replaced_by_a_new_timer(self):
+        calls,api=self.request()
+        def existing(path,method='GET',payload=None):
+            if '/runs?' in path:return {'workflow_runs':[{'id':222,'status':'pending'}]}
+            return api(path,method,payload)
+        self.assertEqual(relay.schedule_next({'enabled':True},existing),'pending')
+        self.assertTrue(all(c[1]=='GET' for c in calls))
 
     def test_private_or_wrong_repository_stops_without_scheduling(self):
         for repo in ({'private':True,'full_name':relay.REPOSITORY,'default_branch':'main'},

@@ -55,6 +55,9 @@ def schedule_next(settings,request=github_request,*,timer_tick=False,wait_confir
     public_repository(request)
     if timer_tick and not wait_confirmed:
         raise ValueError('本轮五分钟等待没有完成，拒绝快速连续触发')
+    runs=request(f'/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/runs?branch=main&per_page=10')
+    if any(str(run.get('id'))!=os.environ.get('GITHUB_RUN_ID','') and run.get('status') in ('queued','pending','requested','waiting') for run in runs.get('workflow_runs',[])):
+        return 'pending'
     request(f'/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/dispatches','POST',
             {'ref':'main','inputs':{'timer_tick':True}})
     return True
@@ -73,4 +76,4 @@ if __name__=='__main__':
     else:
         enabled=schedule_next(settings,timer_tick=os.environ.get('RADAR_TIMER_TICK')=='true',
                               wait_confirmed=os.environ.get('RADAR_WAIT_CONFIRMED')=='true')
-        print('下一次五分钟队列检查已提交。' if enabled else '备用调度已关闭，不接续运行。')
+        print('已有任务排队，由该任务接续调度，不覆盖它。' if enabled=='pending' else '下一次五分钟队列检查已提交。' if enabled else '备用调度已关闭，不接续运行。')
