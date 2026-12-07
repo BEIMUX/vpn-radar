@@ -3,7 +3,7 @@ const fs=require('fs');const path=require('path');const assert=require('assert/s
 const root=path.resolve(__dirname,'..');
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.RADAR_BROWSER||'/usr/bin/chromium',args:['--no-sandbox']});
- const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,bypassCSP:true});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const sources=Array.from({length:12},(_,i)=>({id:'s'+i,name:i===7?'<img src=x onerror=alert(1)>源':'Public source '+i,url:'https://example.com/sub'+i,page:'https://example.com',status:'content_checked',format:'URI / Base64',total_nodes:12,unsupported:0,maintenance:{recent:true,updated_at:new Date().toISOString(),evidence:'文件提交记录',reason:'近期更新'},fetched:new Date().toISOString(),checks:[],shadowrocket:'实际导入未验证',v2rayn:'实际导入未验证'}));
  const report={schema_version:1,id:'r1',created:new Date().toISOString(),finished:new Date().toISOString(),status:'completed',phase:'返回 8/8 条原生订阅',settings:{maintenance_days:7,recheck:false},results:sources,audit:sources,bytes:1024,run_url:'https://github.com/BEIMUX/vpn-radar/actions/runs/1'};
@@ -32,7 +32,7 @@ const root=path.resolve(__dirname,'..');
  await page.locator('#copy-all').click();assert.equal((await page.evaluate(()=>window.copied.at(-1))).split('\n').length,8);
  await page.locator('#copy-subscription').click();assert.equal(await page.evaluate(()=>window.copied.at(-1)),'https://beimux.github.io/vpn-radar/sub.txt');
  assert.match(await page.locator('#subscription-summary').innerText(),/1000 个去重节点/);
- await page.locator('#history').selectOption('old');assert.equal(await page.locator('.source-card').count(),2);
+ await page.locator('#section-history .section-toggle').click();await page.locator('#history').selectOption('old');assert.equal(await page.locator('.source-card').count(),2);
  await page.locator('#history').selectOption('');assert.equal(await page.locator('.source-card').count(),8);
  fail=true;await page.locator('#refresh').click();await page.waitForSelector('#connection.error');assert.equal(await page.locator('.source-card').count(),8);
  assert.deepEqual(errors,[]);
