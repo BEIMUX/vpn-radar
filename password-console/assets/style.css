@@ -361,6 +361,8 @@ textarea {
 .subscription-body .toggle input { display: inline; width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
 .manager-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .subscription-body .manager-actions .button { width: auto; flex: 1 1 auto; }
+/* 来源卡片的操作按钮也不要一个占一整行：同一条来源的按钮放一排，窄屏放不下再折行 */
+.subscription-body .source-actions .button { width: auto; flex: 1 1 auto; }
 .source-actions .delete-slot { color: var(--danger); }
 
 .custom-source-panel select { width: 100%; max-width: 100%; min-height: 44px; font-size: 14px; }
