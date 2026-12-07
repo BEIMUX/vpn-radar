@@ -1,0 +1,25 @@
+# vpn-radar 密码工作台 · Cloudflare Workers 标准部署配置
+#
+# 这是脱离 ChatGPT Sites 的关键文件：任何一个 Cloudflare 账号，照着
+# password-console/DEPLOY.md 走一遍，就能只凭 GitHub 仓库重新部署，
+# 不用再找原来建站的那个账号。
+#
+# 这里只写名字，不写任何真实值：
+# - database_id 是占位符，建好 D1 后按 DEPLOY.md 填进去；
+# - VAULT_KEY / SETUP_HASH 用 `wrangler secret put` 设，不进仓库、不写在这里。
+
+name = "vpn-radar-password-console"
+main = "dist/server/index.js"
+compatibility_date = "2026-12-07"
+
+# 部署前先生成产物：node build.mjs 会把 password-console/assets/
+# 嵌进 worker/gateway.mjs，生成 dist/server/index.js。
+# wrangler deploy 时也会自动跑这条命令；手动先跑一遍也行。
+[build]
+command = "node build.mjs"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vpn-radar"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "drizzle"
