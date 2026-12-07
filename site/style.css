@@ -243,14 +243,17 @@ h2 { font-size: 15px; line-height: 1.5; margin: 0; font-weight: 700; }
 }
 .muted { font-size: 12.5px; color: var(--muted); line-height: 1.7; margin: 6px 0 0; }
 
-/* ---- 筛选栏：搜索 + 筛选，不用翻列表找 ---- */
+/* ---- 筛选栏：搜索 + 筛选，不用翻列表找；三项控件始终放一排，手机上也不上下叠 ---- */
 .filter-bar {
   display: grid; gap: 8px; margin: 0 0 10px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
 }
+.filter-count { grid-column: 1 / -1; }
 .filter-bar input[type="search"], .filter-bar select {
-  width: 100%; min-height: 44px; padding: 9px 12px;
+  width: 100%; min-height: 44px; padding: 9px 8px; margin: 0;
   border: 1px solid var(--line); border-radius: 9px;
-  background: var(--panel); color: var(--text); font-size: 14px;
+  background: var(--panel); color: var(--text); font-size: 13px;
 }
 .filter-bar input[type="search"]::placeholder { color: var(--muted-2); }
 .filter-count { font-size: 13px; color: var(--muted); margin: 0; }
@@ -361,8 +364,9 @@ textarea {
 .subscription-body .toggle input { display: inline; width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
 .manager-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .subscription-body .manager-actions .button { width: auto; flex: 1 1 auto; }
-/* 来源卡片的操作按钮也不要一个占一整行：同一条来源的按钮放一排，窄屏放不下再折行 */
-.subscription-body .source-actions .button { width: auto; flex: 1 1 auto; }
+/* 来源卡片的操作按钮也不要一个占一整行：同一条来源的按钮放一排，窄屏放不下再折行；
+   手机上四个按钮要挤进同一行：等分宽度 + 收窄左右内边距，标签不截断 */
+.subscription-body .source-actions .button { width: auto; flex: 1 1 0; min-width: 0; padding: 8px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .source-actions .delete-slot { color: var(--danger); }
 
 .custom-source-panel select { width: 100%; max-width: 100%; min-height: 44px; font-size: 14px; }
