@@ -39,7 +39,8 @@ run-name: ${{ inputs.timer_tick && '自动检查订阅队列' || '筛选公开�
       - '**.md'
 
 env:
-  RADAR_CONTROL_URL: https://vpn-radar-console-beimux.evergreendrive1.chatgpt.site
+  # 密码工作台地址：优先用仓库 Variables，其次同名 Secrets，都没有就用占位地址。
+  RADAR_CONTROL_URL: ${{ vars.RADAR_CONTROL_URL || secrets.RADAR_CONTROL_URL || 'https://REPLACE-ME.example' }}
 
 permissions:
   contents: read
