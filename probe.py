@@ -133,8 +133,48 @@ _PROXY_FIELDS = ('type', 'server', 'port', 'uuid', 'password', 'cipher', 'alterI
                  'congestion-controller', 'udp-relay-mode', 'disable-sni', 'reduce-rtt')
 
 
+KERNEL_VERSION = 'v1.19.35'
+KERNEL_ASSET = f'mihomo-linux-amd64-compatible-{KERNEL_VERSION}.gz'
+
+
+def _fetch_kernel():
+    """Download the pinned mihomo kernel from its official GitHub release,
+    verifying the SHA-256 digest published by the GitHub API. Cached in the
+    temp dir; tools/fetch_mihomo.py does the same for CI pre-install."""
+    import gzip
+    import hashlib
+    dest = Path(tempfile.gettempdir()) / f'vpn-radar-mihomo-{KERNEL_VERSION}' / 'mihomo'
+    if dest.exists() and os.access(dest, os.X_OK):
+        return str(dest)
+    headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'vpn-radar-probe'}
+    token = os.environ.get('GH_TOKEN') or os.environ.get('GH_READ_TOKEN', '')
+    if token:
+        headers['Authorization'] = 'Bearer ' + token
+    req = urllib.request.Request(
+        f'https://api.github.com/repos/MetaCubeX/mihomo/releases/tags/{KERNEL_VERSION}',
+        headers=headers)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        release = json.load(resp)
+    asset = next((a for a in release.get('assets', []) if a.get('name') == KERNEL_ASSET), None)
+    digest = str((asset or {}).get('digest') or '')
+    if not asset or not digest.startswith('sha256:'):
+        raise RuntimeError('pinned mihomo release asset/digest not found; refusing unverified kernel')
+    req = urllib.request.Request(asset['browser_download_url'],
+                                 headers={'User-Agent': 'vpn-radar-probe'})
+    with urllib.request.urlopen(req, timeout=300) as resp:
+        payload = resp.read()
+    if hashlib.sha256(payload).hexdigest() != digest.split(':', 1)[1]:
+        raise RuntimeError('mihomo kernel sha256 mismatch; refusing to run it')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix('.tmp')
+    tmp.write_bytes(gzip.decompress(payload))
+    tmp.chmod(0o755)
+    tmp.replace(dest)
+    return str(dest)
+
+
 def mihomo_binary():
-    return os.environ.get('MIHOMO_BIN') or shutil.which('mihomo')
+    return os.environ.get('MIHOMO_BIN') or shutil.which('mihomo') or _fetch_kernel()
 
 
 def build_proxy(entry):
@@ -259,9 +299,10 @@ def e2e_test(entries, workers=48):
     Raises RuntimeError if the kernel is unavailable or fails to start, so
     the caller publishes nothing rather than untested nodes.
     """
-    binary = mihomo_binary()
-    if not binary:
-        raise RuntimeError('mihomo kernel not found (set MIHOMO_BIN); refusing to publish untested nodes')
+    try:
+        binary = mihomo_binary()
+    except Exception as exc:
+        raise RuntimeError(f'mihomo kernel unavailable ({exc}); refusing to publish untested nodes')
     outcomes = {}
     proxies = {}
     for entry in entries:
@@ -384,7 +425,7 @@ def probe_snapshots(snapshots, urls, previous=None, slow_ms=SLOW_MS, workers=48,
     passed = len(passed_ms)
     streak = 0 if passed else int(previous.get('empty_streak', 0)) + 1
     report = dict(
-        method='e2e_proxy_forward', kernel=os.environ.get('MIHOMO_VERSION', 'mihomo'),
+        method='e2e_proxy_forward', kernel=os.environ.get('MIHOMO_VERSION', 'mihomo ' + KERNEL_VERSION),
         test_url=TEST_URL, candidates=len(results),
         tested=sum(r['status'] != 'excluded_region' for r in results),
         passed=passed,
