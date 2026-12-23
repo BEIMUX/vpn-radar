@@ -3,6 +3,10 @@ from pathlib import Path
 from unittest.mock import patch
 import batch,checker
 
+import probe as _probe
+_probe.probe_tcp = lambda host, port, timeout=5.0: 10
+_probe.probe_udp = lambda host, port, timeout=3.0: 10
+
 class SourcePriorityTests(unittest.TestCase):
     def test_checked_large_backup_survives_search_deadline(self):
         with patch('checker.check_cancel',side_effect=[None,TimeoutError('search time budget')]):

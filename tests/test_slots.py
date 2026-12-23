@@ -5,6 +5,10 @@ from unittest.mock import patch
 from urllib.parse import unquote,urlsplit
 import batch,checker,schedule,slots,subscription
 
+import probe as _probe
+_probe.probe_tcp = lambda host, port, timeout=5.0: 10
+_probe.probe_udp = lambda host, port, timeout=3.0: 10
+
 class SlotTests(unittest.TestCase):
     def specs(self):return [{'mode':'auto','url':'','name':''} for _ in range(8)]
     def test_strict_eight_slots_and_public_url_syntax(self):

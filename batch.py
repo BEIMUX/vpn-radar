@@ -9,13 +9,14 @@ import re
 import tempfile
 import uuid
 from urllib.parse import urlsplit
+import probe
 import subscription
 import slots
 import prune_custom
 from schedule import refresh_settings
 
 DEDUP_SCOPE='交接摘要中已知公开来源＋本 GitHub 项目已展示的来源；原云端及本地私人历史未迁移，完整去重仍有缺口。'
-LIMITATION='仅核对订阅文件下载、格式与更新时间；节点在线率、速度、Shadowrocket 和 v2rayN 实际导入均未验证。'
+LIMITATION='核对订阅文件下载、格式与更新时间，并在合并前从 GitHub Actions 运行器（境外）实测节点端口连通性与响应时间，只保留实测通过的节点；不证明代理协议端到端可用，也不证明成都本地网络能连通，Shadowrocket 和 v2rayN 实际导入未验证。实测明细见 data/probe.json。'
 REFRESH_SCOPE='定时重新核对现有公开来源，失效时补充新来源；自动来源最多 8 条，自添来源额外计算；优先不超过 100 节点的自动候选，合并时去重。旧私人历史未迁移，历史去重仍有缺口。'
 
 
@@ -179,11 +180,24 @@ def run_job(repository, config_path, output):
     report['custom_removed']=removed
     selected=checker.subscription_results(task)
     if continuous:
-        metadata=subscription.publish(selected,checker.VERIFIED_URIS,output.parent,old_subscription,
+        previous_probe=read_json(output/'probe.json',{})
+        filtered,probe_report=probe.probe_snapshots(
+            checker.VERIFIED_URIS,[s['url'] for s in selected],previous_probe)
+        probe_report=dict(probe_report,checked_at=checker.now(),repository=repository)
+        write_json(output/'probe.json',probe_report)
+        report['probe']={k:probe_report[k] for k in
+            ('checked_at','tested','passed','slow','failed','new_failures','repeat_failures','empty_streak','alert','location_note')}
+        metadata=subscription.publish(selected,filtered,output.parent,old_subscription,
                                       settings['max_nodes'],checker.now(),repository,
                                       refresh_hours=settings['refresh_hours'],refresh_enabled=settings['refresh_enabled'],
                                       retain_previous=(slots.can_retain(old_subscription,specs,excluded,custom_specs) if specs else True)
                                       and old_subscription.get('node_count',0)<=settings['max_nodes'])
+        metadata['probe']={k:probe_report[k] for k in
+            ('checked_at','tested','passed','slow','failed','empty_streak','alert')}
+        metadata['probe_url']=f'https://{repository.split("/")[0].lower()}.github.io/{repository.split("/")[1]}/data/probe.json'
+        if probe_report['passed']==0:
+            metadata['reason']='本轮实测没有可用节点，未发布空订阅；'+metadata.get('reason','继续保留上次成功内容。')
+            if probe_report['alert']:metadata['reason']+=probe_report['alert']
         metadata['last_request']=config.get('refresh_request',0)
         write_json(output/'subscription.json',metadata)
         report['subscription']=metadata
@@ -210,7 +224,7 @@ def run_job(repository, config_path, output):
         with open(summary,'a',encoding='utf-8') as stream:
             stream.write(f'### 订阅文件核对\n\n自动来源 **{report["automatic_count"]}/8** 条，另有 **{report["custom_count"]}** 条可读取自添来源。\n\n{LIMITATION}\n\n')
             if continuous:
-                stream.write(f'自动订阅：{metadata["url"]}\n\n状态：{metadata["status"]}，节点：{metadata.get("node_count",0)}\n')
+                stream.write(f'自动订阅：{metadata["url"]}\n\n状态：{metadata["status"]}，节点：{metadata.get("node_count",0)}\n\n实测：测试 {probe_report["tested"]}，通过 {probe_report["passed"]}，过慢 {probe_report["slow"]}，失败 {probe_report["failed"]}（新失败 {probe_report["new_failures"]}，反复失败 {probe_report["repeat_failures"]}）。{probe_report["alert"]}\n\n{probe_report["location_note"]}\n')
     print(json.dumps(dict(status=report['status'],returned=report['automatic_count'],custom=report['custom_count'],result_limit=8),ensure_ascii=False))
     return report
 

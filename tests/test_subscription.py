@@ -10,6 +10,10 @@ import batch
 import checker
 import subscription
 
+import probe as _probe
+_probe.probe_tcp = lambda host, port, timeout=5.0: 10
+_probe.probe_udp = lambda host, port, timeout=3.0: 10
+
 
 def uri(number=1,server='example.com'):
     return f'trojan://password{number}@{server}:443?sni=example.com&allowInsecure=1#Node{number}'

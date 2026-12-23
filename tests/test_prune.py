@@ -3,6 +3,10 @@ from pathlib import Path
 from unittest.mock import patch
 import batch,checker,prune_custom,slots
 
+import probe as _probe
+_probe.probe_tcp = lambda host, port, timeout=5.0: 10
+_probe.probe_udp = lambda host, port, timeout=3.0: 10
+
 class CleanupTests(unittest.TestCase):
     def test_cleanup_preserves_newer_edits_and_other_settings(self):
         source=dict(slot=9,url='https://mine.example/sub',name='Old')

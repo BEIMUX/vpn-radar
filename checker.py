@@ -1,4 +1,4 @@
-"""Public subscription-file checks. No proxy engine, node probes or HTTP server."""
+"""Public subscription-file checks. Node probing lives in probe.py."""
 from __future__ import annotations
 import base64, copy, hashlib, ipaddress, json, os, re, socket, threading, time
 import urllib.error, urllib.parse, urllib.request, uuid

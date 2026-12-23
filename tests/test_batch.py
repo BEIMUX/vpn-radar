@@ -3,6 +3,10 @@ from pathlib import Path
 from unittest.mock import patch
 import checker,batch
 
+import probe as _probe
+_probe.probe_tcp = lambda host, port, timeout=5.0: 10
+_probe.probe_udp = lambda host, port, timeout=3.0: 10
+
 class BatchTests(unittest.TestCase):
     def setUp(self):
         checker.STATE=checker.base_state();checker.CANCEL.clear()
