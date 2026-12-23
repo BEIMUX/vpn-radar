@@ -19,7 +19,7 @@ from urllib.parse import unquote, urlsplit
 
 TCP_TYPES = {'ss', 'vmess', 'vless', 'trojan'}
 UDP_TYPES = {'hysteria2', 'tuic'}
-SLOW_MS = 2000
+SLOW_MS = 2000  # responses slower than this are labelled slow and excluded
 TIMEOUT = 5.0
 LOCATION_NOTE = ('实测在 GitHub Actions 运行器（境外）执行：通过只证明该机器能连到节点端口，'
                  '不证明代理协议端到端可用，也不证明在成都本地网络能连通；'
