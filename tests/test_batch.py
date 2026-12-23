@@ -96,7 +96,7 @@ class CredentialBoundaryTests(unittest.TestCase):
         self.assertEqual(cron[0].split('/')[-1],'5')
         job=workflow['jobs']['check-and-publish']
         self.assertEqual(job['runs-on'],'ubuntu-24.04')
-        self.assertEqual(job['timeout-minutes'],20)
+        self.assertEqual(job['timeout-minutes'],15)
         self.assertIn('private == false',job['if'])
         self.assertFalse(workflow['on']['workflow_dispatch']['inputs']['recheck']['default'])
         self.assertEqual(job['needs'],'due')
