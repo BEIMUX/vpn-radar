@@ -181,7 +181,12 @@ def parse_subscription(text):
             f=fingerprint(node)
             if f in seen: continue
             seen.add(f); node['name']='n-'+f[:16]
-            entries.append(dict(node=node,uri=uri,fingerprint=f))
+            if obj: display_name=str(obj.get('name') or '')
+            elif uri.lower().startswith('vmess://'):
+                try: display_name=str(json.loads(unb64(uri.split('://',1)[1])).get('ps') or '')
+                except Exception: display_name=''
+            else: display_name=urllib.parse.unquote(urllib.parse.urlsplit(uri).fragment)
+            entries.append(dict(node=node,uri=uri,fingerprint=f,name=display_name[:80]))
         except Exception: rejected+=1
     if not entries: raise ValueError('未解析出受支持的节点；不把格式错误或不支持协议当作已验证')
     return entries,fmt,rejected

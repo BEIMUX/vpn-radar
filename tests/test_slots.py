@@ -6,8 +6,7 @@ from urllib.parse import unquote,urlsplit
 import batch,checker,schedule,slots,subscription
 
 import probe as _probe
-_probe.probe_tcp = lambda host, port, timeout=5.0: 10
-_probe.probe_udp = lambda host, port, timeout=3.0: 10
+_probe.e2e_test = lambda entries, workers=48: {e['fingerprint']: (10, '') for e in entries}
 
 class SlotTests(unittest.TestCase):
     def specs(self):return [{'mode':'auto','url':'','name':''} for _ in range(8)]

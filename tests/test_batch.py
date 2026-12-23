@@ -4,8 +4,7 @@ from unittest.mock import patch
 import checker,batch
 
 import probe as _probe
-_probe.probe_tcp = lambda host, port, timeout=5.0: 10
-_probe.probe_udp = lambda host, port, timeout=3.0: 10
+_probe.e2e_test = lambda entries, workers=48: {e['fingerprint']: (10, '') for e in entries}
 
 class BatchTests(unittest.TestCase):
     def setUp(self):
@@ -97,7 +96,7 @@ class CredentialBoundaryTests(unittest.TestCase):
         self.assertEqual(cron[0].split('/')[-1],'5')
         job=workflow['jobs']['check-and-publish']
         self.assertEqual(job['runs-on'],'ubuntu-24.04')
-        self.assertEqual(job['timeout-minutes'],15)
+        self.assertEqual(job['timeout-minutes'],20)
         self.assertIn('private == false',job['if'])
         self.assertFalse(workflow['on']['workflow_dispatch']['inputs']['recheck']['default'])
         self.assertEqual(job['needs'],'due')

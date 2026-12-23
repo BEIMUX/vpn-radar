@@ -5,8 +5,7 @@ from urllib.parse import unquote,urlsplit
 import batch,checker,slots,subscription
 
 import probe as _probe
-_probe.probe_tcp = lambda host, port, timeout=5.0: 10
-_probe.probe_udp = lambda host, port, timeout=3.0: 10
+_probe.e2e_test = lambda entries, workers=48: {e['fingerprint']: (10, '') for e in entries}
 
 class CustomSourceTests(unittest.TestCase):
     def test_failed_custom_source_is_deleted_permanently_without_replacement(self):
