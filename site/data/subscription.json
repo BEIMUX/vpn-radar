@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "url": "https://beimux.github.io/vpn-radar/sub.txt",
-  "last_attempt": "2026-12-23T19:12:20+00:00",
+  "last_attempt": "2026-12-23T21:07:46+00:00",
   "node_limit": 1000,
   "refresh_hours": 2,
   "refresh_enabled": true,
   "node_online_rate": null,
   "download_mbps": null,
-  "limitation": "仅验证文件下载、格式和维护日期；节点在线率、速度与客户端实际导入未验证。",
+  "limitation": "合并前已从 GitHub Actions 运行器（境外）实测节点端口连通性，只保留通过节点；不证明代理端到端可用或成都本地可连，明细见 data/probe.json。",
   "status": "updated",
-  "last_successful_update": "2026-12-23T19:12:20+00:00",
+  "last_successful_update": "2026-12-23T21:07:46+00:00",
   "source_count": 11,
-  "node_count": 232,
-  "content_sha256": "643f135b52b71bd16deb3560a82d8f0bf01278ddcda90f78d48ed3f1f34f3422",
+  "node_count": 143,
+  "content_sha256": "3b2a2656fa4536c42a0b6866ce6050f804c1913d29459c0f5f4d8e9ab8ccf774",
   "sources": [
     {
       "name": "bushilian/bushilian",
@@ -167,5 +167,15 @@
       "custom": true
     }
   ],
+  "probe": {
+    "checked_at": "2026-12-23T21:07:46+00:00",
+    "tested": 167,
+    "passed": 143,
+    "slow": 0,
+    "failed": 24,
+    "empty_streak": 0,
+    "alert": ""
+  },
+  "probe_url": "https://beimux.github.io/vpn-radar/data/probe.json",
   "last_request": 1796639322635
 }
