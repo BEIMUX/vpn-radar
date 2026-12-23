@@ -1,19 +1,89 @@
 {
   "schema_version": 1,
   "url": "https://beimux.github.io/vpn-radar/sub.txt",
-  "last_attempt": "2026-12-23T21:50:38+00:00",
+  "last_attempt": "2026-12-23T19:12:20+00:00",
   "node_limit": 1000,
   "refresh_hours": 2,
   "refresh_enabled": true,
   "node_online_rate": null,
   "download_mbps": null,
-  "limitation": "合并前已从 GitHub Actions 运行器（境外）用完整配置真代理实测每个节点（真正转发请求到固定测试地址），只保留转发成功节点；中国大陆节点按名称标记剔除，香港、台湾、澳门保留；不证明成都本地可连，明细见 data/probe.json。",
+  "limitation": "仅验证文件下载、格式和维护日期；节点在线率、速度与客户端实际导入未验证。",
   "status": "updated",
-  "last_successful_update": "2026-12-23T21:50:38+00:00",
-  "source_count": 4,
-  "node_count": 53,
-  "content_sha256": "1dc35b554134724c219ddfc36b81e08cceef7397742b1ab312f9c6efc54d5400",
+  "last_successful_update": "2026-12-23T19:12:20+00:00",
+  "source_count": 11,
+  "node_count": 232,
+  "content_sha256": "643f135b52b71bd16deb3560a82d8f0bf01278ddcda90f78d48ed3f1f34f3422",
   "sources": [
+    {
+      "name": "bushilian/bushilian",
+      "url": "https://raw.githubusercontent.com/bushilian/bushilian/main/sub",
+      "page": "https://github.com/bushilian/bushilian",
+      "repo": "bushilian/bushilian",
+      "discovered_via": "GitHub",
+      "file_ref": {
+        "platform": "GitHub",
+        "project": "bushilian/bushilian",
+        "ref": "main",
+        "path": "sub"
+      },
+      "updated": "2026-12-23T12:53:05Z",
+      "slot": 1,
+      "pinned": false,
+      "custom": false
+    },
+    {
+      "name": "splatedk-web/vless-splate-configs-country",
+      "url": "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/vless.txt",
+      "page": "https://github.com/splatedk-web/vless-splate-configs-country",
+      "repo": "splatedk-web/vless-splate-configs-country",
+      "discovered_via": "GitHub",
+      "file_ref": null,
+      "updated": "2026-12-23T08:12:55Z",
+      "slot": 2,
+      "pinned": false,
+      "custom": false
+    },
+    {
+      "name": "qubertuwu/whitelist",
+      "url": "https://raw.githubusercontent.com/qubertuwu/whitelist/main/list.txt",
+      "page": "https://github.com/qubertuwu/whitelist",
+      "repo": "qubertuwu/whitelist",
+      "discovered_via": "GitHub",
+      "file_ref": {
+        "platform": "GitHub",
+        "project": "qubertuwu/whitelist",
+        "ref": "main",
+        "path": "list.txt"
+      },
+      "updated": "2026-12-23T05:09:13Z",
+      "slot": 3,
+      "pinned": false,
+      "custom": false
+    },
+    {
+      "name": "BIN-Network/Free-VPN-Configs",
+      "url": "https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt",
+      "page": "https://github.com/BIN-Network/Free-VPN-Configs",
+      "repo": "bin-network/free-vpn-configs",
+      "discovered_via": "GitHub",
+      "file_ref": null,
+      "updated": "2026-12-23T10:40:19Z",
+      "slot": 4,
+      "pinned": false,
+      "custom": false
+    },
+    {
+      "name": "zhuhaiuk/free-nodes",
+      "url": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
+      "page": "https://github.com/zhuhaiuk/free-nodes",
+      "repo": "zhuhaiuk/free-nodes",
+      "discovered_via": "GitHub",
+      "file_ref": null,
+      "updated": "2026-12-23T09:51:08Z",
+      "slot": 5,
+      "pinned": false,
+      "custom": false
+    },
     {
       "name": "Goose959/v2ray-subs",
       "url": "https://gitlab.com/Goose959/v2ray-subs/-/raw/main/sub.txt",
@@ -28,6 +98,35 @@
       },
       "updated": "2026-12-18T09:30:13.612Z",
       "slot": 6,
+      "pinned": false,
+      "custom": false
+    },
+    {
+      "name": "Elmoshy/aenet-subs",
+      "url": "https://raw.githubusercontent.com/Elmoshy/aenet-subs/main/subs.txt",
+      "page": "https://github.com/Elmoshy/aenet-subs",
+      "repo": "elmoshy/aenet-subs",
+      "discovered_via": "GitHub",
+      "file_ref": null,
+      "updated": "2026-12-23T19:09:26Z",
+      "slot": 7,
+      "pinned": false,
+      "custom": false
+    },
+    {
+      "name": "shaoyouvip/free",
+      "url": "https://raw.githubusercontent.com/shaoyouvip/free/main/base64.txt",
+      "page": "https://github.com/shaoyouvip/free",
+      "repo": "shaoyouvip/free",
+      "discovered_via": "GitHub",
+      "file_ref": {
+        "platform": "GitHub",
+        "project": "shaoyouvip/free",
+        "ref": "main",
+        "path": "base64.txt"
+      },
+      "updated": "2026-12-23T14:55:25Z",
+      "slot": 8,
       "pinned": false,
       "custom": false
     },
@@ -68,20 +167,5 @@
       "custom": true
     }
   ],
-  "probe": {
-    "checked_at": "2026-12-23T21:50:38+00:00",
-    "method": "e2e_proxy_forward",
-    "candidates": 118,
-    "tested": 117,
-    "passed": 53,
-    "slow": 2,
-    "failed": 62,
-    "excluded_mainland": 1,
-    "hk_tw_mo_passed": 1,
-    "median_ms": 507,
-    "empty_streak": 0,
-    "alert": ""
-  },
-  "probe_url": "https://beimux.github.io/vpn-radar/data/probe.json",
   "last_request": 1796639322635
 }

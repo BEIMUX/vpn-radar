@@ -43,7 +43,7 @@ def exportable_entries(entries):
             raw=urlunsplit((parts.scheme,parts.netloc,parts.path,query,parts.fragment))
         if len(token)>10 and token in decoded:continue
         if re.search(r'\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})',decoded):continue
-        result.append(dict(uri=raw,fingerprint=entry['fingerprint'],name=entry.get('name',''),node=dict(entry['node'])))
+        result.append(dict(uri=raw,fingerprint=entry['fingerprint']))
     return result
 
 
@@ -84,7 +84,7 @@ def publish(sources, snapshots, site, previous, limit, timestamp, repository,ref
     metadata=dict(schema_version=1,url=f'https://{repository.split("/")[0].lower()}.github.io/{repository.split("/")[1]}/sub.txt',
                   last_attempt=timestamp,node_limit=limit,refresh_hours=refresh_hours,refresh_enabled=refresh_enabled,
                   node_online_rate=None,download_mbps=None,
-                  limitation='合并前已从 GitHub Actions 运行器（境外）用完整配置真代理实测每个节点（真正转发请求到固定测试地址），只保留转发成功节点；中国大陆节点按名称标记剔除，香港、台湾、澳门保留；不证明成都本地可连，明细见 data/probe.json。')
+                  limitation='仅验证文件下载、格式和维护日期；节点在线率、速度与客户端实际导入未验证。')
     if content:
         site.mkdir(parents=True,exist_ok=True)
         temp=path.with_suffix('.tmp');temp.write_text(content,encoding='ascii');temp.replace(path)

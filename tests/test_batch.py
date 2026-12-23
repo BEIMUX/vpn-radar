@@ -3,9 +3,6 @@ from pathlib import Path
 from unittest.mock import patch
 import checker,batch
 
-import probe as _probe
-_probe.e2e_test = lambda entries, workers=48: {e['fingerprint']: (10, '') for e in entries}
-
 class BatchTests(unittest.TestCase):
     def setUp(self):
         checker.STATE=checker.base_state();checker.CANCEL.clear()

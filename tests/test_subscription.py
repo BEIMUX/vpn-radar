@@ -10,9 +10,6 @@ import batch
 import checker
 import subscription
 
-import probe as _probe
-_probe.e2e_test = lambda entries, workers=48: {e['fingerprint']: (10, '') for e in entries}
-
 
 def uri(number=1,server='example.com'):
     return f'trojan://password{number}@{server}:443?sni=example.com&allowInsecure=1#Node{number}'

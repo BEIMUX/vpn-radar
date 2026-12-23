@@ -3,9 +3,6 @@ from pathlib import Path
 from unittest.mock import patch
 import batch,checker,prune_custom,slots
 
-import probe as _probe
-_probe.e2e_test = lambda entries, workers=48: {e['fingerprint']: (10, '') for e in entries}
-
 class CleanupTests(unittest.TestCase):
     def test_cleanup_preserves_newer_edits_and_other_settings(self):
         source=dict(slot=9,url='https://mine.example/sub',name='Old')
