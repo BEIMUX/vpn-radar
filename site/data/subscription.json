@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "url": "https://beimux.github.io/vpn-radar/sub.txt",
-  "last_attempt": "2026-12-23T21:14:49+00:00",
+  "last_attempt": "2026-12-23T21:43:56+00:00",
   "node_limit": 1000,
   "refresh_hours": 2,
   "refresh_enabled": true,
   "node_online_rate": null,
   "download_mbps": null,
-  "limitation": "合并前已从 GitHub Actions 运行器（境外）实测节点端口连通性，只保留通过节点；不证明代理端到端可用或成都本地可连，明细见 data/probe.json。",
+  "limitation": "合并前已从 GitHub Actions 运行器（境外）用完整配置真代理实测每个节点（真正转发请求到固定测试地址），只保留转发成功节点；中国大陆节点按名称标记剔除，香港、台湾、澳门保留；不证明成都本地可连，明细见 data/probe.json。",
   "status": "updated",
-  "last_successful_update": "2026-12-23T21:14:49+00:00",
-  "source_count": 11,
-  "node_count": 141,
-  "content_sha256": "c5d97170e28d1612419aec67070ce7a42af5533d92947c8caa30bc1983b733fb",
+  "last_successful_update": "2026-12-23T21:43:56+00:00",
+  "source_count": 9,
+  "node_count": 101,
+  "content_sha256": "a9b5d0bcb96a99a84b38ec3b713e72c63d958fd17cededcacd2474ce036c7a3d",
   "sources": [
     {
       "name": "bushilian/bushilian",
@@ -40,23 +40,6 @@
       "file_ref": null,
       "updated": "2026-12-23T08:12:55Z",
       "slot": 2,
-      "pinned": false,
-      "custom": false
-    },
-    {
-      "name": "qubertuwu/whitelist",
-      "url": "https://raw.githubusercontent.com/qubertuwu/whitelist/main/list.txt",
-      "page": "https://github.com/qubertuwu/whitelist",
-      "repo": "qubertuwu/whitelist",
-      "discovered_via": "GitHub",
-      "file_ref": {
-        "platform": "GitHub",
-        "project": "qubertuwu/whitelist",
-        "ref": "main",
-        "path": "list.txt"
-      },
-      "updated": "2026-12-23T05:09:13Z",
-      "slot": 3,
       "pinned": false,
       "custom": false
     },
@@ -98,18 +81,6 @@
       },
       "updated": "2026-12-18T09:30:13.612Z",
       "slot": 6,
-      "pinned": false,
-      "custom": false
-    },
-    {
-      "name": "Elmoshy/aenet-subs",
-      "url": "https://raw.githubusercontent.com/Elmoshy/aenet-subs/main/subs.txt",
-      "page": "https://github.com/Elmoshy/aenet-subs",
-      "repo": "elmoshy/aenet-subs",
-      "discovered_via": "GitHub",
-      "file_ref": null,
-      "updated": "2026-12-23T19:09:26Z",
-      "slot": 7,
       "pinned": false,
       "custom": false
     },
@@ -168,11 +139,16 @@
     }
   ],
   "probe": {
-    "checked_at": "2026-12-23T21:14:49+00:00",
-    "tested": 167,
-    "passed": 141,
-    "slow": 0,
-    "failed": 26,
+    "checked_at": "2026-12-23T21:43:56+00:00",
+    "method": "e2e_proxy_forward",
+    "candidates": 185,
+    "tested": 181,
+    "passed": 101,
+    "slow": 2,
+    "failed": 78,
+    "excluded_mainland": 4,
+    "hk_tw_mo_passed": 1,
+    "median_ms": 331,
     "empty_streak": 0,
     "alert": ""
   },
