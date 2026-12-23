@@ -369,6 +369,31 @@ def e2e_test(entries, workers=48):
     return outcomes
 
 
+def _port_reachable(entry):
+    """Diagnostic only: can we still reach server:port? Used to split e2e
+    failures into 'port open but proxy failed' (credentials/protocol/
+    forwarding) vs 'unreachable'. Never a pass criterion."""
+    node = entry.get('node') or {}
+    kind = node.get('type') or ''
+    if kind == 'hy2':
+        kind = 'hysteria2'
+    host, port = node.get('server'), node.get('port')
+    if not host or not port:
+        return False
+    socktype = socket.SOCK_DGRAM if kind in UDP_TYPES else socket.SOCK_STREAM
+    try:
+        family, sockaddr = resolve_global(str(host), int(port), socktype)
+        with socket.socket(family, socktype) as sock:
+            sock.settimeout(3.0)
+            sock.connect(sockaddr)
+            if socktype == socket.SOCK_DGRAM:
+                sock.send(b'\xc0' + os.urandom(1199))
+                sock.recv(2048)
+        return True
+    except Exception:
+        return False
+
+
 def probe_snapshots(snapshots, urls, previous=None, slow_ms=SLOW_MS, workers=48,
                     cap=800, e2e_tester=None):
     """Filter candidate snapshots to end-to-end verified nodes.
@@ -402,6 +427,19 @@ def probe_snapshots(snapshots, urls, previous=None, slow_ms=SLOW_MS, workers=48,
         else:
             to_test.append(entry)
     outcomes = (e2e_tester or e2e_test)(to_test, workers=workers) if to_test else {}
+    if e2e_tester is None:
+        generic = [e for e in to_test
+                   if outcomes.get(e['fingerprint'], (None, ''))[0] is None
+                   and outcomes.get(e['fingerprint'], (None, ''))[1]
+                   in ('e2e_failed', 'e2e_timeout', 'connection_closed')]
+        if generic:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=64) as pool:
+                reachable = dict(zip((e['fingerprint'] for e in generic),
+                                     pool.map(_port_reachable, generic)))
+            for e in generic:
+                fp = e['fingerprint']
+                outcomes[fp] = (None, 'port_open_but_proxy_failed' if reachable[fp]
+                                else 'unreachable')
     for result in results:
         if result['status'] == 'excluded_region':
             continue
