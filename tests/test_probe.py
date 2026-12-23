@@ -11,15 +11,13 @@ def entry(fp, kind='vless', server='203.0.113.7', port=443):
 
 class ProbeTests(unittest.TestCase):
     def test_pass_slow_fail_classification_and_filtering(self):
-        entries = [entry('a' * 64), entry('b' * 64), entry('c' * 64)]
-        outcomes = iter([120, 3500, ConnectionRefusedError()])
-        # probe_entry retries once on failure, so c is attempted twice.
-        outcomes = iter([120, 3500, ConnectionRefusedError(), ConnectionRefusedError()])
+        entries = [entry('a' * 64, port=443), entry('b' * 64, port=8443), entry('c' * 64, port=9443)]
         def fake(host, port, timeout=5.0):
-            value = next(outcomes)
-            if isinstance(value, Exception):
-                raise value
-            return value
+            if port == 443:
+                return 120
+            if port == 8443:
+                return 3500
+            raise ConnectionRefusedError()
         with patch.object(probe, 'probe_tcp', side_effect=fake):
             filtered, report = probe.probe_snapshots({'u': entries}, ['u'])
         self.assertEqual([e['fingerprint'] for e in filtered['u']], ['a' * 64])
