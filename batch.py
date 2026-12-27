@@ -16,7 +16,7 @@ from schedule import refresh_settings
 
 DEDUP_SCOPE='交接摘要中已知公开来源＋本 GitHub 项目已展示的来源；原云端及本地私人历史未迁移，完整去重仍有缺口。'
 LIMITATION='仅核对订阅文件下载、格式与更新时间；节点在线率、速度、Shadowrocket 和 v2rayN 实际导入均未验证。'
-REFRESH_SCOPE='定时重新核对现有公开来源，失效、重复或维护未通过时同轮从候选池换源补位；自动来源最多 8 条且尽量补满，自添来源优先保留并额外计算，自动候选与自添同地址、同仓库文件或节点内容高度重复时跳过换源；优先不超过 100 节点的自动候选，合并时去重。旧私人历史未迁移，历史去重仍有缺口。'
+REFRESH_SCOPE='定时重新核对现有公开来源，失效、重复或维护未通过时同轮从候选池换源补位；自动来源最多 8 条且尽量补满，自添来源优先保留并额外计算，自动候选与自添同地址、同仓库文件或节点内容高度重复时跳过换源；自动来源单条节点数不超过订阅台设置的上限（默认 200），超过上限不进入自动八条；自添来源不受此上限限制，合并时去重。旧私人历史未迁移，历史去重仍有缺口。'
 
 
 def read_json(path, default):
@@ -53,9 +53,9 @@ def settings_for(config, environ):
     continuous=config.get('continuous_subscription',False)
     if not isinstance(continuous,bool):raise ValueError('自动订阅设置必须为布尔值')
     maximum=integer(config.get('max_nodes',1000),1,5000,'合并节点上限')
-    preferred=integer(config.get('preferred_source_max_nodes',100),1,5000,'优先订阅节点数')
+    automatic_limit=integer(config.get('automatic_source_max_nodes',200),10,2000,'自动来源单条节点上限')
     return dict(maintenance_days=days,max_sources=count,recheck=recheck,interval=300,budget_mb=1024,
-                continuous_subscription=continuous,max_nodes=maximum,preferred_source_max_nodes=preferred,**refresh_settings(config))
+                continuous_subscription=continuous,max_nodes=maximum,automatic_source_max_nodes=automatic_limit,preferred_source_max_nodes=automatic_limit,**refresh_settings(config))
 
 
 def safe_source(source):

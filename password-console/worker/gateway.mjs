@@ -20,6 +20,9 @@ async function body(req,limit=1000000){const text=await req.text();if(encoder.en
 export function validConfig(config){
  if(!config||typeof config!=='object'||!Array.isArray(config.slots)||config.slots.length!==8)throw Error('需保留八个自动槽位');
  if(!Number.isInteger(config.max_nodes)||config.max_nodes<1||config.max_nodes>5000)throw Error('节点上限须为 1–5000');
+ if(config.automatic_source_max_nodes===undefined)config.automatic_source_max_nodes=200;
+ if(!Number.isInteger(config.automatic_source_max_nodes)||config.automatic_source_max_nodes<10||config.automatic_source_max_nodes>2000)throw Error('自动来源单条节点上限须为 10–2000 的整数');
+ delete config.preferred_source_max_nodes;
  if(!Number.isInteger(config.refresh_hours)||config.refresh_hours<1||config.refresh_hours>168||typeof config.refresh_enabled!=='boolean')throw Error('刷新设置无效');
  subscriptionTitle(config);
  const custom=config.custom_sources||[];if(!Array.isArray(custom)||custom.length>42)throw Error('自添来源最多 42 条');

@@ -4,14 +4,13 @@ from unittest.mock import patch
 import batch,checker
 
 class SourcePriorityTests(unittest.TestCase):
-    def test_checked_large_backup_survives_search_deadline(self):
+    def test_over_limit_source_never_fills_vacancy_on_search_deadline(self):
         with patch('checker.check_cancel',side_effect=[None,TimeoutError('search time budget')]):
-            report,_=self.run_sources([101,1])
+            report,_=self.run_sources([201,1])
         self.assertEqual(report['status'],'blocked')
-        self.assertEqual(len(report['results']),1)
-        self.assertEqual(report['results'][0]['total_nodes'],101)
-        self.assertEqual(report['results'][0]['selection_priority'],'backup')
-    def run_sources(self,counts,max_sources=24,pinned=None):
+        self.assertEqual(len(report['results']),0)
+        self.assertEqual(report['audit'][0]['status'],'source_too_large')
+    def run_sources(self,counts,max_sources=24,pinned=None,limit=None):
         folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
         root=Path(folder.name);config=root/'config.json'
         specs=[dict(mode='auto',url='',name='') for _ in range(8)]
@@ -19,7 +18,9 @@ class SourcePriorityTests(unittest.TestCase):
         if pinned is not None:
             specs[2]=dict(mode='pinned',url=sources[pinned]['url'],name='My pinned source')
             sources[pinned].update(pinned=True,slot=3)
-        config.write_text(json.dumps(dict(continuous_subscription=True,slots=specs,max_sources=max_sources,recheck=False)))
+        settings=dict(continuous_subscription=True,slots=specs,max_sources=max_sources,recheck=False)
+        if limit is not None:settings['automatic_source_max_nodes']=limit
+        config.write_text(json.dumps(settings))
         calls=[]
         def fetch(url,*args):
             calls.append(url);number=int(url.split('//s')[1].split('.')[0])
@@ -30,20 +31,34 @@ class SourcePriorityTests(unittest.TestCase):
     def test_large_feeds_found_first_cannot_crowd_out_later_small_feeds(self):
         report,calls=self.run_sources([300,400,500,600,700,800,900,1000]+[100,99,80,40,20,10,5,1])
         self.assertEqual(len(report['results']),8)
-        self.assertTrue(all(s['total_nodes']<=100 for s in report['results']))
+        self.assertTrue(all(s['total_nodes']<=200 for s in report['results']))
         self.assertEqual(len(calls),16)
         self.assertTrue(all(s['selection_priority']=='preferred' for s in report['results']))
         self.assertEqual(len({s['slot'] for s in report['results']}),8)
-        self.assertEqual(sum(s['status']=='large_backup' for s in report['audit']),8)
-    def test_large_feeds_only_fill_vacancies_after_small_feeds_are_exhausted(self):
-        report,calls=self.run_sources([900,600,500,400,300,200,101,150,99,1],max_sources=10)
+        self.assertEqual(sum(s['status']=='source_too_large' for s in report['audit']),8)
+    def test_limit_boundary_200_selected_201_excluded_without_backup_fill(self):
+        report,calls=self.run_sources([900,600,500,400,300,201,200,150,99,1],max_sources=10)
         sizes=[s['total_nodes'] for s in report['results']]
-        self.assertEqual(len(calls),10);self.assertEqual(len(sizes),8)
-        self.assertIn(99,sizes);self.assertIn(1,sizes)
-        self.assertNotIn(900,sizes);self.assertNotIn(600,sizes)
-        self.assertEqual(sum(s['selection_priority']=='backup' for s in report['results']),6)
+        self.assertEqual(len(calls),10);self.assertEqual(sorted(sizes),[1,99,150,200])
+        self.assertEqual(report['settings']['automatic_source_max_nodes'],200)
+        self.assertEqual(report['automatic_gap']['selected'],4)
+        self.assertEqual(report['automatic_gap']['failures']['source_too_large'],6)
+        self.assertIn('超过自动来源单条节点上限',report['automatic_gap']['reason'])
         self.assertTrue(all(s['node_online_rate'] is None for s in report['results']))
-    def test_manual_pin_is_preserved_even_if_it_has_over_100_nodes(self):
+    def test_configured_limit_changes_selection(self):
+        report,_=self.run_sources([150]+[10]*7,limit=100)
+        self.assertEqual(report['automatic_count'],7)
+        self.assertNotIn(150,[s['total_nodes'] for s in report['results']])
+        report,_=self.run_sources([150]+[10]*7,limit=200)
+        self.assertEqual(report['automatic_count'],8)
+        self.assertIn(150,[s['total_nodes'] for s in report['results']])
+    def test_invalid_limit_rejected_and_old_config_defaults_200(self):
+        self.assertEqual(batch.settings_for({}, {})['automatic_source_max_nodes'],200)
+        self.assertEqual(batch.settings_for({'preferred_source_max_nodes':100}, {})['automatic_source_max_nodes'],200)
+        for value in (9,2001,200.5,'abc',True):
+            with self.assertRaises(ValueError):
+                batch.settings_for({'automatic_source_max_nodes':value}, {})
+    def test_manual_pin_is_preserved_even_if_it_exceeds_automatic_limit(self):
         report,_=self.run_sources([400]+[10]*8,pinned=0)
         pinned=next(s for s in report['results'] if s.get('pinned'))
         self.assertEqual(pinned['slot'],3);self.assertEqual(pinned['total_nodes'],400)
@@ -110,5 +125,18 @@ class SourcePriorityTests(unittest.TestCase):
     def test_existing_large_pool_does_not_steal_small_sources_slot(self):
         # The main priority cases also verify all resulting slot assignments are unique.
         report,_=self.run_sources([300]*8+[20,30])
-        self.assertEqual(len({s['slot'] for s in report['results']}),8)
-        self.assertEqual(sum(s['total_nodes']<=100 for s in report['results']),2)
+        self.assertEqual(len(report['results']),2)
+        self.assertEqual(len({s['slot'] for s in report['results']}),2)
+        self.assertEqual(sum(s['total_nodes']<=200 for s in report['results']),2)
+
+    def test_custom_source_over_limit_is_not_restricted(self):
+        custom=[dict(slot=9,url='https://mine.example/sub')]
+        urls=[f'https://good{i}.example/sub' for i in range(8)]
+        def fetch(url,*args):
+            if 'mine.' in url:
+                return '\n'.join(f'trojan://mine{n}@example.com:443#Node' for n in range(300)),{}
+            return 'trojan://'+checker.digest(url)[:16]+'@example.com:443#Node',{}
+        report=self.run_pool(urls,fetch,custom=custom)
+        self.assertEqual(report['automatic_count'],8);self.assertEqual(report['custom_count'],1)
+        mine=next(s for s in report['results'] if s.get('custom'))
+        self.assertEqual(mine['total_nodes'],300)

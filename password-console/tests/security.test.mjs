@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {handle,session,verifySession,configEntryHash,verifyGithubOIDC,subscriptionTitle} from '../worker/gateway.mjs';
+import {handle,session,verifySession,configEntryHash,verifyGithubOIDC,subscriptionTitle,validConfig} from '../worker/gateway.mjs';
 const origin='https://radar.test',enc=new TextEncoder();
 const b64=x=>Buffer.from(x).toString('base64url');
 class DB{rows=new Map();prepare(sql){const db=this;let args=[];return {bind(...v){args=v;return this},async first(){return db.rows.has(args[0])?{value:db.rows.get(args[0])}:null},async run(){if(sql.startsWith('UPDATE')){const [next,key,old]=args;if(db.rows.get(key)!==old)return {meta:{changes:0}};db.rows.set(key,next);return {meta:{changes:1}}}const [key,value]=args;if(sql.startsWith('INSERT OR IGNORE')&&db.rows.has(key))return {meta:{changes:0}};db.rows.set(key,value);return {meta:{changes:1}}}}}}
@@ -67,4 +67,13 @@ test('subscription title has a neutral default and rejects header injection or e
  for(const value of ['bad\r\nInjected: true','x'.repeat(65),123])assert.throws(()=>subscriptionTitle({subscription_title:value}));
  const f=await fixture(),{both}=await signedIn(f),current=await(await f.call('/api/config','GET',null,both)).json(),bad={...config(),subscription_title:'bad\nname'};
  assert.equal((await f.call('/api/config','PUT',{sha:current.sha,content:Buffer.from(JSON.stringify(bad)).toString('base64')},both)).status,400);
+});
+
+test('automatic source node limit defaults to 200, migrates old field and rejects invalid values',()=>{
+ const old=config();old.preferred_source_max_nodes=100;
+ assert.equal(validConfig(old).automatic_source_max_nodes,200);
+ assert.equal('preferred_source_max_nodes' in old,false);
+ assert.equal(validConfig({...config(),automatic_source_max_nodes:10}).automatic_source_max_nodes,10);
+ assert.equal(validConfig({...config(),automatic_source_max_nodes:2000}).automatic_source_max_nodes,2000);
+ for(const value of [9,2001,200.5,'200',null])assert.throws(()=>validConfig({...config(),automatic_source_max_nodes:value}),/自动来源单条节点上限/);
 });

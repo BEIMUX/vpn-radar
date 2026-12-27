@@ -704,6 +704,8 @@ def subscription_results(task):
         if source['status']!='content_checked' or source.get('format')!='URI / Base64':continue
         if task['settings'].get('continuous_subscription') and not VERIFIED_URIS.get(url):continue
         if task['settings'].get('maintenance_days') and not source.get('pinned') and not source.get('maintenance',{}).get('recent'):continue
+        limit=task['settings'].get('automatic_source_max_nodes',task['settings'].get('preferred_source_max_nodes',200))
+        if not source.get('custom') and not source.get('pinned') and (source.get('total_nodes') or 0)>limit:continue
         identities=source_identity_keys(source)
         if not url or identities&seen:continue
         if source.get('custom'):custom.append(source);seen|=identities
@@ -717,7 +719,7 @@ def run_subscription_checks(task):
         candidates = sorted(discover(task),key=lambda s:not s.get('custom'))
         pending = []
         # Fingerprint sets of the user's own feeds and of automatic feeds
-        # already selected (including large backups that may fill a vacancy).
+        # already selected.
         custom_contents = []
         selected_contents = []
         maintenance_blocked = {}
@@ -732,12 +734,11 @@ def run_subscription_checks(task):
         failure_counts = {}
         specs=STATE.get('slot_specs')
         pinned_slots={s['slot'] for s in specs or [] if s['mode']=='pinned'}
-        preferred_limit=task['settings'].get('preferred_source_max_nodes',100)
-        backups=[]
+        automatic_limit=task['settings'].get('automatic_source_max_nodes',task['settings'].get('preferred_source_max_nodes',200))
         first_snapshots={}
         def accepted():
             return [s for s in task['sources'] if not s.get('custom') and s['status'] in ('content_checked','recheck')]
-        def accept(source,backup=False):
+        def accept(source):
             if not source.get('custom') and len(accepted())>=RESULT_LIMIT:return False
             if specs and not source.get('custom'):
                 occupied={s['slot'] for s in accepted()}
@@ -746,19 +747,13 @@ def run_subscription_checks(task):
                     number=next((n for n in range(1,RESULT_LIMIT+1) if n not in occupied|pinned_slots),None)
                 if number is None:return False
                 source['slot']=number
-            source['selection_priority']='pinned' if source.get('pinned') else 'backup' if backup else 'preferred'
-            description=('用户固定来源' if source.get('pinned') else f'小订阅优先（不超过 {preferred_limit} 节点）' if not backup
-                         else f'大订阅后备（超过 {preferred_limit} 节点），小订阅不足时补充')
+            source['selection_priority']='pinned' if source.get('pinned') else 'preferred'
+            description=('用户固定来源' if source.get('pinned') else f'自动来源（单条不超过 {automatic_limit} 节点）')
             if task['settings'].get('recheck',False):
                 source['status']='recheck'
                 pending.append((source,set(source['fingerprints']),time.monotonic()+task['settings']['interval']))
             else:source.update(status='content_checked',reason=description+'；下载、解析通过，维护状态见详情；节点未实测')
             return True
-        def fill_backups():
-            for source in sorted(backups,key=lambda s:s['total_nodes']):
-                if source['status']!='large_backup':continue
-                if len(accepted())>=RESULT_LIMIT:break
-                accept(source,backup=True)
         def note_failure(source):
             if source.get('custom'):return
             failure_counts[source['status']]=failure_counts.get(source['status'],0)+1
@@ -846,17 +841,15 @@ def run_subscription_checks(task):
                     note_failure(source)
                     update(task)
                     continue
-            if not source.get('pinned') and source['total_nodes']>preferred_limit:
-                source.update(status='large_backup',selection_priority='backup',
-                              reason=f'含 {source["total_nodes"]} 个节点，超过 {preferred_limit}，先列后备并继续查找小订阅')
-                backups.append(source)
-                if fingerprints:selected_contents.append((source['name'],set(fingerprints)))
+            if not source.get('custom') and not source.get('pinned') and source['total_nodes']>automatic_limit:
+                source.update(status='source_too_large',
+                              reason=f'含 {source["total_nodes"]} 个节点，超过自动来源单条上限 {automatic_limit}，未列入自动来源并继续换源补位')
+                note_failure(source)
             else:
                 if accept(source) and not source.get('custom') and fingerprints:
                     selected_contents.append((source['name'],set(fingerprints)))
             update(task)
             log(task, f'订阅可下载并解析：{source["name"]}，节点在线率未验证')
-        fill_backups()
         update(task)
         for source, previous, next_check in pending:
             check_cancel()
@@ -886,7 +879,7 @@ def run_subscription_checks(task):
         checked_description = '两次可读取' if task['settings'].get('recheck', False) else '可读取'
         gap=None
         if count<RESULT_LIMIT:
-            labels=dict(check_failed='拉取/解析失败',maintenance_filtered='维护记录未通过',duplicate='与自添或已选来源重复')
+            labels=dict(check_failed='拉取/解析失败',maintenance_filtered='维护记录未通过',duplicate='与自添或已选来源重复',source_too_large='超过自动来源单条节点上限')
             reasons='、'.join(f'{labels.get(k,k)} {v} 条' for k,v in sorted(failure_counts.items())) or '可用候选不足'
             gap=dict(target=RESULT_LIMIT,selected=count,candidates_tried=automatic_tried,
                      candidates_available=sum(not c.get('custom') for c in candidates),
@@ -901,6 +894,5 @@ def run_subscription_checks(task):
     except InterruptedError:
         update(task, status='cancelled', finished=now(), next_round_at=None, phase='订阅核对已停止')
     except Exception as error:
-        if not task['settings'].get('recheck') and 'fill_backups' in locals():fill_backups()
         log(task, '订阅核对中断：' + str(error)[:160])
         update(task, status='blocked', finished=now(), phase='订阅核对中断：' + str(error)[:160])

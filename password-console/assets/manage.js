@@ -8,7 +8,8 @@
  const message=value=>$('manage-status').textContent=value;
  function slots(){return draft?.slots||[]}
  function effectiveConfig(){return draft||liveConfig}
- function applyFields(config){$('max-nodes').value=config.max_nodes||1000;$('refresh-hours').value=config.refresh_hours||6;$('refresh-enabled').checked=config.refresh_enabled!==false;if($('subscription-title')&&!titleEdited)$('subscription-title').value=config.subscription_title||'星河订阅'}
+ function automaticLimit(config){return config.automatic_source_max_nodes??200}
+ function applyFields(config){$('max-nodes').value=config.max_nodes||1000;if($('automatic-source-max-nodes'))$('automatic-source-max-nodes').value=automaticLimit(config);$('refresh-hours').value=config.refresh_hours||6;$('refresh-enabled').checked=config.refresh_enabled!==false;if($('subscription-title')&&!titleEdited)$('subscription-title').value=config.subscription_title||'星河订阅'}
  async function withManagement(action){
   if(saving||selected)return;
   if(draft){
@@ -129,10 +130,10 @@
  $('auth-cancel').onclick=()=>{afterUnlock=null;$('github-token').value='';$('auth-dialog').close()};
  $('auth-dialog').addEventListener('close',()=>{afterUnlock=null;$('github-token').value='';if(!draft){attempt++;token=''}});
  $('auth-form').onsubmit=async event=>{
-  event.preventDefault();const currentAttempt=++attempt,pendingDraft=draft&&!savedDraft?clone(draft):null,pendingFields={hours:$('refresh-hours').value,maximum:$('max-nodes').value,enabled:$('refresh-enabled').checked};$('auth-submit').disabled=true;token=$('github-token').value.trim();$('github-token').value='';
+  event.preventDefault();const currentAttempt=++attempt,pendingDraft=draft&&!savedDraft?clone(draft):null,pendingFields={hours:$('refresh-hours').value,maximum:$('max-nodes').value,automatic:$('automatic-source-max-nodes')?.value,enabled:$('refresh-enabled').checked};$('auth-submit').disabled=true;token=$('github-token').value.trim();$('github-token').value='';
   try{if(PASSWORD_MODE){const response=await fetch('/api/manage-login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:token})});token='';const value=await response.json();if(!response.ok)throw Error(value.error||'管理密码不正确')}
    const file=await api('GET');if(currentAttempt!==attempt)return;if(pendingDraft&&baseSha!==file.sha)throw Error('设置已被其他页面修改，请先撤销未保存修改再重新解锁。');baseConfig=decode(file.content);baseSha=file.sha;savedDraft=!pendingDraft;draft=pendingDraft||clone(baseConfig);draft.slots=initialSlots(draft);draft.excluded_sources=draft.excluded_sources||[];draft.custom_sources=draft.custom_sources||[];
-   if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}applyFields(baseConfig);if(pendingDraft){$('refresh-hours').value=pendingFields.hours;$('max-nodes').value=pendingFields.maximum;$('refresh-enabled').checked=pendingFields.enabled}selected='';$('history').value='';const action=afterUnlock;afterUnlock=null;$('auth-dialog').close();message(PASSWORD_MODE?'管理已解锁。删除、替换和重命名直接保存；其他设置修改后点击“保存设置并排队核对”。管理会话有效期 15 分钟。':'管理已连接。修改后点击“保存设置并排队核对”；凭证仅保留在当前标签页内存。');render(true);
+   if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}applyFields(baseConfig);if(pendingDraft){$('refresh-hours').value=pendingFields.hours;$('max-nodes').value=pendingFields.maximum;if($('automatic-source-max-nodes')&&pendingFields.automatic!==undefined)$('automatic-source-max-nodes').value=pendingFields.automatic;$('refresh-enabled').checked=pendingFields.enabled}selected='';$('history').value='';const action=afterUnlock;afterUnlock=null;$('auth-dialog').close();message(PASSWORD_MODE?'管理已解锁。删除、替换和重命名直接保存；其他设置修改后点击“保存设置并排队核对”。管理会话有效期 15 分钟。':'管理已连接。修改后点击“保存设置并排队核对”；凭证仅保留在当前标签页内存。');render(true);
    if(action)await action();
   }catch(error){if(currentAttempt===attempt){token='';$('auth-error').textContent=error.message}}finally{$('auth-submit').disabled=false}
  };
@@ -175,17 +176,18 @@
   }catch(error){$('add-source-error').textContent=error.message}
  }
  $('add-source-form').onsubmit=event=>{event.preventDefault();if(saving||selected)return;withManagement(addBatch)};
- $('manage-reset').onclick=()=>{if(saving)return;savedDraft=true;draft=clone(baseConfig);draft.slots=initialSlots(baseConfig);$('max-nodes').value=baseConfig.max_nodes||1000;$('refresh-hours').value=baseConfig.refresh_hours||6;$('refresh-enabled').checked=baseConfig.refresh_enabled!==false;message('已撤销未保存的修改。');render(true)};
+ $('manage-reset').onclick=()=>{if(saving)return;savedDraft=true;draft=clone(baseConfig);draft.slots=initialSlots(baseConfig);$('max-nodes').value=baseConfig.max_nodes||1000;if($('automatic-source-max-nodes'))$('automatic-source-max-nodes').value=automaticLimit(baseConfig);$('refresh-hours').value=baseConfig.refresh_hours||6;$('refresh-enabled').checked=baseConfig.refresh_enabled!==false;message('已撤销未保存的修改。');render(true)};
  $('manage-disconnect').onclick=()=>{if(saving)return;if(PASSWORD_MODE)fetch('/api/manage-logout',{method:'POST'}).catch(()=>{});token='';draft=null;baseConfig=null;baseSha='';message(PASSWORD_MODE?'已退出管理。':'已退出管理；当前标签页中的 GitHub 凭证已清除。');render(true)};
  async function saveChanges(){
-  if(!draft||saving)return;const hours=Number($('refresh-hours').value),maximum=Number($('max-nodes').value);
+  if(!draft||saving)return;const hours=Number($('refresh-hours').value),maximum=Number($('max-nodes').value),automaticMaximum=Number($('automatic-source-max-nodes')?.value??200);
   if(!Number.isInteger(hours)||hours<1||hours>168){message('刷新间隔须为 1–168 小时的整数。');return}
   if(!Number.isInteger(maximum)||maximum<1||maximum>5000){message('节点总数上限须为 1–5000 的整数。');return}
+  if(!Number.isInteger(automaticMaximum)||automaticMaximum<10||automaticMaximum>2000){message('自动来源单条节点上限须为 10–2000 的整数。');return}
   if((draft.excluded_sources||[]).length>1000){message('删除记录已达上限，请先整理 config.json 中的排除清单。');return}
   saving=true;$('manage-save').disabled=true;document.querySelectorAll('.replace-slot,.delete-slot').forEach(b=>b.disabled=true);
   try{
    const current=await api('GET');if(current.sha!==baseSha)throw Error('设置已被其他页面修改。请退出后重新解锁，避免覆盖新设置。');
-   const removedDuplicates=pruneDraftDuplicates();const update=clone(draft);update.max_nodes=maximum;update.refresh_hours=hours;update.refresh_enabled=$('refresh-enabled').checked;if($('subscription-title'))update.subscription_title=$('subscription-title').value.trim()||'星河订阅';
+   const removedDuplicates=pruneDraftDuplicates();const update=clone(draft);update.max_nodes=maximum;update.automatic_source_max_nodes=automaticMaximum;delete update.preferred_source_max_nodes;update.refresh_hours=hours;update.refresh_enabled=$('refresh-enabled').checked;if($('subscription-title'))update.subscription_title=$('subscription-title').value.trim()||'星河订阅';
    const result=await api('PUT',{message:'Update managed subscription slots and refresh settings',branch:'main',sha:baseSha,content:encode(update)});
    savedDraft=true;titleEdited=false;baseSha=result.content.sha;baseConfig=clone(result.config||update);draft=clone(baseConfig);if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}message((PASSWORD_MODE?'已保存到工作台并提交核对，请查看顶部任务状态。':'已保存到 GitHub，后台正在排队刷新。')+'完成后此页自动显示新结果，客户端订阅地址不变。'+(removedDuplicates?` 已移除 ${removedDuplicates} 条自添之间重复的来源。`:''));return true;
   }catch(error){message('保存失败：'+error.message);return false}finally{saving=false;$('manage-save').disabled=false;render(true)}
@@ -200,7 +202,7 @@
   $('rename-source-cancel').onclick=()=>$('rename-source-dialog').close();
   $('rename-source-form').onsubmit=event=>{event.preventDefault();const target=renamingSource,name=$('rename-source-name').value.trim();if(!name){$('rename-source-error').textContent='请填写来源名称';return}$('rename-source-dialog').close();withManagement(async()=>{const source=draft.custom_sources?.find(s=>s.slot===target.slot&&s.url===target.url);if(!source){message('该来源已发生变化，请重新打开重命名。');return}source.name=name.slice(0,100);savedDraft=false;render(true);if(PASSWORD_MODE)await saveChanges()})};
  }
- for(const id of ['max-nodes','refresh-hours','refresh-enabled'])$(id).addEventListener('input',()=>{savedDraft=false});
+ for(const id of ['max-nodes','automatic-source-max-nodes','refresh-hours','refresh-enabled'])$(id).addEventListener('input',()=>{savedDraft=false});
  if(PASSWORD_MODE)$('start').onclick=event=>{event.preventDefault();withManagement(async()=>{
   if(!savedDraft||titleEdited){message('正在先保存修改，再提交核对。');await saveChanges();return}
   queueing=true;renderQueue();
