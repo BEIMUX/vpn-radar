@@ -16,7 +16,7 @@ from schedule import refresh_settings
 
 DEDUP_SCOPE='交接摘要中已知公开来源＋本 GitHub 项目已展示的来源；原云端及本地私人历史未迁移，完整去重仍有缺口。'
 LIMITATION='仅核对订阅文件下载、格式与更新时间；节点在线率、速度、Shadowrocket 和 v2rayN 实际导入均未验证。'
-REFRESH_SCOPE='定时重新核对现有公开来源，失效时补充新来源；自动来源最多 8 条，自添来源额外计算；优先不超过 100 节点的自动候选，合并时去重。旧私人历史未迁移，历史去重仍有缺口。'
+REFRESH_SCOPE='定时重新核对现有公开来源，失效、重复或维护未通过时同轮从候选池换源补位；自动来源最多 8 条且尽量补满，自添来源优先保留并额外计算，自动候选与自添同地址、同仓库文件或节点内容高度重复时跳过换源；优先不超过 100 节点的自动候选，合并时去重。旧私人历史未迁移，历史去重仍有缺口。'
 
 
 def read_json(path, default):
@@ -78,6 +78,7 @@ def public_report(task, repository):
                 settings=task['settings'],result_limit=8,automatic_count=sum(not s.get('custom') for s in results),
                 custom_count=sum(bool(s.get('custom')) for s in results),results=[safe_source(s) for s in results],
                 audit=[safe_source(s) for s in task['sources']],discovery=task.get('discovery'),
+                automatic_gap=task.get('automatic_gap'),
                 bytes=task['bytes'],run_url=run_url,logs=task['logs'][-100:],
                 dedup_scope=REFRESH_SCOPE if task['settings'].get('continuous_subscription') else DEDUP_SCOPE,limitation=LIMITATION)
 
@@ -186,12 +187,13 @@ def run_job(repository, config_path, output):
             if source.get('slot') in pool_slots or slots.url_key(source['url']) in pool_urls:continue
             pool.append(source);pool_slots.add(source.get('slot'));pool_urls.add(slots.url_key(source['url']))
         seeds=(slots.seed_sources(specs,pool,excluded) if specs else pool[:8])
-        automatic_urls={slots.url_key(s['url']) for s in seeds}
+        # Custom feeds win over automatic seeds: a seed duplicating a custom
+        # feed is skipped during discovery and replaced from the pool.
         seen_custom=set();kept=[]
         for spec in custom_specs:
             key=slots.url_key(spec['url'])
-            if key in automatic_urls or key in seen_custom:
-                remove_custom(spec,'duplicate','地址与前八条或其他自添来源重复，自动删除')
+            if key in seen_custom:
+                remove_custom(spec,'duplicate','地址与其他自添来源重复，自动删除')
             else:kept.append(spec);seen_custom.add(key)
         custom_specs=kept
         checker.STATE['custom_specs']=custom_specs
@@ -217,19 +219,13 @@ def run_job(repository, config_path, output):
     checker.CANCEL.clear()
     checker.log(task,REFRESH_SCOPE if continuous else DEDUP_SCOPE)
     checker.run_subscription_checks(task)
-    initial=checker.subscription_results(task)
-    automatic=[s for s in initial if not s.get('custom')]
-    automatic_urls={slots.url_key(s['url']) for s in automatic}
-    automatic_contents={frozenset(s.get('fingerprints',[])) for s in automatic if s.get('fingerprints')}
     retained_custom=[]
     for spec in custom_specs:
         source=next((s for s in task['sources'] if s.get('custom') and s['slot']==spec['slot']),None)
         reason=None;detail=''
-        if slots.url_key(spec['url']) in automatic_urls:
-            reason='duplicate';detail='地址与本轮前八条重复，自动删除'
-        elif source and source.get('status')=='content_checked' and frozenset(source.get('fingerprints',[])) in automatic_contents:
-            reason='duplicate';detail='可解析节点内容与前八条完全相同，自动删除'
-        elif source and source.get('status')=='check_failed':
+        # A custom feed is never removed for duplicating an automatic feed;
+        # the automatic duplicate is skipped and replaced during checking.
+        if source and source.get('status')=='check_failed':
             reason='unavailable';detail='下载或解析检查失败，自动删除且不补位：'+source.get('reason','')
         if reason:
             remove_custom(spec,reason,detail)

@@ -23,10 +23,10 @@ class CleanupTests(unittest.TestCase):
             writes.append(payload);raise urllib.error.HTTPError('https://api.github.com',409,'Conflict',{},None)
         self.assertEqual(prune_custom.save_remote('BEIMUX/vpn-radar',operations,request),0)
         self.assertEqual(reads,2);self.assertEqual(len(writes),1)
-    def test_custom_duplicate_of_front_eight_deleted_by_full_node_content(self):
+    def test_automatic_content_duplicate_of_custom_is_replaced(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);cfg=root/'config.json'
-            automatic=[dict(name=f'Auto {i}',url=f'https://s{i}.example/sub') for i in range(8)]
+            automatic=[dict(name=f'Auto {i}',url=f'https://s{i}.example/sub') for i in range(9)]
             cfg.write_text(json.dumps(dict(continuous_subscription=True,slots=[{} for _ in range(8)],public_sources=automatic,
                          custom_sources=[dict(slot=9,url='https://alias.example/sub')],max_nodes=1000)))
             def fetch(url,*args):
@@ -34,20 +34,28 @@ class CleanupTests(unittest.TestCase):
                 return 'trojan://'+checker.digest(origin)[:16]+'@example.com:443#Name',{}
             with patch('checker.search_indexes',return_value=[]),patch('checker.fetch',side_effect=fetch),patch('checker.maintenance_check',return_value=dict(recent=True)):
                 report=batch.run_job('BEIMUX/vpn-radar',cfg,root/'site'/'data')
-            self.assertEqual(report['automatic_count'],8);self.assertEqual(report['custom_count'],0)
-            self.assertEqual(report['custom_removed'][0]['reason'],'duplicate')
-            self.assertEqual(json.loads(cfg.read_text())['custom_sources'],[])
-    def test_duplicate_url_uses_one_download_and_automatic_source_wins(self):
+            self.assertEqual(report['automatic_count'],8);self.assertEqual(report['custom_count'],1)
+            self.assertEqual(report['custom_removed'],[])
+            self.assertEqual(len(json.loads(cfg.read_text())['custom_sources']),1)
+            urls={s['url'] for s in report['results']}
+            self.assertNotIn('https://s0.example/sub',urls)
+            self.assertIn('https://s8.example/sub',urls)
+            duplicate=next(s for s in report['audit'] if s['url']=='https://s0.example/sub')
+            self.assertEqual(duplicate['status'],'duplicate')
+    def test_duplicate_url_custom_wins_and_automatic_is_replaced(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);cfg=root/'config.json'
-            automatic=[dict(name=f'Auto {i}',url=f'https://s{i}.example/sub') for i in range(8)]
+            automatic=[dict(name=f'Auto {i}',url=f'https://s{i}.example/sub') for i in range(9)]
             cfg.write_text(json.dumps(dict(continuous_subscription=True,slots=[{} for _ in range(8)],public_sources=automatic,
                          custom_sources=[dict(slot=9,url=automatic[0]['url'])])))
             def fetch(url,*args):return 'trojan://'+checker.digest(url)[:16]+'@example.com:443#Name',{}
             with patch('checker.search_indexes',return_value=[]),patch('checker.fetch',side_effect=fetch) as fetched,patch('checker.maintenance_check',return_value=dict(recent=True)):
                 report=batch.run_job('BEIMUX/vpn-radar',cfg,root/'site'/'data')
-            self.assertEqual(fetched.call_count,8);self.assertEqual(report['automatic_count'],8)
-            self.assertEqual(report['custom_count'],0);self.assertEqual(len(report['custom_removed']),1)
+            self.assertEqual(report['automatic_count'],8);self.assertEqual(report['custom_count'],1)
+            self.assertEqual(report['custom_removed'],[])
+            urls=[s['url'] for s in report['results']]
+            self.assertEqual(urls.count(automatic[0]['url']),1)
+            self.assertIn('https://s8.example/sub',urls)
     def test_canonical_address_ignores_fragment_and_default_port(self):
         self.assertEqual(slots.url_key('https://EXAMPLE.com:443/sub#note'),slots.url_key('https://example.com/sub'))
         self.assertNotEqual(slots.url_key('https://example.com/sub?a=1'),slots.url_key('https://example.com/sub?a=2'))

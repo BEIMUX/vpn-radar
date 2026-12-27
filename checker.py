@@ -318,6 +318,12 @@ def discover(task):
     exclusions=STATE.get('excluded_sources',[])
     deleted_urls={s['url'] for s in exclusions};deleted_repos={s['repo'] for s in exclusions if s['repo']}
     active_urls={s['url'] for s in manual if s.get('slot')}
+    # The user's own feeds win: an automatic candidate that is the same URL or
+    # the same repository file as a custom feed never takes an automatic slot.
+    custom_identities=set()
+    for s in manual:
+        if s.get('custom'):custom_identities|=source_identity_keys(s)
+    automatic_identities=set()
     def add(name,url,page,updated=None,platform='手动',publisher='',file_ref=None,slot=None,pinned=False,custom=False):
         if not url.startswith('https://') and not (platform=='手动' and url.startswith('http://')):return
         repo=repo_identity(url)
@@ -327,9 +333,15 @@ def discover(task):
         if not pinned and repo and repo.split('/')[0] in blocked_owners:return
         source_key=(url,custom)
         if source_key in seen:return
+        identities=source_identity_keys(dict(url=url,file_ref=file_ref))
+        if not custom and identities&custom_identities:
+            log(task,f'自动候选与自添来源重复，跳过并换源：{name}')
+            return
+        if not custom and identities&automatic_identities:return
         identity=repo or publisher or urllib.parse.urlsplit(url).hostname or name
         if not pinned and per_source.get(identity,0)>=3:return
         per_source[identity]=per_source.get(identity,0)+1
+        if not custom:automatic_identities.update(identities)
         seen.add(source_key); sources.append(dict(name=name,url=url,page=page,updated=updated,repo=repo,
                                               publisher=identity,discovered_via=platform,file_ref=file_ref,slot=slot,pinned=pinned,custom=custom))
     for s in manual:
@@ -405,7 +417,39 @@ def file_reference(url):
         if i>=2 and len(parts)>i+3 and parts[i+1]=='raw':
             return dict(platform='GitLab',project='/'.join(parts[:i]),
                         ref=urllib.parse.unquote(parts[i+2]),path=urllib.parse.unquote('/'.join(parts[i+3:])))
+    if p.hostname in ('cdn.jsdelivr.net','fastly.jsdelivr.net','testingcf.jsdelivr.net') and len(parts)>=4 and parts[0]=='gh':
+        repo,at,ref=parts[2].partition('@')
+        if at and repo and ref:
+            return dict(platform='GitHub',project=parts[1]+'/'+repo,
+                        ref=urllib.parse.unquote(ref),path=urllib.parse.unquote('/'.join(parts[3:])))
+    if p.hostname=='github.com' and len(parts)>=5 and parts[2]=='raw':
+        return dict(platform='GitHub',project='/'.join(parts[:2]),
+                    ref=urllib.parse.unquote(parts[3]),path=urllib.parse.unquote('/'.join(parts[4:])))
     return None
+
+def normalized_url_key(url):
+    p=urllib.parse.urlsplit(str(url or ''))
+    host=(p.hostname or '').lower()
+    if ':' in host:host='['+host+']'
+    if p.port and not (p.scheme.lower()=='https' and p.port==443 or p.scheme.lower()=='http' and p.port==80):
+        host+=':'+str(p.port)
+    return urllib.parse.urlunsplit((p.scheme.lower(),host,p.path.rstrip('/') or '/',p.query,''))
+
+def source_identity_keys(source):
+    """Identities that make two feeds the same source, regardless of mirror URL."""
+    keys=set()
+    url=source.get('url','')
+    if url:keys.add(('url',normalized_url_key(url)))
+    ref=source.get('file_ref') or file_reference(url)
+    if ref:
+        keys.add(('file','|'.join(str(ref.get(k,'')).lower() for k in ('platform','project','ref','path'))))
+    return keys
+
+def content_overlap_ratio(fingerprints, other):
+    """Share of the smaller feed that is duplicated; 1.0 means fully contained."""
+    current=set(fingerprints or []);existing=set(other or [])
+    if not current or not existing:return 0.0
+    return len(current&existing)/min(len(current),len(existing))
 
 def maintenance_key(source, ref=None):
     """Stable identity for the exact feed file whose update record is checked."""
@@ -653,14 +697,17 @@ def record_subscription_check(task, source, check, fingerprints):
 def subscription_results(task):
     """Return at most eight automatic feeds plus independently managed custom feeds."""
     results=[]; custom=[];seen=set()
-    for source in sorted(task['sources'],key=lambda s:bool(s.get('custom'))):
+    # Custom feeds are considered first so a duplicate automatic feed can
+    # never push the user's own source out of the merged subscription.
+    for source in sorted(task['sources'],key=lambda s:not s.get('custom')):
         url=source.get('url')
         if source['status']!='content_checked' or source.get('format')!='URI / Base64':continue
         if task['settings'].get('continuous_subscription') and not VERIFIED_URIS.get(url):continue
         if task['settings'].get('maintenance_days') and not source.get('pinned') and not source.get('maintenance',{}).get('recent'):continue
-        if not url or url in seen:continue
-        if source.get('custom'):custom.append(source);seen.add(url)
-        elif len(results)<RESULT_LIMIT:results.append(source);seen.add(url)
+        identities=source_identity_keys(source)
+        if not url or identities&seen:continue
+        if source.get('custom'):custom.append(source);seen|=identities
+        elif len(results)<RESULT_LIMIT:results.append(source);seen|=identities
     return sorted(results,key=lambda s:s.get('slot') or 9)+sorted(custom,key=lambda s:s['slot'])
 
 def run_subscription_checks(task):
@@ -669,8 +716,20 @@ def run_subscription_checks(task):
         update(task, status='running', phase='搜索公开订阅；节点在线率未验证')
         candidates = sorted(discover(task),key=lambda s:not s.get('custom'))
         pending = []
-        seen_contents = set()
+        # Fingerprint sets of the user's own feeds and of automatic feeds
+        # already selected (including large backups that may fill a vacancy).
+        custom_contents = []
+        selected_contents = []
         maintenance_blocked = {}
+        # Refill budget: keep trying other candidates in the same run until
+        # eight automatic feeds are selected, the candidate pool is
+        # exhausted, or the time/download budget is reached.  max_sources
+        # sizes the pool; it no longer stops refill after that many attempts.
+        attempt_limit = max(RESULT_LIMIT, task['settings'].get('max_sources',24)*4)
+        deadline = time.monotonic() + task['settings'].get('candidate_deadline_seconds',600)
+        automatic_tried = 0
+        stop_reason = None
+        failure_counts = {}
         specs=STATE.get('slot_specs')
         pinned_slots={s['slot'] for s in specs or [] if s['mode']=='pinned'}
         preferred_limit=task['settings'].get('preferred_source_max_nodes',100)
@@ -700,11 +759,21 @@ def run_subscription_checks(task):
                 if source['status']!='large_backup':continue
                 if len(accepted())>=RESULT_LIMIT:break
                 accept(source,backup=True)
+        def note_failure(source):
+            if source.get('custom'):return
+            failure_counts[source['status']]=failure_counts.get(source['status'],0)+1
+            if len(accepted())<RESULT_LIMIT:
+                log(task,f'自动来源未通过，继续从候选池补位：{source["name"]} · {source.get("reason","")}')
         for candidate in candidates:
             check_cancel()
             if not candidate.get('custom') and len(accepted())>=RESULT_LIMIT:
                 break
-            if not candidate.get('custom') and sum(not s.get('custom') for s in task['sources']) >= task['settings']['max_sources']:
+            if not candidate.get('custom') and automatic_tried >= attempt_limit:
+                stop_reason='候选尝试上限'
+                break
+            if not candidate.get('custom') and time.monotonic() > deadline:
+                stop_reason='本轮候选核对时间上限'
+                log(task,'达到本轮候选核对时间上限，停止读取新候选')
                 break
             if specs and not candidate.get('custom'):
                 occupied={s['slot'] for s in task['sources'] if s.get('slot') and s['status'] in ('content_checked','recheck')}
@@ -715,8 +784,10 @@ def run_subscription_checks(task):
                     if number is None:continue
                     candidate=dict(candidate,slot=number)
             if task['bytes'] + 4 * 1024 * 1024 > task['settings']['budget_mb'] * 1024 * 1024:
+                stop_reason='下载流量上限'
                 log(task, '达到本次订阅下载流量上限，停止读取新候选')
                 break
+            if not candidate.get('custom'):automatic_tried+=1
             source = dict(candidate, id=uuid.uuid4().hex, checks=[], rounds=[],
                           status='checking', total_nodes=0, unsupported=0,
                           node_online_rate=None, download_mbps=None,
@@ -735,10 +806,12 @@ def run_subscription_checks(task):
             record_subscription_check(task, source, check, fingerprints)
             if not check['parse_ok']:
                 source.update(status='check_failed', reason=check.get('error', '无法解析订阅'))
+                note_failure(source)
                 update(task)
                 continue
             if task['settings'].get('continuous_subscription') and not VERIFIED_URIS.get(source['url']):
                 source.update(status='check_failed',reason='没有可汇总的受支持原生公网节点')
+                note_failure(source)
                 update(task)
                 continue
             maintenance=maintenance_check(source,check,task['settings'].get('maintenance_days',30),maintenance_blocked)
@@ -747,25 +820,40 @@ def run_subscription_checks(task):
                 log(task,f'维护记录容错保留：{source["name"]} · {maintenance["reason"]}')
             if not maintenance['recent'] and not source.get('pinned'):
                 source.update(status='maintenance_filtered',reason=maintenance['reason'])
+                note_failure(source)
                 update(task)
                 log(task,f'维护筛选未通过：{source["name"]} · {source["reason"]}')
                 continue
-            if fingerprints and len(set(fingerprints)&SEEN_NODES)/len(fingerprints)>=0.5:
-                source.update(status='duplicate',reason='与本 GitHub 项目以前展示的节点内容重合至少 50%')
-                update(task)
-                continue
-            content_key = frozenset(fingerprints)
-            if content_key in seen_contents and not source.get('pinned'):
-                source.update(status='duplicate', reason='节点内容与本轮其他来源相同')
-                update(task)
-                continue
-            if not source.get('custom'):seen_contents.add(content_key)
+            if source.get('custom'):
+                # Record the user's own feed content first; automatic
+                # candidates duplicating it are skipped and replaced.
+                if fingerprints:custom_contents.append((source['name'],set(fingerprints)))
+            elif not source.get('pinned'):
+                duplicate=None
+                if fingerprints and len(set(fingerprints)&SEEN_NODES)/len(fingerprints)>=0.5:
+                    duplicate='与本 GitHub 项目以前展示的节点内容重合至少 50%'
+                else:
+                    for kind,contents in (('自添来源',custom_contents),('已选自动来源',selected_contents)):
+                        for other_name,other in contents:
+                            ratio=content_overlap_ratio(fingerprints,other)
+                            if ratio>=0.5:
+                                duplicate=(f'节点内容与{kind}「{other_name}」重合 {ratio:.0%}，'
+                                           '跳过该自动来源并换源补位')
+                                break
+                        if duplicate:break
+                if duplicate:
+                    source.update(status='duplicate',reason=duplicate)
+                    note_failure(source)
+                    update(task)
+                    continue
             if not source.get('pinned') and source['total_nodes']>preferred_limit:
                 source.update(status='large_backup',selection_priority='backup',
                               reason=f'含 {source["total_nodes"]} 个节点，超过 {preferred_limit}，先列后备并继续查找小订阅')
                 backups.append(source)
+                if fingerprints:selected_contents.append((source['name'],set(fingerprints)))
             else:
-                accept(source)
+                if accept(source) and not source.get('custom') and fingerprints:
+                    selected_contents.append((source['name'],set(fingerprints)))
             update(task)
             log(task, f'订阅可下载并解析：{source["name"]}，节点在线率未验证')
         fill_backups()
@@ -796,9 +884,20 @@ def run_subscription_checks(task):
         results=subscription_results(task)
         count=sum(not s.get('custom') for s in results)
         checked_description = '两次可读取' if task['settings'].get('recheck', False) else '可读取'
+        gap=None
+        if count<RESULT_LIMIT:
+            labels=dict(check_failed='拉取/解析失败',maintenance_filtered='维护记录未通过',duplicate='与自添或已选来源重复')
+            reasons='、'.join(f'{labels.get(k,k)} {v} 条' for k,v in sorted(failure_counts.items())) or '可用候选不足'
+            gap=dict(target=RESULT_LIMIT,selected=count,candidates_tried=automatic_tried,
+                     candidates_available=sum(not c.get('custom') for c in candidates),
+                     failures=dict(failure_counts),stop_reason=stop_reason or '候选池已用完',
+                     reason=f'自动来源缺 {RESULT_LIMIT-count} 条：已尝试 {automatic_tried} 条候选（{reasons}），{stop_reason or "候选池已用完"}')
+            log(task,gap['reason'])
+        task['automatic_gap']=gap
         update(task, status='completed', finished=now(), next_round_at=None,
                result_limit=RESULT_LIMIT,result_ids=[source['id'] for source in results],
-               phase=f'订阅核对完成：自动 {count}/{RESULT_LIMIT} 条，另有 {sum(bool(s.get("custom")) for s in results)} 条自添来源{checked_description}；维护状态见详情，节点在线率与速度未验证')
+               phase=f'订阅核对完成：自动 {count}/{RESULT_LIMIT} 条，另有 {sum(bool(s.get("custom")) for s in results)} 条自添来源{checked_description}；维护状态见详情，节点在线率与速度未验证'
+                     +(f'；{gap["reason"]}' if gap else ''))
     except InterruptedError:
         update(task, status='cancelled', finished=now(), next_round_at=None, phase='订阅核对已停止')
     except Exception as error:
