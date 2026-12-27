@@ -10,12 +10,17 @@
  function effectiveConfig(){return draft||liveConfig}
  function automaticLimit(config){return config.automatic_source_max_nodes??200}
  function applyFields(config){$('max-nodes').value=config.max_nodes||1000;if($('automatic-source-max-nodes'))$('automatic-source-max-nodes').value=automaticLimit(config);$('refresh-hours').value=config.refresh_hours||6;$('refresh-enabled').checked=config.refresh_enabled!==false;if($('subscription-title')&&!titleEdited)$('subscription-title').value=config.subscription_title||'星河订阅'}
+ async function loadDraft(){
+  const file=await api('GET');baseConfig=decode(file.content);baseSha=file.sha;savedDraft=true;draft=clone(baseConfig);draft.slots=initialSlots(draft);draft.excluded_sources=draft.excluded_sources||[];draft.custom_sources=draft.custom_sources||[];draft.source_marks=draft.source_marks||[];
+  if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}applyFields(baseConfig);selected='';$('history').value='';render(true);
+ }
  async function withManagement(action){
   if(saving||selected)return;
   if(draft){
-   if(PASSWORD_MODE){try{const file=await api('GET');if(file.sha!==baseSha){if(!savedDraft){message('保存失败：设置已被其他页面修改，请重新解锁后再保存。');return}baseConfig=decode(file.content);baseSha=file.sha;draft=clone(baseConfig);draft.slots=initialSlots(draft);applyFields(draft)}}catch(error){if(error.status!==403){message(error.message);return}afterUnlock=action;$('manage-connect').click();return}}
+   if(PASSWORD_MODE){try{const file=await api('GET');if(file.sha!==baseSha){if(!savedDraft){message('保存失败：设置已被其他页面修改，请刷新页面后重试。');return}baseConfig=decode(file.content);baseSha=file.sha;draft=clone(baseConfig);draft.slots=initialSlots(draft);applyFields(draft)}}catch(error){message(error.message);return}}
    return action();
   }
+  if(PASSWORD_MODE){try{await loadDraft()}catch(error){message(error.message);return}return action()}
   afterUnlock=action;$('manage-connect').click();
  }
  async function sync(){
@@ -43,7 +48,7 @@
  function decode(value){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(value.replace(/\s/g,'')),c=>c.charCodeAt(0))))}
  async function api(method,body){
   const response=await fetch(API+(method==='GET'?'?ref=main':''),{method,cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(!PASSWORD_MODE?{Authorization:`Bearer ${token}`}:{ }),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
-  if(PASSWORD_MODE&&!response.ok){const value=await response.json().catch(()=>({}));const error=Error(value.error||'管理会话已过期，请重新输入管理密码');error.status=response.status;throw error}
+  if(PASSWORD_MODE&&!response.ok){const value=await response.json().catch(()=>({}));const error=Error(value.error||'登录已过期，请重新进入工作台');error.status=response.status;throw error}
   if(!response.ok)throw Error(response.status===401?'GitHub 凭证无效或已过期':response.status===403?'GitHub 拒绝访问，请检查此仓库 Contents 读写权限或接口限流':response.status===409?'设置已被修改，请重新连接后再保存':`GitHub 请求失败（${response.status}）`);
   return response.json();
  }
@@ -148,7 +153,7 @@
   const settings=latest?.settings||{};const hours=settings.refresh_hours||6;
   const actual=liveConfig||settings;
   $('schedule-summary').textContent=(actual.refresh_enabled===false?'自动刷新已关闭。':`已保存的自动核对间隔：${actual.refresh_hours||hours} 小时。`)+ '后台计划每 5 分钟检查是否到期，GitHub 可能延迟。';
-  $('manage-form').hidden=!draft;$('manage-connect').hidden=!!draft;if($('history-edit-hint'))$('history-edit-hint').hidden=!selected;renderCustom();renderMarks();renderQueue();
+  $('manage-form').hidden=!draft;if($('manage-connect'))$('manage-connect').hidden=!!draft;if($('history-edit-hint'))$('history-edit-hint').hidden=!selected;renderCustom();renderMarks();renderQueue();
   if($('subscription-title')){
    if(!titleEdited)$('subscription-title').value=actual.subscription_title||'星河订阅';
    const title=actual.subscription_title||'星河订阅',url=$('subscription-url').value,encoded=btoa(Array.from(new TextEncoder().encode(url),b=>String.fromCharCode(b)).join(''));
@@ -157,14 +162,14 @@
    $('save-subscription-title').disabled=saving||!!selected;
   }
  }
- $('manage-connect').onclick=()=>{$('auth-error').textContent='';$('auth-dialog').showModal()};
- $('auth-cancel').onclick=()=>{afterUnlock=null;$('github-token').value='';$('auth-dialog').close()};
- $('auth-dialog').addEventListener('close',()=>{afterUnlock=null;$('github-token').value='';if(!draft){attempt++;token=''}});
- $('auth-form').onsubmit=async event=>{
+ if($('manage-connect'))$('manage-connect').onclick=()=>{$('auth-error').textContent='';$('auth-dialog').showModal()};
+ if($('auth-cancel'))$('auth-cancel').onclick=()=>{afterUnlock=null;$('github-token').value='';$('auth-dialog').close()};
+ if($('auth-dialog'))$('auth-dialog').addEventListener('close',()=>{afterUnlock=null;$('github-token').value='';if(!draft){attempt++;token=''}});
+ if($('auth-form'))$('auth-form').onsubmit=async event=>{
   event.preventDefault();const currentAttempt=++attempt,pendingDraft=draft&&!savedDraft?clone(draft):null,pendingFields={hours:$('refresh-hours').value,maximum:$('max-nodes').value,automatic:$('automatic-source-max-nodes')?.value,enabled:$('refresh-enabled').checked};$('auth-submit').disabled=true;token=$('github-token').value.trim();$('github-token').value='';
-  try{if(PASSWORD_MODE){const response=await fetch('/api/manage-login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:token})});token='';const value=await response.json();if(!response.ok)throw Error(value.error||'管理密码不正确')}
-   const file=await api('GET');if(currentAttempt!==attempt)return;if(pendingDraft&&baseSha!==file.sha)throw Error('设置已被其他页面修改，请先撤销未保存修改再重新解锁。');baseConfig=decode(file.content);baseSha=file.sha;savedDraft=!pendingDraft;draft=pendingDraft||clone(baseConfig);draft.slots=initialSlots(draft);draft.excluded_sources=draft.excluded_sources||[];draft.custom_sources=draft.custom_sources||[];draft.source_marks=draft.source_marks||[];
-   if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}applyFields(baseConfig);if(pendingDraft){$('refresh-hours').value=pendingFields.hours;$('max-nodes').value=pendingFields.maximum;if($('automatic-source-max-nodes')&&pendingFields.automatic!==undefined)$('automatic-source-max-nodes').value=pendingFields.automatic;$('refresh-enabled').checked=pendingFields.enabled}selected='';$('history').value='';const action=afterUnlock;afterUnlock=null;$('auth-dialog').close();message(PASSWORD_MODE?'管理已解锁。删除、替换和重命名直接保存；其他设置修改后点击“保存设置并排队核对”。管理会话有效期 15 分钟。':'管理已连接。修改后点击“保存设置并排队核对”；凭证仅保留在当前标签页内存。');render(true);
+  try{
+   const file=await api('GET');if(currentAttempt!==attempt)return;if(pendingDraft&&baseSha!==file.sha)throw Error('设置已被其他页面修改，请先撤销未保存修改再重新连接。');baseConfig=decode(file.content);baseSha=file.sha;savedDraft=!pendingDraft;draft=pendingDraft||clone(baseConfig);draft.slots=initialSlots(draft);draft.excluded_sources=draft.excluded_sources||[];draft.custom_sources=draft.custom_sources||[];draft.source_marks=draft.source_marks||[];
+   if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}applyFields(baseConfig);if(pendingDraft){$('refresh-hours').value=pendingFields.hours;$('max-nodes').value=pendingFields.maximum;if($('automatic-source-max-nodes')&&pendingFields.automatic!==undefined)$('automatic-source-max-nodes').value=pendingFields.automatic;$('refresh-enabled').checked=pendingFields.enabled}selected='';$('history').value='';const action=afterUnlock;afterUnlock=null;$('auth-dialog').close();message('管理已连接。修改后点击“保存设置并排队核对”；凭证仅保留在当前标签页内存。');render(true);
    if(action)await action();
   }catch(error){if(currentAttempt===attempt){token='';$('auth-error').textContent=error.message}}finally{$('auth-submit').disabled=false}
  };
@@ -208,7 +213,7 @@
  }
  $('add-source-form').onsubmit=event=>{event.preventDefault();if(saving||selected)return;withManagement(addBatch)};
  $('manage-reset').onclick=()=>{if(saving)return;savedDraft=true;draft=clone(baseConfig);draft.slots=initialSlots(baseConfig);$('max-nodes').value=baseConfig.max_nodes||1000;if($('automatic-source-max-nodes'))$('automatic-source-max-nodes').value=automaticLimit(baseConfig);$('refresh-hours').value=baseConfig.refresh_hours||6;$('refresh-enabled').checked=baseConfig.refresh_enabled!==false;message('已撤销未保存的修改。');render(true)};
- $('manage-disconnect').onclick=()=>{if(saving)return;if(PASSWORD_MODE)fetch('/api/manage-logout',{method:'POST'}).catch(()=>{});token='';draft=null;baseConfig=null;baseSha='';message(PASSWORD_MODE?'已退出管理。':'已退出管理；当前标签页中的 GitHub 凭证已清除。');render(true)};
+ if($('manage-disconnect'))$('manage-disconnect').onclick=()=>{if(saving)return;token='';draft=null;baseConfig=null;baseSha='';message('已退出管理；当前标签页中的 GitHub 凭证已清除。');render(true)};
  async function saveChanges(){
   if(!draft||saving)return;const hours=Number($('refresh-hours').value),maximum=Number($('max-nodes').value),automaticMaximum=Number($('automatic-source-max-nodes')?.value??200);
   if(!Number.isInteger(hours)||hours<1||hours>168){message('刷新间隔须为 1–168 小时的整数。');return}
@@ -217,7 +222,7 @@
   if((draft.excluded_sources||[]).length>1000){message('删除记录已达上限，请先整理 config.json 中的排除清单。');return}
   saving=true;$('manage-save').disabled=true;document.querySelectorAll('.replace-slot,.delete-slot').forEach(b=>b.disabled=true);
   try{
-   const current=await api('GET');if(current.sha!==baseSha)throw Error('设置已被其他页面修改。请退出后重新解锁，避免覆盖新设置。');
+   const current=await api('GET');if(current.sha!==baseSha)throw Error('设置已被其他页面修改。请刷新页面后重试，避免覆盖新设置。');
    const removedDuplicates=pruneDraftDuplicates();const update=clone(draft);update.max_nodes=maximum;update.automatic_source_max_nodes=automaticMaximum;delete update.preferred_source_max_nodes;update.refresh_hours=hours;update.refresh_enabled=$('refresh-enabled').checked;if($('subscription-title'))update.subscription_title=$('subscription-title').value.trim()||'星河订阅';
    const result=await api('PUT',{message:'Update managed subscription slots and refresh settings',branch:'main',sha:baseSha,content:encode(update),...(PASSWORD_MODE?{manual_custom_deletions:manualCustomDeletions}:{})});manualCustomDeletions=[];
    savedDraft=true;titleEdited=false;baseSha=result.content.sha;baseConfig=clone(result.config||update);draft=clone(baseConfig);if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}message((PASSWORD_MODE?'已保存到工作台并提交核对，请查看顶部任务状态。':'已保存到 GitHub，后台正在排队刷新。')+'完成后此页自动显示新结果，客户端订阅地址不变。');return true;
@@ -240,5 +245,5 @@
   try{const response=await fetch('/api/run',{method:'POST'}),value=await response.json();if(!response.ok)throw Error(value.error||'提交失败');liveConfig=value.config;liveSha=value.sha;baseConfig=clone(value.config);baseSha=value.sha;draft=clone(value.config);message('新一轮核对已提交。请查看顶部的等待或执行状态。');toast('核对请求已提交，等待后台处理')}
   catch(error){message(error.message);toast(error.message)}finally{queueing=false;render(true)}
  })};
- window.radarManage={overlay,controls,bind,renderSettings,sync,markAlert};renderSettings();
+ window.radarManage={overlay,controls,bind,renderSettings,sync,markAlert};renderSettings();if(PASSWORD_MODE)loadDraft().then(()=>message('已进入工作台，可直接修改设置；删除、替换和重命名直接保存，其他设置修改后点击“保存设置并排队核对”。')).catch(error=>message(error.message));
 })();

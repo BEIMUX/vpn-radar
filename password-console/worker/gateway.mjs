@@ -101,9 +101,9 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
   if(['/entry.css','/entry.js'].includes(path))return safe(new Response(assets[path.slice(1)],{headers:{'content-type':path.endsWith('.css')?'text/css':'text/javascript'}}));
   if(path==='/api/setup'&&req.method==='POST'){
    if(settings)return safe(json({error:'已完成初始化'},409));
-   const data=await body(req,10000);if(typeof data.setup_key!=='string'||!same(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(data.setup_key))),unb64(env.SETUP_HASH)))return safe(json({error:'首次设置链接无效，请使用聊天中提供的专属链接'},403));if(typeof data.view_password!=='string'||typeof data.manage_password!=='string'||data.view_password.length<8||data.manage_password.length<8||data.view_password===data.manage_password)throw Error('请填写两个不同且至少 8 位的密码');
+   const data=await body(req,10000);if(typeof data.setup_key!=='string'||!same(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(data.setup_key))),unb64(env.SETUP_HASH)))return safe(json({error:'首次设置链接无效，请使用聊天中提供的专属链接'},403));if(typeof data.view_password!=='string'||data.view_password.length<8)throw Error('请填写至少 8 位的访问密码');
    const initialResponse=await fetcher('https://raw.githubusercontent.com/BEIMUX/vpn-radar/main/config.json?setup='+Date.now(),{redirect:'manual',headers:{'cache-control':'no-cache'}});if(!initialResponse.ok)throw Error('暂时无法读取现有设置，请稍后重试');const initialConfig=validConfig(await initialResponse.json());
-   const viewSalt=random(16),manageSalt=random(16);const value={version:1,view_salt:viewSalt,view_hash:b64(await passwordHash(data.view_password,viewSalt)),manage_salt:manageSalt,manage_hash:b64(await passwordHash(data.manage_password,manageSalt)),revision:random(18),config:{...initialConfig,refresh_request:Date.now()}};
+   const viewSalt=random(16);const value={version:1,view_salt:viewSalt,view_hash:b64(await passwordHash(data.view_password,viewSalt)),revision:random(18),config:{...initialConfig,refresh_request:Date.now()}};
    const written=await env.DB.prepare('INSERT OR IGNORE INTO radar_state (key,value) VALUES (?,?)').bind('settings',JSON.stringify(value)).run();if(written.meta?.changes===0)return safe(json({error:'已被初始化，请登录'},409));return safe(json({ok:true,next:'/login'}));
   }
   if(!settings)return path.startsWith('/api/')?safe(json({error:'请先完成首次配置'},503)):Response.redirect(u.origin+'/setup',303);
@@ -116,14 +116,7 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
   const c=cookies(req),view=await verifySession(c.radar_view||'','view',settings.version,env);
   if(!view)return path.startsWith('/api/')?safe(json({error:'请先输入访问密码'},401)):Response.redirect(u.origin+'/login',303);
   if(path==='/api/state'&&req.method==='GET')return safe(json({config:settings.config,sha:settings.revision,run:await stored(env,'run_status')}));
-  if(path==='/api/manage-login'&&req.method==='POST'){
-   if(await limited(req,env,'manage'))return safe(json({error:'尝试过多，请 15 分钟后再试'},429));
-   const data=await body(req,10000);if(typeof data.password!=='string'||!same(await passwordHash(data.password,settings.manage_salt),unb64(settings.manage_hash)))return safe(json({error:'管理密码不正确'},401));
-   return safe(json({ok:true},200,{'set-cookie':cookie('radar_manage',await session('manage',settings.version,env,Date.now()+15*60000),15*60)}));
-  }
-  if(path==='/api/manage-logout'&&req.method==='POST')return safe(json({ok:true},200,{'set-cookie':cookie('radar_manage','',0)}));
   if(path==='/api/config'||path==='/api/run'){
-   if(!await verifySession(c.radar_manage||'','manage',settings.version,env))return safe(json({error:'请先输入管理密码'},403));
    if(path==='/api/config'&&req.method==='GET')return safe(json(configResponse(settings)));
    if(path==='/api/config'&&req.method==='PUT'){
     const data=await body(req);const config=validConfig(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(data.content.replace(/\s/g,'')),x=>x.charCodeAt(0)))));
@@ -132,7 +125,7 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
     const missing=(settings.config.custom_sources||[]).filter(s=>!keptKeys.has(s.slot+'|'+s.url));
     const unmarked=missing.filter(s=>!manualDeletions.some(d=>d&&d.slot===s.slot&&d.url===s.url));
     if(unmarked.length)return safe(json({error:'自添来源不能被自动删除：保存内容缺少 '+unmarked.length+' 条已有自添来源，已拒绝保存，请刷新后重试'},409));
-    if(data.sha!==settings.revision)return safe(json({error:'设置已经变化，请重新解锁后再保存'},409));const next={...settings,revision:random(18),config:{...config,refresh_request:Math.max(Date.now(),(settings.config.refresh_request||0)+1)}};if(!await update(env,current,next))return safe(json({error:'设置已经变化，请重新解锁后再保存'},409));return safe(json({...configResponse(next),content:{sha:next.revision},config:next.config}));
+    if(data.sha!==settings.revision)return safe(json({error:'设置已经变化，请刷新页面后重试'},409));const next={...settings,revision:random(18),config:{...config,refresh_request:Math.max(Date.now(),(settings.config.refresh_request||0)+1)}};if(!await update(env,current,next))return safe(json({error:'设置已经变化，请刷新页面后重试'},409));return safe(json({...configResponse(next),content:{sha:next.revision},config:next.config}));
    }
    if(path==='/api/run'&&req.method==='POST'){
     const next=await enqueueRefresh(env,current);if(!next)return safe(json({error:'配置已变化，请再点击一次'},409));return safe(json({ok:true,request:next.config.refresh_request,sha:next.revision,config:next.config}));
