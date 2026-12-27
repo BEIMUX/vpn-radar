@@ -421,3 +421,19 @@ textarea {
 .mark-active{outline:2px solid currentColor;font-weight:700}
 .mark-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--border,#e5e7eb)}
 .mark-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 来源卡片选项图标化：一排图标按钮，手机端不换行不溢出 */
+.source-actions{flex-wrap:nowrap;gap:6px}
+.subscription-body .source-actions .button.icon-btn{flex:0 0 auto;width:44px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn svg{width:20px;height:20px;flex:0 0 auto}
+.source-heading .open-source{flex:0 0 auto;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent-dark);border:1px solid var(--line);border-radius:9px;background:var(--panel-soft)}
+.source-details summary svg{width:20px;height:20px}
+.mark-good.mark-active{background:#e3f4e5;color:#137333;outline:2px solid #137333}
+.mark-bad.mark-active{background:#fde8e8;color:#b3261e;outline:2px solid #b3261e}
+.delete-custom{color:var(--danger)}
+
+/* 好用来源本轮出问题：不删除，链接变红提醒，恢复后自动变回 */
+.good-alert h3,.good-alert .source-url{color:#c81e1e}
+.good-alert .open-source{color:#c81e1e;border-color:#f3b8b8;background:#fdf0f0}
+.mark-name{color:inherit;text-decoration:none}
+.mark-name.mark-alert{color:#c81e1e;font-weight:700}

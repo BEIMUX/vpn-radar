@@ -40,6 +40,18 @@ class ScanAndMarkTests(unittest.TestCase):
         self.assertNotIn('https://raw.githubusercontent.com/owner1/nodes/main/sub.txt', urls)
         self.assertEqual(len(urls), 2)
 
+    def test_bad_mark_project_does_not_occupy_scan_quota(self):
+        marks = [{'url': 'https://raw.githubusercontent.com/owner0/nodes/main/sub.txt',
+                  'name': 'bad', 'repo': 'owner0/nodes', 'mark': 'bad'}]
+        sources, task = self.discover([repo(i) for i in range(150)], marks=marks)
+        self.assertEqual(task['discovery']['scanned_projects'], 100)
+        self.assertNotIn('https://raw.githubusercontent.com/owner0/nodes/main/sub.txt',
+                         [s['url'] for s in sources])
+        # Cancelling the mark lets the source back into the candidate pool.
+        sources, _ = self.discover([repo(0), repo(1)])
+        self.assertIn('https://raw.githubusercontent.com/owner0/nodes/main/sub.txt',
+                      [s['url'] for s in sources])
+
     def test_good_mark_is_protected_first_not_pushed_out(self):
         marks = [{'url': 'https://raw.githubusercontent.com/owner5/nodes/main/sub.txt',
                   'name': 'good', 'repo': 'owner5/nodes', 'mark': 'good'}]

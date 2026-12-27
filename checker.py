@@ -326,10 +326,16 @@ def discover(task):
         if s.get('custom'):custom_identities|=source_identity_keys(s)
     automatic_identities=set()
     marks=STATE.get('source_marks',[])
-    bad_identities=set();good_identities=set()
+    bad_identities=set();good_identities=set();bad_projects=set()
     for m in marks:
         target=bad_identities if m.get('mark')=='bad' else good_identities
         target|=source_identity_keys(m)
+        if m.get('mark')=='bad':
+            # Intercepted at discovery: a bad-marked project is skipped before
+            # it can occupy a scan slot or enter the candidate pool at all.
+            if m.get('repo'):bad_projects.add(str(m['repo']).lower())
+            ref=m.get('file_ref') or file_reference(m.get('url',''))
+            if ref and ref.get('project'):bad_projects.add(str(ref['project']).lower())
     def add(name,url,page,updated=None,platform='手动',publisher='',file_ref=None,slot=None,pinned=False,custom=False):
         if not url.startswith('https://') and not (platform=='手动' and url.startswith('http://')):return
         repo=repo_identity(url)
@@ -345,7 +351,7 @@ def discover(task):
             return
         if not custom and identities&automatic_identities:return
         if not custom and not pinned and identities&bad_identities:
-            log(task,f'自动候选已标记不好用，排除并换源：{name}')
+            log(task,f'来源已标记不好用，不进入候选池：{name}')
             return
         identity=repo or publisher or urllib.parse.urlsplit(url).hostname or name
         if not pinned and per_source.get(identity,0)>=3:return
@@ -366,6 +372,9 @@ def discover(task):
         if activity and datetime.now(timezone.utc)-activity>timedelta(days=settings.get('maintenance_days',30)):
             continue
         publisher=name.lower() if platform=='GitHub' else 'gitlab.com/'+name.lower()
+        if name.lower() in bad_projects:
+            log(task,f'项目已标记不好用，不进入候选池：{name}')
+            continue
         if publisher in blocked_repos or publisher.split('/')[0] in blocked_owners or publisher in scanned:continue
         scanned.add(publisher)
         coverage[platform]['projects']+=1
