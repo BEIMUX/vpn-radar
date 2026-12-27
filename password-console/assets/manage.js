@@ -3,7 +3,7 @@
  const PASSWORD_MODE=globalThis.RADAR_PASSWORD_MODE===true;
  const API=PASSWORD_MODE?'/api/config':`https://api.github.com/repos/${REPOSITORY}/contents/config.json`;
  const circles='①②③④⑤⑥⑦⑧';
- let token='',baseConfig,baseSha='',draft,liveConfig,liveSha='',runState,editingSlot=0,renamingSource=null,saving=false,queueing=false,afterUnlock=null,attempt=0,savedDraft=true,titleEdited=false;
+ let token='',baseConfig,baseSha='',draft,liveConfig,liveSha='',runState,editingSlot=0,renamingSource=null,saving=false,queueing=false,afterUnlock=null,attempt=0,savedDraft=true,titleEdited=false,manualCustomDeletions=[];
  const clone=value=>JSON.parse(JSON.stringify(value));
  const message=value=>$('manage-status').textContent=value;
  function slots(){return draft?.slots||[]}
@@ -82,9 +82,10 @@
  function identityKeys(value){const keys=new Set(['url:'+urlKey(value)]),file=fileKey(value);if(file)keys.add('file:'+file);return keys}
  function automaticKeys(){const keys=new Set();for(const source of (overlay(latest)||latest?.slots||[]))if(source.url&&source.mode!=='pinned')for(const key of identityKeys(source.url))keys.add(key);return keys}
  function pruneDraftDuplicates(){
-  const seen=new Set();let count=0;
-  draft.custom_sources=(draft.custom_sources||[]).filter(s=>{const keys=identityKeys(s.url);if([...keys].some(key=>seen.has(key))){count++;return false}for(const key of keys)seen.add(key);return true});
-  return count;
+  // Existing custom sources are never deleted automatically, not even when
+  // they duplicate an automatic or another custom source. Only the user
+  // clicking the delete button on a custom card may remove one.
+  return 0;
  }
  function circle(n){return String.fromCodePoint(n<=20?0x2460+n-1:n<=35?0x3251+n-21:0x32b1+n-36)}
  function customList(){
@@ -93,13 +94,13 @@
   return (config.custom_sources||[]).map(spec=>({...published.find(s=>s.slot===spec.slot&&s.url===spec.url)||{checks:[],status:savedDraft?'pending':'draft'},...spec,custom:true}));
  }
  function renderCustom(){
-  const removed=latest?.custom_removed||[];$('custom-cleanup-summary').textContent=removed.length?`最近一轮自动删除 ${removed.length} 条自添来源（重复 ${removed.filter(s=>s.reason==='duplicate').length}，下载或解析失败 ${removed.filter(s=>s.reason==='unavailable').length}），不补位。记录可在检查明细查看。`:'';
+  $('custom-cleanup-summary').textContent='自添来源不会被自动删除：拉取失败或与自动来源重复时都会保留，只有你手动点“删除来源”才会移除。';
   const values=customList();$('add-source-submit').disabled=(!draft&&!PASSWORD_MODE)||saving||!!selected;$('copy-custom-all').disabled=!values.length;
   if($('custom-queue-count'))$('custom-queue-count').textContent=values.length;
   const disabled=saving||!!selected||(!draft&&!PASSWORD_MODE);
   $('custom-sources').innerHTML=values.length?values.map(s=>`<article class="source-card custom-card"><div class="source-heading"><h3>${circle(s.slot)} ${esc(s.name)}</h3><span class="badge ${s.status==='content_checked'?'pass':''}">${s.status==='content_checked'?'文件通过 · 未实测':s.status==='check_failed'?'文件不可用 · 待删除':s.status==='draft'?'待保存':'已保存 · 等待核对'}</span></div><p class="source-url">${esc(s.url)}</p><p class="source-meta">自添来源 · 可解析 ${Number(s.total_nodes||0)} 个节点</p><p class="source-updated"><span class="clock">◷</span>${(typeof sourceUpdatedAt==='function'&&sourceUpdatedAt(s))?('来源更新：'+esc(sourceUpdatedText(s))):'来源更新：<span class="unknown">未知</span>'}</p><div class="source-actions"><button class="button quiet small delete-custom" data-slot="${s.slot}"${disabled?' disabled':''}>删除来源</button><button class="button quiet small details-custom" data-slot="${s.slot}" type="button" aria-expanded="${expanded.has('custom:'+s.slot)}">查看详情</button><button class="button quiet small rename-custom" data-slot="${s.slot}"${disabled?' disabled':''}>重命名</button><button class="button quiet small copy-custom" data-slot="${s.slot}">复制来源</button></div><div class="custom-details source-details" data-slot="${s.slot}"${expanded.has('custom:'+s.slot)?' open':''}${expanded.has('custom:'+s.slot)?'':' hidden'}>${sourceDetails(s)}</div></article>`).join(''):'<p class="detail-copy">尚未添加独立来源。自动 8 条之外的自添来源会列在这里。</p>';
   document.querySelectorAll('.copy-custom').forEach(button=>button.onclick=()=>copyText(values.find(s=>s.slot===Number(button.dataset.slot)).url));
-  document.querySelectorAll('.delete-custom').forEach(button=>button.onclick=()=>{const number=Number(button.dataset.slot),target=values.find(s=>s.slot===number);withManagement(async()=>{if(!draft.custom_sources.some(s=>s.slot===number&&s.url===target.url)){message('该来源已发生变化，请刷新后重试。');return}exclude(target);draft.custom_sources=draft.custom_sources.filter(s=>s.slot!==number||s.url!==target.url);savedDraft=false;message(`已移除独立来源 ${circle(number)}，不自动补位。`);render(true);if(PASSWORD_MODE)await saveChanges()})});
+  document.querySelectorAll('.delete-custom').forEach(button=>button.onclick=()=>{const number=Number(button.dataset.slot),target=values.find(s=>s.slot===number);withManagement(async()=>{if(!draft.custom_sources.some(s=>s.slot===number&&s.url===target.url)){message('该来源已发生变化，请刷新后重试。');return}exclude(target);manualCustomDeletions.push({slot:number,url:target.url});draft.custom_sources=draft.custom_sources.filter(s=>s.slot!==number||s.url!==target.url);savedDraft=false;message(`已移除独立来源 ${circle(number)}，不自动补位。`);render(true);if(PASSWORD_MODE)await saveChanges()})});
   document.querySelectorAll('.rename-custom').forEach(button=>button.onclick=()=>{const source=values.find(s=>s.slot===Number(button.dataset.slot));withManagement(()=>{renamingSource={slot:source.slot,url:source.url};$('rename-source-name').value=source.name||'';$('rename-source-error').textContent='';$('rename-source-dialog').showModal()})});
   document.querySelectorAll('.details-custom').forEach(button=>button.onclick=()=>{const key='custom:'+button.dataset.slot;const panel=button.closest('.custom-card')?.querySelector('.custom-details');if(!panel)return;const willOpen=panel.hidden;panel.hidden=!willOpen;if(willOpen){panel.setAttribute('open','');expanded.add(key)}else{panel.removeAttribute('open');expanded.delete(key)}button.setAttribute('aria-expanded',String(willOpen))});
  }
@@ -169,7 +170,7 @@
     }
    }
    draft.custom_sources=list;if(added||pruned)savedDraft=false;
-   const result=`已添加 ${added} 条${autoDuplicate?`；其中 ${autoDuplicate} 条与当前自动来源重复，已按自添优先保存，下一轮将去掉自动那条并换源补位`:''}${pruned?`；已移除自添之间重复 ${pruned} 条`:''}，已添加过跳过 ${existing} 条，无效 ${invalid} 条${full?`，容量不足 ${full} 条`:''}。`;
+   const result=`已添加 ${added} 条${autoDuplicate?`；其中 ${autoDuplicate} 条与当前自动来源重复，已按自添优先保存，下一轮将去掉自动那条并换源补位`:''}，已添加过跳过 ${existing} 条，无效 ${invalid} 条${full?`，容量不足 ${full} 条`:''}。`;
    $('add-source-error').textContent=result;message(result+(PASSWORD_MODE?' 正在保存…':' 点击“保存设置并排队核对”后生效。'));
    if(!invalid&&!full){$('add-source-url').value='';$('add-source-name').value=''}render(true);
    if(PASSWORD_MODE&&(added||pruned)){const ok=await saveChanges();$('add-source-error').textContent=result+(ok?' 已保存并提交核对；下方可查看来源队列。':' 保存失败，来源仍为待保存，请查看管理提示后重试。')}
@@ -188,8 +189,8 @@
   try{
    const current=await api('GET');if(current.sha!==baseSha)throw Error('设置已被其他页面修改。请退出后重新解锁，避免覆盖新设置。');
    const removedDuplicates=pruneDraftDuplicates();const update=clone(draft);update.max_nodes=maximum;update.automatic_source_max_nodes=automaticMaximum;delete update.preferred_source_max_nodes;update.refresh_hours=hours;update.refresh_enabled=$('refresh-enabled').checked;if($('subscription-title'))update.subscription_title=$('subscription-title').value.trim()||'星河订阅';
-   const result=await api('PUT',{message:'Update managed subscription slots and refresh settings',branch:'main',sha:baseSha,content:encode(update)});
-   savedDraft=true;titleEdited=false;baseSha=result.content.sha;baseConfig=clone(result.config||update);draft=clone(baseConfig);if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}message((PASSWORD_MODE?'已保存到工作台并提交核对，请查看顶部任务状态。':'已保存到 GitHub，后台正在排队刷新。')+'完成后此页自动显示新结果，客户端订阅地址不变。'+(removedDuplicates?` 已移除 ${removedDuplicates} 条自添之间重复的来源。`:''));return true;
+   const result=await api('PUT',{message:'Update managed subscription slots and refresh settings',branch:'main',sha:baseSha,content:encode(update),...(PASSWORD_MODE?{manual_custom_deletions:manualCustomDeletions}:{})});manualCustomDeletions=[];
+   savedDraft=true;titleEdited=false;baseSha=result.content.sha;baseConfig=clone(result.config||update);draft=clone(baseConfig);if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}message((PASSWORD_MODE?'已保存到工作台并提交核对，请查看顶部任务状态。':'已保存到 GitHub，后台正在排队刷新。')+'完成后此页自动显示新结果，客户端订阅地址不变。');return true;
   }catch(error){message('保存失败：'+error.message);return false}finally{saving=false;$('manage-save').disabled=false;render(true)}
  }
  $('manage-save').onclick=()=>withManagement(saveChanges);

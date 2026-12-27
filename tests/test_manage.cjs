@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 (async()=>{
- const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,bypassCSP:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const root=path.resolve(__dirname,'..'),origin='https://beimux.github.io',api='https://api.github.com/repos/BEIMUX/vpn-radar/contents/config.json';
  const sources=Array.from({length:8},(_,i)=>({id:'s'+i,slot:i+1,name:'Source '+(i+1),url:i===0?'https://raw.githubusercontent.com/owner/repo/main/sub.txt':`https://s${i+1}.example/sub`,repo:'source'+i+'/nodes',mode:'auto',status:'content_checked',format:'URI / Base64',maintenance:{recent:true},checks:[{parse_ok:true}],total_nodes:5}));

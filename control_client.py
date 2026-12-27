@@ -2,7 +2,7 @@
 import argparse,json,os
 from pathlib import Path
 import urllib.error,urllib.parse,urllib.request
-from prune_custom import NoRedirect,save_remote
+from prune_custom import NoRedirect
 
 
 def machine_token(origin):
@@ -44,14 +44,10 @@ def fetch_config(base,path,request=control_request):
     return True
 
 
-def clean_sources(base,operations,repository,request=control_request,fallback=save_remote):
-    if not operations:return 0
-    for attempt in range(3):
-        try:
-            value=request(base,'/api/worker/cleanup','POST',{'operations':operations})
-            return value.get('removed',0) if value.get('ready') else fallback(repository,operations)
-        except urllib.error.HTTPError as error:
-            if error.code!=409 or attempt==2:raise
+def clean_sources(base,operations,repository,request=control_request,fallback=None):
+    # Custom sources must never be deleted automatically; only the user
+    # deleting one manually in the console may remove it. This legacy
+    # cleanup step is intentionally a no-op safeguard.
     return 0
 
 
@@ -82,7 +78,7 @@ if __name__=='__main__':
             with open(os.environ['GITHUB_ENV'],'a') as stream:stream.write(f'RADAR_TASK_REQUEST={stamp}\n')
     if args.cleanup:
         count=clean_sources(url,json.loads(args.report.read_text()).get('custom_removed',[]),os.environ['GITHUB_REPOSITORY'])
-        print(f'已自动删除 {count} 条重复或不可读取的自添来源，不补位。')
+        print('自添来源不会被自动删除，清理步骤已跳过。')
     if args.status:
         publish_status(url,args.status,args.config)
         print('已同步后台任务状态：'+args.status)

@@ -82,12 +82,11 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
     return safe(json({ready:true}));
    }
    if(path==='/api/worker/cleanup'&&req.method==='POST'){
-    const data=await body(req);if(!Array.isArray(data.operations)||data.operations.length>42)throw Error('清理记录无效');
-    const kept=[];let removed=0;for(const [i,item] of (settings.config.custom_sources||[]).entries()){
-     const hash=await configEntryHash(item);if(data.operations.some(op=>op.slot===(item.slot||i+9)&&op.config_hash===hash))removed++;else kept.push(item);
-    }
-    if(removed){const next={...settings,revision:random(18),config:{...settings.config,custom_sources:kept}};if(!await update(env,current,next))return safe(json({error:'配置已变化，请稍后重试'},409))}
-    return safe(json({ready:true,removed}));
+    // Custom sources are never deleted automatically. This legacy cleanup
+    // endpoint is a no-op safeguard: only the user deleting a custom source
+    // manually in the console may remove it.
+    await body(req).catch(()=>({}));
+    return safe(json({ready:true,removed:0}));
    }
    return safe(json({error:'操作不存在'},404));
   }
@@ -123,6 +122,11 @@ export async function handle(req,env,assets,fetcher=(...args)=>globalThis.fetch(
    if(path==='/api/config'&&req.method==='GET')return safe(json(configResponse(settings)));
    if(path==='/api/config'&&req.method==='PUT'){
     const data=await body(req);const config=validConfig(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(data.content.replace(/\s/g,'')),x=>x.charCodeAt(0)))));
+    const manualDeletions=Array.isArray(data.manual_custom_deletions)?data.manual_custom_deletions:[];
+    const keptKeys=new Set((config.custom_sources||[]).map(s=>s.slot+'|'+s.url));
+    const missing=(settings.config.custom_sources||[]).filter(s=>!keptKeys.has(s.slot+'|'+s.url));
+    const unmarked=missing.filter(s=>!manualDeletions.some(d=>d&&d.slot===s.slot&&d.url===s.url));
+    if(unmarked.length)return safe(json({error:'自添来源不能被自动删除：保存内容缺少 '+unmarked.length+' 条已有自添来源，已拒绝保存，请刷新后重试'},409));
     if(data.sha!==settings.revision)return safe(json({error:'设置已经变化，请重新解锁后再保存'},409));const next={...settings,revision:random(18),config:{...config,refresh_request:Math.max(Date.now(),(settings.config.refresh_request||0)+1)}};if(!await update(env,current,next))return safe(json({error:'设置已经变化，请重新解锁后再保存'},409));return safe(json({...configResponse(next),content:{sha:next.revision},config:next.config}));
    }
    if(path==='/api/run'&&req.method==='POST'){

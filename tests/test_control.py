@@ -27,14 +27,11 @@ class ControlTests(unittest.TestCase):
             path=Path(folder)/'config.json'
             self.assertTrue(control_client.fetch_config('https://site.test',path,lambda *a:{'ready':True,'config':{'max_nodes':1000,'refresh_request':123}}))
             self.assertEqual(json.loads(path.read_text())['refresh_request'],123)
-    def test_server_cleanup_uses_snapshot_operations_and_retries_conflict(self):
-        calls=[];operations=[{'slot':9,'config_hash':'x'}]
-        def request(*args):
-            calls.append(args)
-            if len(calls)==1:raise urllib.error.HTTPError('',409,'Conflict',{},None)
-            return {'ready':True,'removed':1}
-        self.assertEqual(control_client.clean_sources('https://site.test',operations,'BEIMUX/vpn-radar',request),1)
-        self.assertEqual(calls[-1][-1],{'operations':operations})
+    def test_cleanup_never_deletes_custom_sources(self):
+        calls=[]
+        def request(*args):calls.append(args);return {'ready':True,'removed':1}
+        self.assertEqual(control_client.clean_sources('https://site.test',[{'slot':9,'config_hash':'x'}],'BEIMUX/vpn-radar',request),0)
+        self.assertEqual(calls,[])
     def test_manual_request_runs_even_when_automatic_refresh_disabled(self):
         now=datetime.now(timezone.utc)
         self.assertTrue(schedule.is_due({'refresh_enabled':False,'refresh_request':2},{'last_request':1},now,'schedule'))

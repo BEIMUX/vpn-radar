@@ -11,7 +11,6 @@ import uuid
 from urllib.parse import urlsplit
 import subscription
 import slots
-import prune_custom
 from schedule import refresh_settings
 
 DEDUP_SCOPE='交接摘要中已知公开来源＋本 GitHub 项目已展示的来源；原云端及本地私人历史未迁移，完整去重仍有缺口。'
@@ -159,10 +158,10 @@ def run_job(repository, config_path, output):
     continuous=settings['continuous_subscription']
     specs=slots.specs_for(config) if continuous else None
     custom_specs=slots.custom_for(config) if continuous else []
+    # Custom sources are never deleted automatically: only the user deleting
+    # one manually in the console may remove it. Failures/duplicates keep
+    # the entry and are reported, never cleaned up.
     removed=[]
-    original_custom={s.get('slot',i):s for i,s in enumerate(config.get('custom_sources',[]),9)}
-    def remove_custom(spec,reason,detail):
-        removed.append(prune_custom.removal(original_custom[spec['slot']],spec['slot'],reason,detail))
     excluded=slots.exclusions_for(config)
     checker.STATE['slot_specs']=specs
     checker.STATE['excluded_sources']=excluded
@@ -189,13 +188,6 @@ def run_job(repository, config_path, output):
         seeds=(slots.seed_sources(specs,pool,excluded) if specs else pool[:8])
         # Custom feeds win over automatic seeds: a seed duplicating a custom
         # feed is skipped during discovery and replaced from the pool.
-        seen_custom=set();kept=[]
-        for spec in custom_specs:
-            key=slots.url_key(spec['url'])
-            if key in seen_custom:
-                remove_custom(spec,'duplicate','地址与其他自添来源重复，自动删除')
-            else:kept.append(spec);seen_custom.add(key)
-        custom_specs=kept
         checker.STATE['custom_specs']=custom_specs
         sources=custom_specs+seeds+sources
     for source in sources:
@@ -219,20 +211,10 @@ def run_job(repository, config_path, output):
     checker.CANCEL.clear()
     checker.log(task,REFRESH_SCOPE if continuous else DEDUP_SCOPE)
     checker.run_subscription_checks(task)
-    retained_custom=[]
     for spec in custom_specs:
         source=next((s for s in task['sources'] if s.get('custom') and s['slot']==spec['slot']),None)
-        reason=None;detail=''
-        # A custom feed is never removed for duplicating an automatic feed;
-        # the automatic duplicate is skipped and replaced during checking.
         if source and source.get('status')=='check_failed':
-            reason='unavailable';detail='下载或解析检查失败，自动删除且不补位：'+source.get('reason','')
-        if reason:
-            remove_custom(spec,reason,detail)
-            if source:source.update(status='removed',reason=detail)
-        else:retained_custom.append(spec)
-    custom_specs=retained_custom
-    if removed:prune_custom.save_local(config_path,removed)
+            source.update(reason='下载或解析检查失败，已保留自添来源，下轮重试：'+source.get('reason',''))
     report=public_report(task,repository)
     report['custom_removed']=removed
     selected=checker.subscription_results(task)
