@@ -2,7 +2,7 @@ import base64, json, unittest, os, tempfile
 from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 _test_data=tempfile.TemporaryDirectory(prefix='radar-github-tests-')
 os.environ['RADAR_DATA_DIR']=_test_data.name
 import checker as radar
@@ -85,6 +85,12 @@ external-controller: 0.0.0.0:9999
 class MaintenanceTests(unittest.TestCase):
     def setUp(self):
         radar.STATE.pop('maintenance_cache',None)
+        radar.STATE['maintenance_history']={}
+
+    def remember(self,source,updated_at,confirmed_at=None):
+        radar.STATE['maintenance_history'][radar.maintenance_key(source)]=dict(
+            updated_at=updated_at,confirmed_at=confirmed_at or radar.now(),
+            evidence='GitHub 订阅文件提交记录',source_url=source['url'])
 
     def test_repository_activity_cannot_replace_file_commit_date(self):
         source=dict(url='https://raw.githubusercontent.com/public/nodes/main/sub',updated=radar.now())
@@ -137,6 +143,94 @@ class MaintenanceTests(unittest.TestCase):
                 result=radar.maintenance_check(source,{},30,blocked)
                 self.assertFalse(result['recent']);self.assertIn('限流',result['reason'])
         fetch.assert_called_once()
+
+    def test_query_failure_retains_last_confirmed_date_inside_window(self):
+        source={'url':'https://raw.githubusercontent.com/public/nodes/main/sub'}
+        updated=(datetime.now(timezone.utc)-timedelta(days=2)).isoformat()
+        confirmed=(datetime.now(timezone.utc)-timedelta(days=1)).isoformat()
+        self.remember(source,updated,confirmed)
+        error=HTTPError('https://api.github.com',500,'server error',None,None)
+        with patch('checker.fetch',side_effect=error):
+            result=radar.maintenance_check(source,{},7,{})
+        self.assertTrue(result['recent']);self.assertTrue(result['fallback'])
+        self.assertEqual(result['updated_at'],updated)
+        self.assertEqual(result['last_confirmed_at'],confirmed)
+        self.assertEqual(result['query_error_category'],'http_error')
+        self.assertIn('沿用上次确认的更新时间',result['reason'])
+        self.assertIn('本轮查询失败，沿用上次确认',result['evidence'])
+        self.assertNotIn('限流',result['reason'])
+
+    def test_query_failure_without_history_is_filtered_and_classified(self):
+        source={'url':'https://raw.githubusercontent.com/public/nodes/main/sub'}
+        with patch('checker.fetch',side_effect=URLError(TimeoutError('timed out'))):
+            result=radar.maintenance_check(source,{},7,{})
+        self.assertFalse(result['recent']);self.assertFalse(result['fallback'])
+        self.assertEqual(result['query_error_category'],'network_timeout')
+        self.assertIn('没有上次确认记录',result['reason'])
+        self.assertNotIn('限流',result['reason'])
+
+    def test_query_failure_with_expired_history_is_filtered(self):
+        source={'url':'https://raw.githubusercontent.com/public/nodes/main/sub'}
+        updated=(datetime.now(timezone.utc)-timedelta(days=8)).isoformat()
+        self.remember(source,updated)
+        with patch('checker.fetch',return_value=('[]',{})):
+            result=radar.maintenance_check(source,{},7,{})
+        self.assertFalse(result['recent'])
+        self.assertEqual(result['query_error_category'],'empty_response')
+        self.assertIn('上次确认的更新时间已超过 7 天',result['reason'])
+
+    def test_explicit_old_date_overrides_recent_history(self):
+        source={'url':'https://raw.githubusercontent.com/public/nodes/main/sub'}
+        self.remember(source,radar.now())
+        old=(datetime.now(timezone.utc)-timedelta(days=90)).isoformat()
+        rows=[dict(commit=dict(committer=dict(date=old)))]
+        with patch('checker.fetch',return_value=(json.dumps(rows),{})):
+            result=radar.maintenance_check(source,{},7,{})
+        self.assertFalse(result['recent']);self.assertFalse(result['fallback'])
+        self.assertEqual(result['query_status'],'confirmed')
+        self.assertEqual(radar.STATE['maintenance_history'][radar.maintenance_key(source)]['updated_at'],old)
+
+    def test_successful_query_updates_history(self):
+        source={'url':'https://raw.githubusercontent.com/public/nodes/main/sub'}
+        updated=(datetime.now(timezone.utc)-timedelta(hours=1)).isoformat()
+        rows=[dict(commit=dict(committer=dict(date=updated)))]
+        with patch('checker.fetch',return_value=(json.dumps(rows),{})):
+            result=radar.maintenance_check(source,{},7,{})
+        record=radar.STATE['maintenance_history'][radar.maintenance_key(source)]
+        self.assertTrue(result['recent']);self.assertEqual(record['updated_at'],updated)
+        self.assertEqual(record['confirmed_at'],result['checked_at'])
+
+    def test_rate_limit_fallback_is_truthful_and_blocked_query_is_not_repeated(self):
+        blocked={}
+        sources=[{'url':'https://raw.githubusercontent.com/public/nodes/main/'+leaf}
+                 for leaf in ('one','two')]
+        for source in sources:self.remember(source,radar.now())
+        error=HTTPError('https://api.github.com',403,'rate limit',None,None)
+        with patch('checker.fetch',side_effect=error) as fetch:
+            results=[radar.maintenance_check(source,{},7,blocked) for source in sources]
+        fetch.assert_called_once()
+        self.assertTrue(all(r['recent'] and r['fallback'] for r in results))
+        self.assertTrue(all(r['query_error_category']=='rate_limited' for r in results))
+        self.assertTrue(all('HTTP 403' in r['reason'] and '限流' in r['reason'] for r in results))
+
+    def test_history_recovery_skips_query_failure_but_not_explicit_old_date(self):
+        source=dict(slot=1,name='Nodes',url='https://raw.githubusercontent.com/public/nodes/main/sub',
+                    file_ref=dict(platform='GitHub',project='public/nodes',ref='main',path='sub'))
+        updated=(datetime.now(timezone.utc)-timedelta(days=1)).isoformat()
+        filtered=dict(finished=radar.now(),audit=[dict(source,status='maintenance_filtered',
+                      maintenance=dict(updated_at=None,reason='无法取得订阅文件更新记录，未列入候选'))],
+                      slots=[dict(source,mode='auto',status='maintenance_filtered',
+                                  maintenance=dict(updated_at=None,reason='无法取得订阅文件更新记录，未列入候选'))])
+        confirmed=dict(finished=radar.now(),audit=[dict(source,status='content_checked',
+                       maintenance=dict(updated_at=updated,checked_at=radar.now(),
+                                        reason='订阅文件有近 7 天更新记录'))],slots=[])
+        history=radar.maintenance_history_from_reports([filtered,confirmed])
+        self.assertEqual(history[radar.maintenance_key(source)]['updated_at'],updated)
+        recovered=radar.maintenance_recovery_sources([filtered,confirmed],history,7)
+        self.assertEqual([s['slot'] for s in recovered],[1])
+        explicit=dict(finished=radar.now(),audit=[dict(source,status='maintenance_filtered',
+                      maintenance=dict(updated_at=None,reason='订阅文件超过 7 天未更新，未列入候选'))],slots=[])
+        self.assertEqual(radar.maintenance_history_from_reports([explicit,confirmed]),{})
 
     def test_daily_files_are_sorted_newest_first(self):
         files=[('daily/v2ray-20260101.txt','',None),('daily/v2ray-20261203.txt','',None)]

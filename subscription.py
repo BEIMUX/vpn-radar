@@ -88,7 +88,7 @@ def publish(sources, snapshots, site, previous, limit, timestamp, repository,ref
     if content:
         site.mkdir(parents=True,exist_ok=True)
         temp=path.with_suffix('.tmp');temp.write_text(content,encoding='ascii');temp.replace(path)
-        fields=('name','url','page','repo','discovered_via','file_ref','updated','slot','pinned','custom')
+        fields=('name','url','page','repo','discovered_via','file_ref','updated','maintenance','slot','pinned','custom')
         metadata.update(status='updated',last_successful_update=timestamp,source_count=len(contributors),node_count=count,
                         content_sha256=hashlib.sha256(content.encode()).hexdigest(),
                         sources=[{k:s[k] for k in fields if k in s} for s in contributors])

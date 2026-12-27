@@ -87,6 +87,49 @@ def valid_hashes(values):
     return {value for value in values if isinstance(value,str) and re.fullmatch('[a-f0-9]{64}',value)}
 
 
+def merge_maintenance_records(extracted, stored, parse_date):
+    """Merge published-report recovery with the compact persisted state."""
+    records={}
+    for source in (extracted,stored):
+        if not isinstance(source,dict):continue
+        for key,record in source.items():
+            if not isinstance(key,str) or not isinstance(record,dict):continue
+            if not parse_date(record.get('updated_at')):continue
+            current=records.get(key)
+            if current is None:
+                records[key]=copy.deepcopy(record);continue
+            new_confirmed=parse_date(record.get('confirmed_at'))
+            old_confirmed=parse_date(current.get('confirmed_at'))
+            if new_confirmed and (not old_confirmed or new_confirmed>=old_confirmed):
+                records[key]=copy.deepcopy(record)
+    return records
+
+
+def updated_maintenance_records(records, task, checker):
+    """Persist only confirmed file dates; fallback never refreshes confirmation time."""
+    result=copy.deepcopy(records) if isinstance(records,dict) else {}
+    for source in task.get('sources',[]):
+        maintenance=source.get('maintenance') or {}
+        updated_at=maintenance.get('updated_at')
+        if not checker.parse_date(updated_at):continue
+        confirmed_at=(maintenance.get('last_confirmed_at') or maintenance.get('confirmed_at')
+                      or maintenance.get('checked_at') or task.get('finished') or checker.now())
+        key=checker.maintenance_key(source)
+        result[key]=dict(updated_at=updated_at,confirmed_at=confirmed_at,
+                         evidence=maintenance.get('evidence',''),source_url=source.get('url',''))
+    cutoff=checker.datetime.now(checker.timezone.utc)-checker.timedelta(days=365)
+    kept={key:record for key,record in result.items()
+          if checker.parse_date(record.get('updated_at'))
+          and checker.parse_date(record.get('updated_at'))>=cutoff}
+    if len(kept)>1000:
+        ordered=sorted(kept.items(),
+                       key=lambda item:checker.parse_date(item[1].get('confirmed_at'))
+                       or checker.parse_date(item[1].get('updated_at')),
+                       reverse=True)
+        kept=dict(ordered[:1000])
+    return kept
+
+
 def run_job(repository, config_path, output):
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repository):
         raise ValueError('仓库应为 owner/name')
@@ -97,8 +140,19 @@ def run_job(repository, config_path, output):
     previous=read_json(output/'history.json',[])
     if not isinstance(previous,list):raise ValueError('历史报告格式错误')
     import checker
+    latest=read_json(output/'latest.json',{})
+    reports=[];seen_reports=set()
+    for report in [latest]+previous:
+        if not isinstance(report,dict) or not report:continue
+        identity=report.get('id') or report.get('finished') or report.get('created')
+        if identity in seen_reports:continue
+        seen_reports.add(identity);reports.append(report)
+    stored_maintenance=read_json(output/'maintenance-history.json',{})
+    maintenance_records=merge_maintenance_records(
+        checker.maintenance_history_from_reports(reports),stored_maintenance,checker.parse_date)
     checker.STATE=checker.base_state()
     checker.STATE['settings']=settings
+    checker.STATE['maintenance_history']=copy.deepcopy(maintenance_records)
     seen_urls=valid_hashes(seen.get('urls',[]));seen_repos=valid_hashes(seen.get('repos',[]))
     seen_nodes=valid_hashes(seen.get('nodes',[]))
     continuous=settings['continuous_subscription']
@@ -121,8 +175,16 @@ def run_job(repository, config_path, output):
     sources=config.get('public_sources',[])
     if not isinstance(sources,list) or len(sources)>100:raise ValueError('公开来源最多 100 条')
     if continuous:
-        pool=old_subscription.get('sources') or read_json(output/'latest.json',{}).get('results',[])
-        pool=[s for s in pool if not s.get('custom') and (s.get('slot') or 1)<=8]
+        pool=old_subscription.get('sources') or latest.get('results',[])
+        pool=[copy.deepcopy(s) for s in pool if not s.get('custom') and (s.get('slot') or 1)<=8]
+        # A source filtered only because its update-record query failed is absent
+        # from subscription.json. Recover its slot from the newest published
+        # report when an older confirmed date is still inside the window.
+        pool_slots={s.get('slot') for s in pool};pool_urls={slots.url_key(s['url']) for s in pool if s.get('url')}
+        for source in checker.maintenance_recovery_sources(
+                reports,maintenance_records,settings['maintenance_days']):
+            if source.get('slot') in pool_slots or slots.url_key(source['url']) in pool_urls:continue
+            pool.append(source);pool_slots.add(source.get('slot'));pool_urls.add(slots.url_key(source['url']))
         seeds=(slots.seed_sources(specs,pool,excluded) if specs else pool[:8])
         automatic_urls={slots.url_key(s['url']) for s in seeds}
         seen_custom=set();kept=[]
@@ -203,6 +265,9 @@ def run_job(repository, config_path, output):
     # Old private cloud records are not loaded, copied, or published.
     write_json(output/'seen.json',dict(urls=sorted(seen_urls),repos=sorted(seen_repos),
                                      nodes=list(dict.fromkeys(prior_nodes+new_nodes))[-100000:]))
+    maintenance_records=updated_maintenance_records(
+        checker.STATE.get('maintenance_history',maintenance_records),task,checker)
+    write_json(output/'maintenance-history.json',maintenance_records)
     write_json(output/'history.json',[report]+previous[:19])
     write_json(output/'latest.json',report)
     summary=os.environ.get('GITHUB_STEP_SUMMARY')

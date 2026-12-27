@@ -39,7 +39,7 @@ def digest(value): return hashlib.sha256(value.encode()).hexdigest()
 def base_state():
     return dict(settings=DEFAULTS.copy(), tasks=[], history=copy.deepcopy(HISTORICAL),
                 retained=[dict(name=n,url='') for n in ['Nodes Radar','freeSub','Free-nodes']], sources=[],
-                search_version=SEARCH_VERSION, quality_version=QUALITY_VERSION)
+                maintenance_history={}, search_version=SEARCH_VERSION, quality_version=QUALITY_VERSION)
 
 try: STATE=json.loads(STATE_FILE.read_text(encoding='utf-8'))
 except FileNotFoundError: STATE=base_state()
@@ -407,12 +407,147 @@ def file_reference(url):
                         ref=urllib.parse.unquote(parts[i+2]),path=urllib.parse.unquote('/'.join(parts[i+3:])))
     return None
 
+def maintenance_key(source, ref=None):
+    """Stable identity for the exact feed file whose update record is checked."""
+    ref=ref or source.get('file_ref') or file_reference(source.get('url',''))
+    if ref:
+        return '|'.join(str(ref.get(k,'')) for k in ('platform','project','ref','path'))
+    return 'url|'+str(source.get('url','')).rstrip('/')
+
+
+def _maintenance_record(updated_at, confirmed_at, evidence, source_url=''):
+    return dict(updated_at=updated_at, confirmed_at=confirmed_at,
+                evidence=evidence, source_url=source_url)
+
+
+def _explicit_maintenance_date(maintenance):
+    reason=str((maintenance or {}).get('reason',''))
+    return ('超过' in reason and '天未更新' in reason) or '更新时间晚于当前时间' in reason
+
+
+def maintenance_history_from_reports(reports):
+    """Recover last confirmed file dates from published reports, newest first.
+
+    A query-failure report has no date and must not erase an older confirmed
+    date.  An explicit old/future date does stop the search for that source,
+    so a later query failure cannot resurrect a feed already known to be old.
+    """
+    records={}; resolved=set()
+    for report in reports or []:
+        if not isinstance(report,dict):continue
+        entries=[]
+        for field in ('audit','results','slots','custom_sources'):
+            values=report.get(field)
+            if isinstance(values,list):entries.extend(v for v in values if isinstance(v,dict))
+        for entry in entries:
+            if not entry.get('url'):continue
+            key=maintenance_key(entry)
+            if key in resolved:continue
+            maintenance=entry.get('maintenance') or {}
+            updated_at=maintenance.get('updated_at')
+            if parse_date(updated_at):
+                confirmed_at=(maintenance.get('last_confirmed_at') or maintenance.get('confirmed_at')
+                              or maintenance.get('checked_at') or report.get('finished') or report.get('created'))
+                records[key]=_maintenance_record(updated_at,confirmed_at,
+                                                 maintenance.get('evidence',''),entry.get('url',''))
+                resolved.add(key)
+            elif _explicit_maintenance_date(maintenance):
+                resolved.add(key)
+    return records
+
+
+def maintenance_recovery_sources(reports, history, days, checked=None):
+    """Slot sources filtered only by a record-query failure in the newest report."""
+    if not reports:return []
+    checked=checked or datetime.now(timezone.utc)
+    latest=reports[0] if isinstance(reports[0],dict) else {}
+    audit=[s for s in latest.get('audit',[]) if isinstance(s,dict)]
+    recovered=[]
+    for slot in latest.get('slots',[]) if isinstance(latest.get('slots'),list) else []:
+        if not isinstance(slot,dict) or slot.get('mode')=='pinned':continue
+        if slot.get('status')!='maintenance_filtered' or not slot.get('url'):continue
+        maintenance=slot.get('maintenance') or {}
+        if _explicit_maintenance_date(maintenance):continue
+        source=next((s for s in audit if s.get('slot')==slot.get('slot') and s.get('url')==slot.get('url')),slot)
+        if source.get('custom'):continue
+        record=(history or {}).get(maintenance_key(source),{})
+        stamp=parse_date(record.get('updated_at'))
+        if stamp and timedelta(0)<=checked-stamp<=timedelta(days=days):
+            recovered.append(copy.deepcopy(source))
+    return recovered
+
+
+def _maintenance_failure(error):
+    """Classify a record-query failure without exposing credentials or URLs."""
+    if isinstance(error,urllib.error.HTTPError):
+        if error.code in (401,403,429):
+            return 'rate_limited',f'HTTP {error.code}，更新记录接口限流或拒绝访问'
+        return 'http_error',f'HTTP {error.code}'
+    if isinstance(error,(TimeoutError,socket.timeout)):
+        return 'network_timeout','网络超时'
+    if isinstance(error,urllib.error.URLError):
+        reason=getattr(error,'reason',None)
+        if isinstance(reason,(TimeoutError,socket.timeout)) or 'timed out' in str(reason).lower():
+            return 'network_timeout','网络超时'
+        return 'network_error','网络错误'
+    if isinstance(error,(socket.gaierror,ConnectionError,OSError)):
+        return 'network_error','网络错误'
+    message=str(error)
+    if '无法解析主机名' in message:
+        return 'network_error','无法解析更新记录接口主机名'
+    if '没有该文件的提交记录' in message or '没有提交记录' in message:
+        return 'empty_response','更新记录接口返回空结果'
+    if isinstance(error,json.JSONDecodeError):
+        return 'invalid_response','更新记录接口返回内容无法解析'
+    if isinstance(error,ValueError):
+        return 'invalid_response',message[:80] or '更新记录响应无效'
+    return 'query_error',type(error).__name__
+
+
+def _remember_maintenance(key, updated_at, confirmed_at, evidence, source_url=''):
+    if not parse_date(updated_at):return
+    with LOCK:
+        history=STATE.setdefault('maintenance_history',{})
+        history[key]=_maintenance_record(updated_at,confirmed_at,evidence,source_url)
+        persist()
+
+
+def _maintenance_fallback(result, source, key, days, checked, category, detail, cached=None):
+    record={}
+    with LOCK:
+        record=copy.deepcopy(STATE.get('maintenance_history',{}).get(key,{}))
+    if not parse_date(record.get('updated_at')) and cached and parse_date(cached.get('updated_at')):
+        record=_maintenance_record(cached.get('updated_at'),cached.get('checked_at'),
+                                   result.get('evidence',''),source.get('url',''))
+    stamp=parse_date(record.get('updated_at'))
+    result.update(query_status='failed',query_error_category=category,query_error=detail,fallback=False)
+    if not stamp:
+        result['reason']=f'本轮更新记录查询失败（{detail}），且没有上次确认记录，未列入候选'
+        return result
+    result['updated_at']=record['updated_at']
+    result['last_confirmed_at']=record.get('confirmed_at')
+    age=checked-stamp
+    if age<timedelta(0):
+        result['reason']=f'本轮更新记录查询失败（{detail}），上次确认的更新时间晚于当前时间，未列入候选'
+    elif age>timedelta(days=days):
+        result['reason']=(f'本轮更新记录查询失败（{detail}），上次确认的更新时间已超过 {days} 天，'
+                          '未列入候选')
+    else:
+        result.update(recent=True,fallback=True,query_status='fallback',
+                      evidence=result['evidence']+'（本轮查询失败，沿用上次确认）',
+                      reason=(f'本轮更新记录查询失败（{detail}），沿用上次确认的更新时间 '
+                              f'{record["updated_at"]}；节点可用性未验证'))
+    return result
+
+
 def maintenance_check(source, check, days, blocked=None):
     """Date evidence concerns this feed file, never the reachability of its nodes."""
     checked=datetime.now(timezone.utc)
     result=dict(recent=False,updated_at=None,checked_at=checked.isoformat(timespec='seconds'),
-                window_days=days,evidence='无',reason='维护日期无法确认，未列入候选')
+                window_days=days,evidence='无',reason='维护日期无法确认，未列入候选',
+                query_status='failed',fallback=False)
     ref=source.get('file_ref') or file_reference(source['url'])
+    key=maintenance_key(source,ref)
     if ref:
         platform=ref['platform']
         result['evidence']=platform+' 订阅文件提交记录'
@@ -423,41 +558,52 @@ def maintenance_check(source, check, days, blocked=None):
         else:
             params['ref_name']=ref['ref']; endpoint=f'https://gitlab.com/api/v4/projects/{project}/repository/commits?'
         url=endpoint+urllib.parse.urlencode(params)
-        key=digest(url)
-        with LOCK:cached=copy.deepcopy(STATE.get('maintenance_cache',{}).get(key,{}))
+        cache_key=digest(url)
+        with LOCK:cached=copy.deepcopy(STATE.get('maintenance_cache',{}).get(cache_key,{}))
         cached_at=parse_date(cached.get('checked_at'))
-        if cached_at and timedelta(0)<=checked-cached_at<timedelta(hours=1):
-            result['updated_at']=cached.get('updated_at')
-            result['cached']=True
+        if cached_at and timedelta(0)<=checked-cached_at<timedelta(hours=1) and parse_date(cached.get('updated_at')):
+            result.update(updated_at=cached.get('updated_at'),cached=True,query_status='cached',
+                          last_confirmed_at=cached.get('checked_at'))
         elif blocked is not None and platform in blocked:
-            result['reason']=platform+' 更新记录接口限流，维护日期未确认'
-            return result
+            detail=(blocked.get(platform) if isinstance(blocked,dict) else None) or '更新记录接口限流或拒绝访问'
+            return _maintenance_fallback(result,source,key,days,checked,'rate_limited',detail,cached)
         else:
             try:
                 rows=json.loads(fetch(url,256*1024)[0])
                 if not isinstance(rows,list) or not rows:raise ValueError('没有该文件的提交记录')
                 row=rows[0]
-                result['updated_at']=(row.get('commit',{}).get('committer',{}).get('date')
-                                      if platform=='GitHub' else row.get('committed_date'))
-                if parse_date(result['updated_at']):
-                    with LOCK:
-                        cache=STATE.setdefault('maintenance_cache',{})
-                        cache[key]=dict(updated_at=result['updated_at'],checked_at=result['checked_at'])
-                        if len(cache)>300:del cache[next(iter(cache))]
-                        persist()
+                if not isinstance(row,dict):raise ValueError('更新记录响应格式无效')
+                updated_at=(row.get('commit',{}).get('committer',{}).get('date')
+                            if platform=='GitHub' else row.get('committed_date'))
+                if not parse_date(updated_at):raise ValueError('更新记录响应缺少有效日期')
+                result.update(updated_at=updated_at,query_status='confirmed',
+                              last_confirmed_at=result['checked_at'])
+                with LOCK:
+                    cache=STATE.setdefault('maintenance_cache',{})
+                    cache[cache_key]=dict(updated_at=updated_at,checked_at=result['checked_at'])
+                    if len(cache)>300:del cache[next(iter(cache))]
+                    persist()
+                _remember_maintenance(key,updated_at,result['checked_at'],result['evidence'],source.get('url',''))
             except InterruptedError:raise
             except Exception as error:
-                if isinstance(error,urllib.error.HTTPError) and error.code in (401,403,429):
-                    if blocked is not None:blocked.add(platform)
-                    result['reason']=platform+' 更新记录接口限流，维护日期未确认'
-                else:result['reason']='无法取得订阅文件更新记录，未列入候选'
-                return result
+                category,detail=_maintenance_failure(error)
+                if category=='rate_limited' and blocked is not None:
+                    if isinstance(blocked,dict):blocked[platform]=detail
+                    else:blocked.add(platform)
+                return _maintenance_fallback(result,source,key,days,checked,category,detail,cached)
     else:
         result['evidence']='HTTP Last-Modified（发布者声明）'
         try:
             stamp=parsedate_to_datetime(check.get('last_modified') or '')
             if stamp.tzinfo:result['updated_at']=stamp.astimezone(timezone.utc).isoformat()
         except (ValueError,TypeError,IndexError):pass
+        if parse_date(result['updated_at']):
+            result.update(query_status='confirmed',last_confirmed_at=result['checked_at'])
+            _remember_maintenance(key,result['updated_at'],result['checked_at'],
+                                  result['evidence'],source.get('url',''))
+        else:
+            return _maintenance_fallback(result,source,key,days,checked,'empty_response',
+                                         'HTTP Last-Modified 缺失或无效')
     stamp=parse_date(result['updated_at'])
     if not stamp:return result
     age=checked-stamp
@@ -524,7 +670,7 @@ def run_subscription_checks(task):
         candidates = sorted(discover(task),key=lambda s:not s.get('custom'))
         pending = []
         seen_contents = set()
-        maintenance_blocked = set()
+        maintenance_blocked = {}
         specs=STATE.get('slot_specs')
         pinned_slots={s['slot'] for s in specs or [] if s['mode']=='pinned'}
         preferred_limit=task['settings'].get('preferred_source_max_nodes',100)
@@ -597,6 +743,8 @@ def run_subscription_checks(task):
                 continue
             maintenance=maintenance_check(source,check,task['settings'].get('maintenance_days',30),maintenance_blocked)
             source['maintenance']=maintenance
+            if maintenance.get('fallback'):
+                log(task,f'维护记录容错保留：{source["name"]} · {maintenance["reason"]}')
             if not maintenance['recent'] and not source.get('pinned'):
                 source.update(status='maintenance_filtered',reason=maintenance['reason'])
                 update(task)
