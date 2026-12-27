@@ -59,7 +59,7 @@ def settings_for(config, environ):
 
 def safe_source(source):
     allowed=('id','name','url','page','repo','discovered_via','status','format','total_nodes',
-             'unsupported','maintenance','checks','shadowrocket','v2rayn','reason','change','fetched','file_ref','slot','pinned','selection_priority','custom')
+             'unsupported','maintenance','checks','shadowrocket','v2rayn','reason','change','fetched','file_ref','slot','pinned','selection_priority','custom','mark')
     item={key:copy.deepcopy(source[key]) for key in allowed if key in source}
     # Never export normalized node configs, credentials, raw feed text or fingerprints.
     item.update(node_online_rate=None,download_mbps=None)
@@ -166,6 +166,7 @@ def run_job(repository, config_path, output):
     checker.STATE['slot_specs']=specs
     checker.STATE['excluded_sources']=excluded
     checker.STATE['custom_specs']=custom_specs
+    checker.STATE['source_marks']=slots.marks_for(config)
     checker.SEEN_URLS=set() if continuous else seen_urls.copy()
     checker.SEEN_REPOS=set() if continuous else seen_repos.copy()
     checker.SEEN_NODES=set() if continuous else seen_nodes.copy()
@@ -189,14 +190,16 @@ def run_job(repository, config_path, output):
         # Custom feeds win over automatic seeds: a seed duplicating a custom
         # feed is skipped during discovery and replaced from the pool.
         checker.STATE['custom_specs']=custom_specs
-        sources=custom_specs+seeds+sources
+        good_marks=[dict(name=m['name'] or '已标记好用的来源',url=m['url'],repo=m['repo'],mark='good')
+                    for m in checker.STATE['source_marks'] if m['mark']=='good']
+        sources=custom_specs+seeds+good_marks+sources
     for source in sources:
         if not isinstance(source,dict):raise ValueError('公开来源必须包含 name 和 url')
         url=source['url'];parts=urlsplit(url)
         if parts.scheme not in ('http','https') or not parts.hostname or parts.username or parts.password or parts.port not in (None,80,443):
             raise ValueError('公开来源必须是 HTTP(S) 地址，端口限 80/443')
         # Resolve and validate each host during its own download, so one dead pool URL cannot abort all sources.
-        loaded={k:copy.deepcopy(source[k]) for k in ('file_ref','discovered_via','updated','page','slot','pinned','custom') if k in source}
+        loaded={k:copy.deepcopy(source[k]) for k in ('file_ref','discovered_via','updated','page','slot','pinned','custom','mark') if k in source}
         loaded.update(name=str(source.get('name') or '公开来源')[:100],url=url)
         loaded.setdefault('page',url)
         checker.STATE['sources'].append(loaded)

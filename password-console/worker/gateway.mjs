@@ -30,6 +30,11 @@ export function validConfig(config){
   if(s.url){const u=new URL(s.url);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||!['','80','443'].includes(u.port)||s.url.length>4096)throw Error('订阅地址无效')}
   if(i>=8){if(!s.url||!Number.isInteger(s.slot)||s.slot<9||s.slot>50||seen.has(s.slot))throw Error('自添编号无效');seen.add(s.slot)}
  }
+ const marks=config.source_marks||[];if(!Array.isArray(marks)||marks.length>1000)throw Error('来源标记最多 1000 条');
+ for(const m of marks){if(!m||typeof m!=='object'||!['good','bad'].includes(m.mark))throw Error('来源标记应为好用或不好用');
+  const u=new URL(m.url);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||!['','80','443'].includes(u.port)||m.url.length>4096)throw Error('标记来源地址无效');
+  if(typeof (m.name??'')!=='string'||(m.name??'').length>100||typeof (m.repo??'')!=='string'||(m.repo??'').length>200)throw Error('标记来源名称无效')}
+ config.source_marks=marks;
  return config;
 }
 export function subscriptionTitle(config){const value=config.subscription_title??'';if(typeof value!=='string'||value.length>64||/[\u0000-\u001f\u007f]/.test(value))throw Error('订阅标题须为不超过 64 字的单行文字');return value.trim()||'星河订阅'}

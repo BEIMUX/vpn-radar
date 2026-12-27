@@ -21,7 +21,7 @@ class SubscriptionTests(unittest.TestCase):
         task={'settings':{**radar.DEFAULTS,'max_sources':1},'logs':[]}
         with patch('checker.fetch',side_effect=fake_fetch),patch('checker.log'):
             sources=radar.discover(task)
-        self.assertEqual(len(sources),4)
+        self.assertEqual(len(sources),6)
         self.assertNotEqual(sources[0]['repo'],sources[1]['repo'])
 
     def test_gitlab_nested_files_are_considered(self):

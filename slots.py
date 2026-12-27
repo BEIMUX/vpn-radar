@@ -116,3 +116,15 @@ def can_retain(previous,specs,excluded,custom_specs=None):
             if source['url']!=spec['url']:return False
         elif source['url'].rstrip('/') in blocked:return False
     return True
+
+
+def marks_for(config):
+    values=config.get('source_marks',[])
+    if not isinstance(values,list) or len(values)>1000:raise ValueError('来源标记最多 1000 条')
+    result=[]
+    for value in values:
+        if not isinstance(value,dict) or value.get('mark') not in ('good','bad'):
+            raise ValueError('来源标记应为 good 或 bad')
+        result.append(dict(url=public_url(value['url']),name=str(value.get('name',''))[:100],
+                           repo=str(value.get('repo','')).lower()[:200],mark=value['mark']))
+    return result

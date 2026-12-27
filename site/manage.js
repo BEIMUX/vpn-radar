@@ -81,6 +81,20 @@
  }
  function identityKeys(value){const keys=new Set(['url:'+urlKey(value)]),file=fileKey(value);if(file)keys.add('file:'+file);return keys}
  function automaticKeys(){const keys=new Set();for(const source of (overlay(latest)||latest?.slots||[]))if(source.url&&source.mode!=='pinned')for(const key of identityKeys(source.url))keys.add(key);return keys}
+ function sourceMarks(){return effectiveConfig()?.source_marks||[]}
+ function markFor(source){if(!source?.url)return null;const keys=identityKeys(source.url);return sourceMarks().find(m=>[...identityKeys(m.url)].some(k=>keys.has(k)))?.mark||null}
+ function setMark(source,mark){
+  const keys=identityKeys(source.url);
+  draft.source_marks=(draft.source_marks||[]).filter(m=>![...identityKeys(m.url)].some(k=>keys.has(k)));
+  if(mark)draft.source_marks.push({url:source.url,name:(source.name||'').slice(0,100),repo:source.repo||'',mark});
+  savedDraft=false;
+ }
+ function renderMarks(){
+  const box=$('source-marks');if(!box)return;
+  const marks=sourceMarks(),disabled=saving||!!selected||(!draft&&!PASSWORD_MODE);
+  box.innerHTML=marks.length?marks.map((m,i)=>`<div class="mark-row"><span class="badge ${m.mark==='good'?'pass':''}">${m.mark==='good'?'好用 · 受保护':'不好用 · 已排除'}</span><span class="mark-name">${esc(m.name||m.url)}</span><button class="button quiet small unmark-source" data-index="${i}"${disabled?' disabled':''}>取消标记</button></div>`).join(''):'<p class="detail-copy">还没有标记。自动来源卡片上可标记“好用”或“不好用”：好用的受保护、不被自动替换；不好用的会被排除并换源补位。</p>';
+  document.querySelectorAll('.unmark-source').forEach(button=>button.onclick=()=>{const target=sourceMarks()[Number(button.dataset.index)];if(!target)return;withManagement(async()=>{setMark(target,null);message('已取消标记，正在保存。');render(true);if(PASSWORD_MODE)await saveChanges()})});
+ }
  function pruneDraftDuplicates(){
   // Existing custom sources are never deleted automatically, not even when
   // they duplicate an automatic or another custom source. Only the user
@@ -104,8 +118,14 @@
   document.querySelectorAll('.rename-custom').forEach(button=>button.onclick=()=>{const source=values.find(s=>s.slot===Number(button.dataset.slot));withManagement(()=>{renamingSource={slot:source.slot,url:source.url};$('rename-source-name').value=source.name||'';$('rename-source-error').textContent='';$('rename-source-dialog').showModal()})});
   document.querySelectorAll('.details-custom').forEach(button=>button.onclick=()=>{const key='custom:'+button.dataset.slot;const panel=button.closest('.custom-card')?.querySelector('.custom-details');if(!panel)return;const willOpen=panel.hidden;panel.hidden=!willOpen;if(willOpen){panel.setAttribute('open','');expanded.add(key)}else{panel.removeAttribute('open');expanded.delete(key)}button.setAttribute('aria-expanded',String(willOpen))});
  }
- function controls(source){if(!source.slot)return '';const disabled=saving||selected||(!draft&&!PASSWORD_MODE)?' disabled':'';return `<button class="button quiet small replace-slot" data-slot="${source.slot}"${disabled}>替换</button><button class="button quiet small delete-slot" data-slot="${source.slot}"${disabled}>删除并补位</button>`}
+ function controls(source){if(!source.slot)return '';const disabled=saving||selected||(!draft&&!PASSWORD_MODE)?' disabled':'';const mark=source.mode==='pinned'||source.pinned?null:markFor(source);const markButtons=source.url&&source.mode!=='pinned'&&!source.pinned?`<button class="button quiet small mark-good${mark==='good'?' mark-active':''}" data-slot="${source.slot}" aria-pressed="${mark==='good'}"${disabled}>${mark==='good'?'已标记好用':'标记好用'}</button><button class="button quiet small mark-bad${mark==='bad'?' mark-active':''}" data-slot="${source.slot}" aria-pressed="${mark==='bad'}"${disabled}>${mark==='bad'?'已标记不好用':'标记不好用'}</button>`:'';return markButtons+`<button class="button quiet small replace-slot" data-slot="${source.slot}"${disabled}>替换</button><button class="button quiet small delete-slot" data-slot="${source.slot}"${disabled}>删除并补位</button>`}
  function bind(){
+  document.querySelectorAll('.mark-good,.mark-bad').forEach(button=>button.onclick=()=>{const n=Number(button.dataset.slot),target=currentSource(n),wanted=button.classList.contains('mark-good')?'good':'bad';withManagement(async()=>{
+   if(!target.url||(currentSource(n).url||'')!==target.url){message('该槽位已发生变化，请刷新后重新操作。');return}
+   const next=markFor(target)===wanted?null:wanted;setMark(target,next);
+   message(next==='good'?'已标记好用：该来源受保护，不会被自动替换，正在保存。':next==='bad'?'已标记不好用：下一轮将排除该来源并换源补位，正在保存。':'已取消标记，正在保存。');
+   render(true);if(PASSWORD_MODE)await saveChanges();
+  })});
   document.querySelectorAll('.delete-slot').forEach(button=>button.onclick=()=>{const n=Number(button.dataset.slot),target=currentSource(n);withManagement(async()=>{
    if((currentSource(n).url||'')!==(target.url||'')){message('该槽位已发生变化，请刷新后重新操作。');return}savedDraft=false;exclude(target);draft.slots[n-1]={mode:'auto',url:'',name:''};message(`已移除 ${circles[n-1]}，正在保存并提交自动补位。`);render(true);if(PASSWORD_MODE){if(await saveChanges())toast(`已删除 ${circles[n-1]} 并提交自动补位`)}
   })});
@@ -118,7 +138,7 @@
   const settings=latest?.settings||{};const hours=settings.refresh_hours||6;
   const actual=liveConfig||settings;
   $('schedule-summary').textContent=(actual.refresh_enabled===false?'自动刷新已关闭。':`已保存的自动核对间隔：${actual.refresh_hours||hours} 小时。`)+ '后台计划每 5 分钟检查是否到期，GitHub 可能延迟。';
-  $('manage-form').hidden=!draft;$('manage-connect').hidden=!!draft;if($('history-edit-hint'))$('history-edit-hint').hidden=!selected;renderCustom();renderQueue();
+  $('manage-form').hidden=!draft;$('manage-connect').hidden=!!draft;if($('history-edit-hint'))$('history-edit-hint').hidden=!selected;renderCustom();renderMarks();renderQueue();
   if($('subscription-title')){
    if(!titleEdited)$('subscription-title').value=actual.subscription_title||'星河订阅';
    const title=actual.subscription_title||'星河订阅',url=$('subscription-url').value,encoded=btoa(Array.from(new TextEncoder().encode(url),b=>String.fromCharCode(b)).join(''));
@@ -133,7 +153,7 @@
  $('auth-form').onsubmit=async event=>{
   event.preventDefault();const currentAttempt=++attempt,pendingDraft=draft&&!savedDraft?clone(draft):null,pendingFields={hours:$('refresh-hours').value,maximum:$('max-nodes').value,automatic:$('automatic-source-max-nodes')?.value,enabled:$('refresh-enabled').checked};$('auth-submit').disabled=true;token=$('github-token').value.trim();$('github-token').value='';
   try{if(PASSWORD_MODE){const response=await fetch('/api/manage-login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:token})});token='';const value=await response.json();if(!response.ok)throw Error(value.error||'管理密码不正确')}
-   const file=await api('GET');if(currentAttempt!==attempt)return;if(pendingDraft&&baseSha!==file.sha)throw Error('设置已被其他页面修改，请先撤销未保存修改再重新解锁。');baseConfig=decode(file.content);baseSha=file.sha;savedDraft=!pendingDraft;draft=pendingDraft||clone(baseConfig);draft.slots=initialSlots(draft);draft.excluded_sources=draft.excluded_sources||[];draft.custom_sources=draft.custom_sources||[];
+   const file=await api('GET');if(currentAttempt!==attempt)return;if(pendingDraft&&baseSha!==file.sha)throw Error('设置已被其他页面修改，请先撤销未保存修改再重新解锁。');baseConfig=decode(file.content);baseSha=file.sha;savedDraft=!pendingDraft;draft=pendingDraft||clone(baseConfig);draft.slots=initialSlots(draft);draft.excluded_sources=draft.excluded_sources||[];draft.custom_sources=draft.custom_sources||[];draft.source_marks=draft.source_marks||[];
    if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}applyFields(baseConfig);if(pendingDraft){$('refresh-hours').value=pendingFields.hours;$('max-nodes').value=pendingFields.maximum;if($('automatic-source-max-nodes')&&pendingFields.automatic!==undefined)$('automatic-source-max-nodes').value=pendingFields.automatic;$('refresh-enabled').checked=pendingFields.enabled}selected='';$('history').value='';const action=afterUnlock;afterUnlock=null;$('auth-dialog').close();message(PASSWORD_MODE?'管理已解锁。删除、替换和重命名直接保存；其他设置修改后点击“保存设置并排队核对”。管理会话有效期 15 分钟。':'管理已连接。修改后点击“保存设置并排队核对”；凭证仅保留在当前标签页内存。');render(true);
    if(action)await action();
   }catch(error){if(currentAttempt===attempt){token='';$('auth-error').textContent=error.message}}finally{$('auth-submit').disabled=false}

@@ -77,4 +77,7 @@ test('automatic source node limit defaults to 200, migrates old field and reject
  assert.equal(validConfig({...config(),automatic_source_max_nodes:10}).automatic_source_max_nodes,10);
  assert.equal(validConfig({...config(),automatic_source_max_nodes:2000}).automatic_source_max_nodes,2000);
  for(const value of [9,2001,200.5,'200',null])assert.throws(()=>validConfig({...config(),automatic_source_max_nodes:value}),/自动来源单条节点上限/);
+ assert.equal(validConfig({...config(),source_marks:[{url:'https://a.example/sub',name:'A',repo:'',mark:'good'}]}).source_marks[0].mark,'good');
+ assert.throws(()=>validConfig({...config(),source_marks:[{url:'https://a.example/sub',mark:'maybe'}]}),/来源标记/);
+ assert.throws(()=>validConfig({...config(),source_marks:[{url:'javascript:alert(1)',mark:'bad'}]}),/标记来源地址/);
 });

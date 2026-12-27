@@ -17,6 +17,7 @@ LOCK=threading.RLock()
 CANCEL=threading.Event()
 DEADLINE=time.monotonic()+12*60
 RESULT_LIMIT=8
+SCAN_PROJECT_LIMIT=100
 SEARCH_VERSION=2
 QUALITY_VERSION=2
 DEFAULTS=dict(max_sources=24,budget_mb=1024,maintenance_days=7,recheck=False,interval=300)
@@ -222,10 +223,10 @@ def search_indexes(task, coverage):
             check_cancel()
             status['attempted']+=1
             if platform=='GitHub':
-                params=dict(q=f'{query} fork:false archived:false pushed:>{cutoff}',sort='updated',per_page=6)
+                params=dict(q=f'{query} fork:false archived:false pushed:>{cutoff}',sort='updated',per_page=20)
                 endpoint='https://api.github.com/search/repositories?'
             else:
-                params=dict(search=query,visibility='public',archived='false',order_by='last_activity_at',per_page=5)
+                params=dict(search=query,visibility='public',archived='false',order_by='last_activity_at',per_page=15)
                 endpoint='https://gitlab.com/api/v4/projects?'
             try:
                 result=json.loads(fetch(endpoint+urllib.parse.urlencode(params),1_000_000)[0])
@@ -324,6 +325,11 @@ def discover(task):
     for s in manual:
         if s.get('custom'):custom_identities|=source_identity_keys(s)
     automatic_identities=set()
+    marks=STATE.get('source_marks',[])
+    bad_identities=set();good_identities=set()
+    for m in marks:
+        target=bad_identities if m.get('mark')=='bad' else good_identities
+        target|=source_identity_keys(m)
     def add(name,url,page,updated=None,platform='手动',publisher='',file_ref=None,slot=None,pinned=False,custom=False):
         if not url.startswith('https://') and not (platform=='手动' and url.startswith('http://')):return
         repo=repo_identity(url)
@@ -338,18 +344,21 @@ def discover(task):
             log(task,f'自动候选与自添来源重复，跳过并换源：{name}')
             return
         if not custom and identities&automatic_identities:return
+        if not custom and not pinned and identities&bad_identities:
+            log(task,f'自动候选已标记不好用，排除并换源：{name}')
+            return
         identity=repo or publisher or urllib.parse.urlsplit(url).hostname or name
         if not pinned and per_source.get(identity,0)>=3:return
         per_source[identity]=per_source.get(identity,0)+1
         if not custom:automatic_identities.update(identities)
         seen.add(source_key); sources.append(dict(name=name,url=url,page=page,updated=updated,repo=repo,
-                                              publisher=identity,discovered_via=platform,file_ref=file_ref,slot=slot,pinned=pinned,custom=custom))
+                                              publisher=identity,discovered_via=platform,file_ref=file_ref,slot=slot,pinned=pinned,custom=custom,mark=('good' if not custom and identities&good_identities else None)))
     for s in manual:
         add(s['name'],s['url'],s.get('page') or s['url'],s.get('updated'),
             s.get('discovered_via','手动'),s.get('publisher',''),s.get('file_ref'),s.get('slot'),s.get('pinned',False),s.get('custom',False))
     for platform,language,repo in search_indexes(task,coverage):
         check_cancel()
-        if len(scanned)>=min(42, max(12, settings['max_sources']*2)):break
+        if len(scanned)>=SCAN_PROJECT_LIMIT:break
         name=repo.get('full_name') if platform=='GitHub' else repo.get('path_with_namespace')
         page=repo.get('html_url') if platform=='GitHub' else repo.get('web_url')
         if not name or not page or repo.get('archived'):continue
@@ -388,12 +397,16 @@ def discover(task):
     # Give each publisher one slot before considering a second URL.
     groups={}
     for s in sources:groups.setdefault(s['publisher'],[]).append(s)
-    update(task,discovery=dict(platforms=coverage,links=len(sources),publishers=len(groups)))
+    update(task,discovery=dict(platforms=coverage,links=len(sources),publishers=len(groups),scanned_projects=len(scanned),scan_limit=SCAN_PROJECT_LIMIT))
     log(task,f'发现 {len(sources)} 个公开候选地址，来自 {len(groups)} 个发布者')
     ordered=list(interleave(groups.values()))
     if STATE.get('slot_specs'):
         ordered=sorted([s for s in sources if s.get('slot')],key=lambda s:not s.get('custom'))+[s for s in ordered if not s.get('slot')]
-    return [s for s in ordered if s.get('custom')]+[s for s in ordered if not s.get('custom')][:min(100,settings['max_sources']*4)]
+    automatic=[s for s in ordered if not s.get('custom')]
+    # Sources the user marked good are protected: they are tried first every
+    # run and new candidates never push them out of the automatic eight.
+    automatic.sort(key=lambda s:s.get('mark')!='good')
+    return [s for s in ordered if s.get('custom')]+automatic[:min(240,settings['max_sources']*10)]
 
 def parse_date(value):
     if not value:return None
@@ -727,7 +740,7 @@ def run_subscription_checks(task):
         # eight automatic feeds are selected, the candidate pool is
         # exhausted, or the time/download budget is reached.  max_sources
         # sizes the pool; it no longer stops refill after that many attempts.
-        attempt_limit = max(RESULT_LIMIT, task['settings'].get('max_sources',24)*4)
+        attempt_limit = max(RESULT_LIMIT, task['settings'].get('max_sources',24)*10)
         deadline = time.monotonic() + task['settings'].get('candidate_deadline_seconds',600)
         automatic_tried = 0
         stop_reason = None
@@ -843,7 +856,7 @@ def run_subscription_checks(task):
                     continue
             if not source.get('custom') and not source.get('pinned') and source['total_nodes']>automatic_limit:
                 source.update(status='source_too_large',
-                              reason=f'含 {source["total_nodes"]} 个节点，超过自动来源单条上限 {automatic_limit}，未列入自动来源并继续换源补位')
+                              reason=f'含 {source["total_nodes"]} 个节点，超过自动来源单条上限 {automatic_limit}，未列入自动来源并继续换源补位'+('；已标记好用，标记保留不自动清除' if source.get('mark')=='good' else ''))
                 note_failure(source)
             else:
                 if accept(source) and not source.get('custom') and fingerprints:
