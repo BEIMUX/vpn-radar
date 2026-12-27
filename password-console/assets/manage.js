@@ -69,11 +69,20 @@
   savedDraft=false;const previous=currentSource(number);if(previous.url!==url)exclude(previous);
   draft.slots[number-1]={mode:'pinned',url,name:name.trim().slice(0,100)||`手动订阅${circles[number-1]}`};
  }
- function urlKey(value){const u=new URL(value);u.hash='';return u.href}
- function automaticKeys(){return new Set((overlay(latest)||latest?.slots||[]).filter(s=>s.url).map(s=>urlKey(s.url)))}
+ function urlKey(value){const u=new URL(value);u.hash='';u.pathname=u.pathname.replace(/\/+$/,'')||'/';return u.href}
+ function fileKey(value){
+  const u=new URL(value),parts=u.pathname.split('/').filter(Boolean).map(part=>{try{return decodeURIComponent(part)}catch{return part}});
+  if(u.hostname==='raw.githubusercontent.com'&&parts.length>=4){const tail=parts.slice(2),rest=tail[0]==='refs'&&tail[1]==='heads'?tail.slice(2):tail;if(rest.length>=2)return ['github',parts[0]+'/'+parts[1],rest[0],rest.slice(1).join('/')].join('|').toLowerCase()}
+  if(u.hostname==='github.com'&&parts.length>=5&&parts[2]==='raw')return ['github',parts[0]+'/'+parts[1],parts[3],parts.slice(4).join('/')].join('|').toLowerCase();
+  if(u.hostname==='gitlab.com'){const i=parts.indexOf('-');if(i>=2&&parts[i+1]==='raw'&&parts.length>i+3)return ['gitlab',parts.slice(0,i).join('/'),parts[i+2],parts.slice(i+3).join('/')].join('|').toLowerCase()}
+  if(['cdn.jsdelivr.net','fastly.jsdelivr.net','testingcf.jsdelivr.net'].includes(u.hostname)&&parts.length>=4&&parts[0]==='gh'){const at=parts[2].lastIndexOf('@');if(at>0&&at<parts[2].length-1)return ['github',parts[1]+'/'+parts[2].slice(0,at),parts[2].slice(at+1),parts.slice(3).join('/')].join('|').toLowerCase()}
+  return '';
+ }
+ function identityKeys(value){const keys=new Set(['url:'+urlKey(value)]),file=fileKey(value);if(file)keys.add('file:'+file);return keys}
+ function automaticKeys(){const keys=new Set();for(const source of (overlay(latest)||latest?.slots||[]))if(source.url&&source.mode!=='pinned')for(const key of identityKeys(source.url))keys.add(key);return keys}
  function pruneDraftDuplicates(){
-  const automatic=automaticKeys(),seen=new Set();let count=0;
-  draft.custom_sources=(draft.custom_sources||[]).filter(s=>{const key=urlKey(s.url);if(automatic.has(key)||seen.has(key)){count++;return false}seen.add(key);return true});
+  const seen=new Set();let count=0;
+  draft.custom_sources=(draft.custom_sources||[]).filter(s=>{const keys=identityKeys(s.url);if([...keys].some(key=>seen.has(key))){count++;return false}for(const key of keys)seen.add(key);return true});
   return count;
  }
  function circle(n){return String.fromCodePoint(n<=20?0x2460+n-1:n<=35?0x3251+n-21:0x32b1+n-36)}
@@ -144,25 +153,25 @@
   if(!draft||saving||selected)return;
   try{
    if($('add-source-url').value.length>200000)throw Error('内容过长，请只粘贴订阅地址');
-   const automatic=automaticKeys();let duplicated=pruneDraftDuplicates(),existing=0,invalid=0,full=0,added=0;
-   const list=draft.custom_sources||[],seen=new Set(list.map(s=>urlKey(s.url))),baseName=$('add-source-name').value.trim();
+   const automatic=automaticKeys();let pruned=pruneDraftDuplicates(),autoDuplicate=0,existing=0,invalid=0,full=0,added=0;
+   const list=draft.custom_sources||[],seen=new Set(list.flatMap(s=>[...identityKeys(s.url)])),baseName=$('add-source-name').value.trim();
    const lines=$('add-source-url').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
    for(const line of lines){
     const matches=[...line.matchAll(/https?:\/\/[^\s<>"']+/gi)];
     if(!matches.length){invalid++;continue}
     for(const match of matches){
      let url;try{url=validateUrl(match[0])}catch{invalid++;continue}
-     const key=urlKey(url);if(automatic.has(key)){duplicated++;continue}if(seen.has(key)){existing++;continue}
+     const keys=identityKeys(url);if([...keys].some(key=>seen.has(key))){existing++;continue}
      const number=Array.from({length:42},(_,i)=>i+9).find(n=>!list.some(s=>s.slot===n));if(!number){full++;continue}
      const label=matches.length===1?line.slice(0,match.index).trim().replace(/[：:]+$/,''):'';
-     list.push({slot:number,url,name:(label||baseName||( `我的来源${circle(number)}`)).slice(0,100)});seen.add(key);added++;
+     list.push({slot:number,url,name:(label||baseName||( `我的来源${circle(number)}`)).slice(0,100)});for(const key of keys)seen.add(key);added++;if([...keys].some(key=>automatic.has(key)))autoDuplicate++;
     }
    }
-   draft.custom_sources=list;if(added||duplicated)savedDraft=false;
-   const result=`已添加 ${added} 条；与前八条重复移除 ${duplicated} 条，已添加过跳过 ${existing} 条，无效 ${invalid} 条${full?`，容量不足 ${full} 条`:''}。`;
+   draft.custom_sources=list;if(added||pruned)savedDraft=false;
+   const result=`已添加 ${added} 条${autoDuplicate?`；其中 ${autoDuplicate} 条与当前自动来源重复，已按自添优先保存，下一轮将去掉自动那条并换源补位`:''}${pruned?`；已移除自添之间重复 ${pruned} 条`:''}，已添加过跳过 ${existing} 条，无效 ${invalid} 条${full?`，容量不足 ${full} 条`:''}。`;
    $('add-source-error').textContent=result;message(result+(PASSWORD_MODE?' 正在保存…':' 点击“保存设置并排队核对”后生效。'));
    if(!invalid&&!full){$('add-source-url').value='';$('add-source-name').value=''}render(true);
-   if(PASSWORD_MODE&&(added||duplicated)){const ok=await saveChanges();$('add-source-error').textContent=result+(ok?' 已保存并提交核对；下方可查看来源队列。':' 保存失败，来源仍为待保存，请查看管理提示后重试。')}
+   if(PASSWORD_MODE&&(added||pruned)){const ok=await saveChanges();$('add-source-error').textContent=result+(ok?' 已保存并提交核对；下方可查看来源队列。':' 保存失败，来源仍为待保存，请查看管理提示后重试。')}
   }catch(error){$('add-source-error').textContent=error.message}
  }
  $('add-source-form').onsubmit=event=>{event.preventDefault();if(saving||selected)return;withManagement(addBatch)};
@@ -178,7 +187,7 @@
    const current=await api('GET');if(current.sha!==baseSha)throw Error('设置已被其他页面修改。请退出后重新解锁，避免覆盖新设置。');
    const removedDuplicates=pruneDraftDuplicates();const update=clone(draft);update.max_nodes=maximum;update.refresh_hours=hours;update.refresh_enabled=$('refresh-enabled').checked;if($('subscription-title'))update.subscription_title=$('subscription-title').value.trim()||'星河订阅';
    const result=await api('PUT',{message:'Update managed subscription slots and refresh settings',branch:'main',sha:baseSha,content:encode(update)});
-   savedDraft=true;titleEdited=false;baseSha=result.content.sha;baseConfig=clone(result.config||update);draft=clone(baseConfig);if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}message((PASSWORD_MODE?'已保存到工作台并提交核对，请查看顶部任务状态。':'已保存到 GitHub，后台正在排队刷新。')+'完成后此页自动显示新结果，客户端订阅地址不变。'+(removedDuplicates?` 已移除 ${removedDuplicates} 条重复自添来源。`:''));return true;
+   savedDraft=true;titleEdited=false;baseSha=result.content.sha;baseConfig=clone(result.config||update);draft=clone(baseConfig);if(PASSWORD_MODE){liveConfig=clone(baseConfig);liveSha=baseSha}message((PASSWORD_MODE?'已保存到工作台并提交核对，请查看顶部任务状态。':'已保存到 GitHub，后台正在排队刷新。')+'完成后此页自动显示新结果，客户端订阅地址不变。'+(removedDuplicates?` 已移除 ${removedDuplicates} 条自添之间重复的来源。`:''));return true;
   }catch(error){message('保存失败：'+error.message);return false}finally{saving=false;$('manage-save').disabled=false;render(true)}
  }
  $('manage-save').onclick=()=>withManagement(saveChanges);
