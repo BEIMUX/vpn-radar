@@ -66,15 +66,18 @@ def combine(sources, snapshots, limit):
     groups=[(dict(s,slot=s.get('slot') or i),sorted(snapshots.get(s['url'],[]),key=lambda e:e['fingerprint'])) for i,s in enumerate(sources,1)]
     seen=set();lines=[];contributors=set();position=0
     while len(lines)<limit and any(position<len(entries) for _,entries in groups):
-        for source,entries in groups:
+        # Contributors are tracked by group index, not URL: a good-marked
+        # automatic feed kept despite duplicating a custom feed may share
+        # the custom feed's URL, and both must count as sources.
+        for index,(source,entries) in enumerate(groups):
             if position>=len(entries):continue
             entry=entries[position]
             if entry['fingerprint'] in seen:continue
-            seen.add(entry['fingerprint']);lines.append(prefix_name(entry['uri'],source['slot'],entry['fingerprint']));contributors.add(source['url'])
+            seen.add(entry['fingerprint']);lines.append(prefix_name(entry['uri'],source['slot'],entry['fingerprint']));contributors.add(index)
             if len(lines)>=limit:break
         position+=1
     content=(base64.b64encode(('\n'.join(lines)+'\n').encode()).decode()+'\n') if lines else None
-    return content,len(lines),[s for s,_ in groups if s['url'] in contributors]
+    return content,len(lines),[s for index,(s,_) in enumerate(groups) if index in contributors]
 
 
 def publish(sources, snapshots, site, previous, limit, timestamp, repository,refresh_hours=6,refresh_enabled=True,retain_previous=True):
@@ -88,7 +91,7 @@ def publish(sources, snapshots, site, previous, limit, timestamp, repository,ref
     if content:
         site.mkdir(parents=True,exist_ok=True)
         temp=path.with_suffix('.tmp');temp.write_text(content,encoding='ascii');temp.replace(path)
-        fields=('name','url','page','repo','discovered_via','file_ref','updated','maintenance','slot','pinned','custom')
+        fields=('name','url','page','repo','discovered_via','file_ref','updated','maintenance','slot','pinned','custom','mark','custom_overlap_notes')
         metadata.update(status='updated',last_successful_update=timestamp,source_count=len(contributors),node_count=count,
                         content_sha256=hashlib.sha256(content.encode()).hexdigest(),
                         sources=[{k:s[k] for k in fields if k in s} for s in contributors])

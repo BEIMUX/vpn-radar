@@ -60,6 +60,28 @@ class ScanAndMarkTests(unittest.TestCase):
                          'https://raw.githubusercontent.com/owner5/nodes/main/sub.txt')
         self.assertEqual(sources[0]['mark'], 'good')
 
+    def test_good_mark_duplicating_custom_survives_discovery(self):
+        # Same file as a custom feed: unmarked candidates are skipped at
+        # discovery, a good-marked one is kept (protection first). A
+        # different file in the same repository carries no mark: marks are
+        # per file URL, not per repository.
+        custom = [dict(name='我的来源⑫', url='https://raw.githubusercontent.com/owner1/nodes/main/only_vless.txt',
+                       slot=12, pinned=True, custom=True)]
+        marks = [{'url': 'https://raw.githubusercontent.com/owner1/nodes/main/only_vless.txt',
+                  'name': 'good', 'repo': 'owner1/nodes', 'mark': 'good'}]
+        manual = custom + [dict(name='good', url='https://raw.githubusercontent.com/owner1/nodes/main/only_vless.txt',
+                                repo='owner1/nodes', mark='good'),
+                           dict(name='other-file', url='https://raw.githubusercontent.com/owner1/nodes/main/ru_youtube.txt',
+                                repo='owner1/nodes')]
+        sources, _ = self.discover([], marks=marks, manual=manual)
+        kept = [s for s in sources if not s.get('custom')]
+        self.assertEqual([s['name'] for s in kept], ['good', 'other-file'])
+        self.assertEqual(kept[0]['mark'], 'good')
+        self.assertIsNone(kept[1]['mark'])
+        # Without the good mark the duplicate is skipped as before.
+        sources, _ = self.discover([], manual=manual)
+        self.assertEqual([s['name'] for s in sources if not s.get('custom')], ['other-file'])
+
     def test_custom_source_unaffected_by_bad_mark(self):
         custom = [dict(name='mine', url='https://raw.githubusercontent.com/owner1/nodes/main/sub.txt',
                        slot=9, pinned=True, custom=True)]

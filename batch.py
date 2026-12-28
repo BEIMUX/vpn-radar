@@ -15,7 +15,7 @@ from schedule import refresh_settings
 
 DEDUP_SCOPE='交接摘要中已知公开来源＋本 GitHub 项目已展示的来源；原云端及本地私人历史未迁移，完整去重仍有缺口。'
 LIMITATION='仅核对订阅文件下载、格式与更新时间；节点在线率、速度、Shadowrocket 和 v2rayN 实际导入均未验证。'
-REFRESH_SCOPE='定时重新核对现有公开来源，失效、重复或维护未通过时同轮从候选池换源补位；自动来源最多 8 条且尽量补满，自添来源优先保留并额外计算，自动候选与自添同地址、同仓库文件或节点内容高度重复时跳过换源；自动来源单条节点数不超过订阅台设置的上限（默认 200），超过上限不进入自动八条；自添来源不受此上限限制，合并时去重。旧私人历史未迁移，历史去重仍有缺口。'
+REFRESH_SCOPE='定时重新核对现有公开来源，失效、重复或维护未通过时同轮从候选池换源补位；自动来源最多 8 条且尽量补满，自添来源优先保留并额外计算，未标记好用的自动候选与自添同地址、同仓库文件或节点内容高度重复时跳过换源，标记好用的受保护保留并备注重合情况（好用保护优先于自添去重）；自动来源单条节点数不超过订阅台设置的上限（默认 200），超过上限不进入自动八条；自添来源不受此上限限制，合并时去重。旧私人历史未迁移，历史去重仍有缺口。'
 
 
 def read_json(path, default):
@@ -59,7 +59,7 @@ def settings_for(config, environ):
 
 def safe_source(source):
     allowed=('id','name','url','page','repo','discovered_via','status','format','total_nodes',
-             'unsupported','maintenance','checks','shadowrocket','v2rayn','reason','change','fetched','file_ref','slot','pinned','selection_priority','custom','mark')
+             'unsupported','maintenance','checks','shadowrocket','v2rayn','reason','change','fetched','file_ref','slot','pinned','selection_priority','custom','mark','custom_overlap_notes')
     item={key:copy.deepcopy(source[key]) for key in allowed if key in source}
     # Never export normalized node configs, credentials, raw feed text or fingerprints.
     item.update(node_online_rate=None,download_mbps=None)

@@ -64,12 +64,12 @@ class SourcePriorityTests(unittest.TestCase):
         self.assertEqual(pinned['slot'],3);self.assertEqual(pinned['total_nodes'],400)
         self.assertEqual(pinned['selection_priority'],'pinned')
         self.assertEqual(len(report['results']),8)
-    def run_pool(self,urls,fetch,maintenance=None,max_sources=24,custom=None):
+    def run_pool(self,urls,fetch,maintenance=None,max_sources=24,custom=None,marks=None):
         folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
         root=Path(folder.name);config=root/'config.json'
         specs=[dict(mode='auto',url='',name='') for _ in range(8)]
         config.write_text(json.dumps(dict(continuous_subscription=True,slots=specs,max_sources=max_sources,
-                                          recheck=False,custom_sources=custom or [],
+                                          recheck=False,custom_sources=custom or [],source_marks=marks or [],
                                           public_sources=[dict(name='Pool '+str(i),url=url) for i,url in enumerate(urls)])))
         with patch('checker.search_indexes',return_value=[]),patch('checker.fetch',side_effect=fetch), \
              patch('checker.maintenance_check',side_effect=maintenance or (lambda *a,**k:dict(recent=True))):
@@ -122,6 +122,94 @@ class SourcePriorityTests(unittest.TestCase):
         self.assertNotIn(urls[0],{s['url'] for s in report['results']})
         duplicate=next(s for s in report['audit'] if s['url']==urls[0])
         self.assertEqual(duplicate['status'],'duplicate');self.assertIn('自添来源',duplicate['reason'])
+    def test_good_marked_mirror_duplicate_of_custom_is_kept_with_note(self):
+        # Good-mark protection outranks custom dedup: the same repository
+        # file via a mirror stays in the automatic eight, with a note naming
+        # the custom feed and the overlap figures.
+        custom=[dict(slot=12,name='我的来源⑫',url='https://cdn.jsdelivr.net/gh/owner/repo@main/sub.txt')]
+        urls=['https://raw.githubusercontent.com/owner/repo/main/sub.txt']+[f'https://good{i}.example/sub' for i in range(7)]
+        marks=[dict(url=urls[0],name='liked',repo='owner/repo',mark='good')]
+        def fetch(url,*args):
+            if 'owner/repo' in url:
+                return '\n'.join(f'trojan://shared{n}@example.com:443#Node' for n in range(10)),{}
+            return 'trojan://'+checker.digest(url)[:16]+'@example.com:443#Node',{}
+        report=self.run_pool(urls,fetch,custom=custom,marks=marks)
+        self.assertEqual(report['automatic_count'],8);self.assertEqual(report['custom_count'],1)
+        kept=next(s for s in report['results'] if s['url']==urls[0])
+        self.assertEqual(kept['mark'],'good')
+        note=kept['custom_overlap_notes'][0]
+        self.assertEqual(note['custom_name'],'我的来源⑫');self.assertEqual(note['custom_slot'],12)
+        self.assertTrue(note['same_file'])
+        self.assertEqual((note['overlap_nodes'],note['source_nodes'],note['custom_nodes']),(10,10,10))
+        self.assertEqual(note['overlap_ratio_of_custom'],1.0)
+        self.assertEqual(note['overlap_ratio_of_source'],1.0)
+        self.assertIn('我的来源⑫',kept['reason']);self.assertIn('因标记好用保留',kept['reason'])
+        slot=next(s for s in report['slots'] if s.get('url')==urls[0])
+        self.assertEqual(slot['custom_overlap_notes'][0]['custom_name'],'我的来源⑫')
+    def test_good_marked_same_url_as_custom_is_kept(self):
+        custom=[dict(slot=9,name='mine',url='https://same.example/sub')]
+        urls=['https://same.example/sub']+[f'https://good{i}.example/sub' for i in range(7)]
+        marks=[dict(url=urls[0],name='liked',repo='',mark='good')]
+        def fetch(url,*args):
+            if 'same.' in url:
+                return '\n'.join(f'trojan://shared{n}@example.com:443#Node' for n in range(4)),{}
+            return 'trojan://'+checker.digest(url)[:16]+'@example.com:443#Node',{}
+        report=self.run_pool(urls,fetch,custom=custom,marks=marks)
+        self.assertEqual(report['automatic_count'],8);self.assertEqual(report['custom_count'],1)
+        kept=[s for s in report['results'] if s['url']==urls[0]]
+        self.assertEqual(len(kept),2)
+        self.assertEqual({bool(s.get('custom')) for s in kept},{True,False})
+    def test_good_marked_high_overlap_kept_and_each_custom_listed(self):
+        custom=[dict(slot=9,name='自添甲',url='https://mine-a.example/sub'),
+                dict(slot=10,name='自添乙',url='https://mine-b.example/sub')]
+        urls=['https://overlap.example/sub']+[f'https://good{i}.example/sub' for i in range(7)]
+        marks=[dict(url=urls[0],name='liked',repo='',mark='good')]
+        def lines(prefix,count):
+            return '\n'.join(f'trojan://{prefix}{n}@example.com:443#Node' for n in range(count))
+        def fetch(url,*args):
+            if 'mine-a.' in url:return lines('shared',10),{}
+            if 'mine-b.' in url:return lines('shared',8)+'\n'+lines('bonly',2),{}
+            if 'overlap.' in url:return lines('shared',6)+'\n'+lines('own',4),{}
+            return 'trojan://'+checker.digest(url)[:16]+'@example.com:443#Node',{}
+        report=self.run_pool(urls,fetch,custom=custom,marks=marks)
+        self.assertEqual(report['automatic_count'],8);self.assertEqual(report['custom_count'],2)
+        kept=next(s for s in report['results'] if s['url']==urls[0])
+        notes={n['custom_name']:n for n in kept['custom_overlap_notes']}
+        self.assertEqual(set(notes),{'自添甲','自添乙'})
+        self.assertEqual(notes['自添甲']['overlap_nodes'],6)
+        self.assertEqual(notes['自添甲']['overlap_ratio_of_custom'],0.6)
+        self.assertEqual(notes['自添甲']['overlap_ratio_of_source'],0.6)
+        self.assertFalse(notes['自添甲']['same_file'])
+        self.assertIn('自添甲',kept['reason']);self.assertIn('自添乙',kept['reason'])
+    def test_good_marked_fetch_failure_keeps_mark_and_refills(self):
+        custom=[dict(slot=9,name='mine',url='https://mine.example/sub')]
+        urls=['https://liked.example/sub']+[f'https://good{i}.example/sub' for i in range(8)]
+        marks=[dict(url=urls[0],name='liked',repo='',mark='good')]
+        def fetch(url,*args):
+            if 'liked.' in url:raise TimeoutError('download failed')
+            return 'trojan://'+checker.digest(url)[:16]+'@example.com:443#Node',{}
+        report=self.run_pool(urls,fetch,custom=custom,marks=marks)
+        self.assertEqual(report['automatic_count'],8);self.assertEqual(report['custom_count'],1)
+        failed=next(s for s in report['audit'] if s['url']==urls[0])
+        self.assertEqual(failed['status'],'check_failed');self.assertEqual(failed['mark'],'good')
+    def test_custom_overlapping_custom_gets_note_and_both_kept(self):
+        custom=[dict(slot=12,name='我的来源⑫',url='https://mine.example/sub'),
+                dict(slot=13,name='splatedk/only_vless',url='https://liked.example/sub')]
+        urls=[f'https://good{i}.example/sub' for i in range(8)]
+        def lines(prefix,count):
+            return '\n'.join(f'trojan://{prefix}{n}@example.com:443#Node' for n in range(count))
+        def fetch(url,*args):
+            if 'mine.' in url:return lines('shared',10),{}
+            if 'liked.' in url:return lines('shared',5)+'\n'+lines('own',5),{}
+            return 'trojan://'+checker.digest(url)[:16]+'@example.com:443#Node',{}
+        report=self.run_pool(urls,fetch,custom=custom)
+        self.assertEqual(report['automatic_count'],8);self.assertEqual(report['custom_count'],2)
+        liked=next(s for s in report['custom_sources'] if s['slot']==13)
+        note=liked['custom_overlap_notes'][0]
+        self.assertEqual(note['custom_name'],'我的来源⑫')
+        self.assertEqual(note['overlap_nodes'],5)
+        self.assertEqual(note['overlap_ratio_of_custom'],0.5)
+        self.assertEqual(note['overlap_ratio_of_source'],0.5)
     def test_existing_large_pool_does_not_steal_small_sources_slot(self):
         # The main priority cases also verify all resulting slot assignments are unique.
         report,_=self.run_sources([300]*8+[20,30])

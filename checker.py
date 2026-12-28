@@ -319,8 +319,12 @@ def discover(task):
     exclusions=STATE.get('excluded_sources',[])
     deleted_urls={s['url'] for s in exclusions};deleted_repos={s['repo'] for s in exclusions if s['repo']}
     active_urls={s['url'] for s in manual if s.get('slot')}
-    # The user's own feeds win: an automatic candidate that is the same URL or
-    # the same repository file as a custom feed never takes an automatic slot.
+    # The user's own feeds win over unmarked automatic candidates: a candidate
+    # that is the same URL or the same repository file as a custom feed never
+    # takes an automatic slot. The one exception is a source the user marked
+    # good: good-mark protection outranks custom dedup, so it is kept in the
+    # automatic eight even when it duplicates a custom feed (the overlap is
+    # recorded on the source and shown on its console card).
     custom_identities=set()
     for s in manual:
         if s.get('custom'):custom_identities|=source_identity_keys(s)
@@ -346,9 +350,11 @@ def discover(task):
         source_key=(url,custom)
         if source_key in seen:return
         identities=source_identity_keys(dict(url=url,file_ref=file_ref))
-        if not custom and identities&custom_identities:
+        if not custom and identities&custom_identities and not identities&good_identities:
             log(task,f'自动候选与自添来源重复，跳过并换源：{name}')
             return
+        if not custom and identities&custom_identities and identities&good_identities:
+            log(task,f'好用来源与自添来源为同一文件/镜像重复，好用保护优先保留：{name}')
         if not custom and identities&automatic_identities:return
         if not custom and not pinned and identities&bad_identities:
             log(task,f'来源已标记不好用，不进入候选池：{name}')
@@ -718,9 +724,12 @@ def record_subscription_check(task, source, check, fingerprints):
 
 def subscription_results(task):
     """Return at most eight automatic feeds plus independently managed custom feeds."""
-    results=[]; custom=[];seen=set()
+    results=[]; custom=[];custom_seen=set();automatic_seen=set()
     # Custom feeds are considered first so a duplicate automatic feed can
-    # never push the user's own source out of the merged subscription.
+    # never push the user's own source out of the merged subscription. A
+    # good-marked automatic feed is the exception: protection outranks custom
+    # dedup, so it stays even when it is the same file as a custom feed. It
+    # still cannot duplicate another automatic feed.
     for source in sorted(task['sources'],key=lambda s:not s.get('custom')):
         url=source.get('url')
         if source['status']!='content_checked' or source.get('format')!='URI / Base64':continue
@@ -729,9 +738,14 @@ def subscription_results(task):
         limit=task['settings'].get('automatic_source_max_nodes',task['settings'].get('preferred_source_max_nodes',200))
         if not source.get('custom') and not source.get('pinned') and (source.get('total_nodes') or 0)>limit:continue
         identities=source_identity_keys(source)
-        if not url or identities&seen:continue
-        if source.get('custom'):custom.append(source);seen|=identities
-        elif len(results)<RESULT_LIMIT:results.append(source);seen|=identities
+        if not url:continue
+        if source.get('custom'):
+            if identities&custom_seen:continue
+            custom.append(source);custom_seen|=identities
+        elif len(results)<RESULT_LIMIT:
+            if identities&automatic_seen:continue
+            if identities&custom_seen and source.get('mark')!='good':continue
+            results.append(source);automatic_seen|=identities
     return sorted(results,key=lambda s:s.get('slot') or 9)+sorted(custom,key=lambda s:s['slot'])
 
 def run_subscription_checks(task):
@@ -739,6 +753,7 @@ def run_subscription_checks(task):
     try:
         update(task, status='running', phase='搜索公开订阅；节点在线率未验证')
         candidates = sorted(discover(task),key=lambda s:not s.get('custom'))
+        custom_candidates=[c for c in candidates if c.get('custom')]
         pending = []
         # Fingerprint sets of the user's own feeds and of automatic feeds
         # already selected.
@@ -842,22 +857,53 @@ def run_subscription_checks(task):
                 log(task,f'维护筛选未通过：{source["name"]} · {source["reason"]}')
                 continue
             if source.get('custom'):
-                # Record the user's own feed content first; automatic
-                # candidates duplicating it are skipped and replaced.
-                if fingerprints:custom_contents.append((source['name'],set(fingerprints)))
+                # Record the user's own feed content first; unmarked automatic
+                # candidates duplicating it are skipped and replaced, while a
+                # good-marked one is kept (protection first) with an overlap
+                # note naming this custom feed and the overlap figures.
+                if fingerprints:custom_contents.append(
+                    (source['name'],source.get('slot'),source['url'],
+                     source_identity_keys(source),set(fingerprints)))
             elif not source.get('pinned'):
+                # Overlap notes against every custom feed this source would
+                # have been deduped against: same file/mirror identity, or
+                # node overlap covering at least half of the smaller feed
+                # (the dedup threshold). Ratios are recorded both ways with
+                # the raw counts so the console note has no ambiguity.
+                current=set(fingerprints or [])
+                notes=[]
+                contents_by_slot={slot:other for _,slot,_,_,other in custom_contents}
+                for custom in custom_candidates:
+                    custom_name,custom_slot,custom_url=custom['name'],custom.get('slot'),custom['url']
+                    custom_ids=source_identity_keys(custom)
+                    other=contents_by_slot.get(custom_slot,set())
+                    same_file=bool(source_identity_keys(source)&custom_ids)
+                    shared=len(current&other)
+                    if not same_file and content_overlap_ratio(current,other)<0.5:continue
+                    notes.append(dict(
+                        custom_name=custom_name,custom_slot=custom_slot,
+                        custom_url=custom_url,same_file=same_file,
+                        overlap_nodes=shared,source_nodes=len(current),
+                        custom_nodes=len(other),
+                        overlap_ratio_of_source=round(shared/len(current),4) if current else 0,
+                        overlap_ratio_of_custom=round(shared/len(other),4) if other else 0,
+                        overlap_ratio_of_smaller=round(content_overlap_ratio(current,other),4)))
+                if notes:source['custom_overlap_notes']=notes
                 duplicate=None
                 if fingerprints and len(set(fingerprints)&SEEN_NODES)/len(fingerprints)>=0.5:
                     duplicate='与本 GitHub 项目以前展示的节点内容重合至少 50%'
+                elif notes and source.get('mark')!='good':
+                    note=notes[0]
+                    duplicate=(f'节点内容与自添来源「{note["custom_name"]}」重合 '
+                               f'{note["overlap_ratio_of_smaller"]:.0%}（重合 {note["overlap_nodes"]} 个节点），'
+                               '跳过该自动来源并换源补位')
                 else:
-                    for kind,contents in (('自添来源',custom_contents),('已选自动来源',selected_contents)):
-                        for other_name,other in contents:
-                            ratio=content_overlap_ratio(fingerprints,other)
-                            if ratio>=0.5:
-                                duplicate=(f'节点内容与{kind}「{other_name}」重合 {ratio:.0%}，'
-                                           '跳过该自动来源并换源补位')
-                                break
-                        if duplicate:break
+                    for other_name,other in selected_contents:
+                        ratio=content_overlap_ratio(fingerprints,other)
+                        if ratio>=0.5:
+                            duplicate=(f'节点内容与已选自动来源「{other_name}」重合 {ratio:.0%}，'
+                                       '跳过该自动来源并换源补位')
+                            break
                 if duplicate:
                     source.update(status='duplicate',reason=duplicate)
                     note_failure(source)
@@ -868,10 +914,41 @@ def run_subscription_checks(task):
                               reason=f'含 {source["total_nodes"]} 个节点，超过自动来源单条上限 {automatic_limit}，未列入自动来源并继续换源补位'+('；已标记好用，标记保留不自动清除' if source.get('mark')=='good' else ''))
                 note_failure(source)
             else:
-                if accept(source) and not source.get('custom') and fingerprints:
-                    selected_contents.append((source['name'],set(fingerprints)))
+                if accept(source):
+                    if source.get('mark')=='good' and source.get('custom_overlap_notes'):
+                        details='；'.join(
+                            f'与自添「{n["custom_name"]}」'
+                            +('为同一文件/镜像重复，' if n['same_file'] else '')
+                            +f'重合 {n["overlap_nodes"]} 个节点'
+                            f'（占自添来源 {n["overlap_ratio_of_custom"]:.0%}、'
+                            f'占本来源 {n["overlap_ratio_of_source"]:.0%}）'
+                            for n in source['custom_overlap_notes'])
+                        source['reason']+=f'；{details}，因标记好用保留（好用保护优先于自添去重）'
+                    if not source.get('custom') and fingerprints:
+                        selected_contents.append((source['name'],set(fingerprints)))
             update(task)
             log(task, f'订阅可下载并解析：{source["name"]}，节点在线率未验证')
+        # Custom-vs-custom overlap notes for the console cards: a custom feed
+        # overlapping another custom feed (same file, or at least half of the
+        # smaller feed) is annotated, never deleted.
+        checked_customs=[s for s in task['sources'] if s.get('custom') and s.get('fingerprints')]
+        for source in checked_customs:
+            current=set(source['fingerprints']);notes=[]
+            for other_source in checked_customs:
+                if other_source is source:continue
+                other=set(other_source['fingerprints'])
+                same_file=bool(source_identity_keys(source)&source_identity_keys(other_source))
+                if not same_file and content_overlap_ratio(current,other)<0.5:continue
+                shared=len(current&other)
+                notes.append(dict(
+                    custom_name=other_source['name'],custom_slot=other_source.get('slot'),
+                    custom_url=other_source['url'],same_file=same_file,
+                    overlap_nodes=shared,source_nodes=len(current),
+                    custom_nodes=len(other),
+                    overlap_ratio_of_source=round(shared/len(current),4) if current else 0,
+                    overlap_ratio_of_custom=round(shared/len(other),4) if other else 0,
+                    overlap_ratio_of_smaller=round(content_overlap_ratio(current,other),4)))
+            if notes:source['custom_overlap_notes']=notes
         update(task)
         for source, previous, next_check in pending:
             check_cancel()

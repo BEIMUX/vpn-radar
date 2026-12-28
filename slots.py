@@ -94,7 +94,7 @@ def report_slots(specs, task, selected):
         source=next((s for s in selected if s.get('slot')==number),None)
         attempt=next((s for s in task['sources'] if s.get('slot')==number),{})
         value=source or attempt
-        item={k:copy.deepcopy(value[k]) for k in ('id','name','url','repo','reason','maintenance','checks','format','total_nodes','fetched','shadowrocket','v2rayn','selection_priority') if k in value}
+        item={k:copy.deepcopy(value[k]) for k in ('id','name','url','repo','reason','maintenance','checks','format','total_nodes','fetched','shadowrocket','v2rayn','selection_priority','mark','custom_overlap_notes') if k in value}
         item.update(slot=number,mode=spec['mode'],status=value.get('status','empty'))
         if spec['mode']=='pinned':item.update(url=spec['url'],name=spec['name'] or item.get('name','手动订阅'))
         item.setdefault('url','');item.setdefault('name',f'订阅{CIRCLES[number-1]}')
