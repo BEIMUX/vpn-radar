@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "repository": "BEIMUX/vpn-radar",
-  "id": "223cb97059c24b4dada6b257d328416d",
-  "created": "2026-12-29T13:33:58+00:00",
-  "finished": "2026-12-29T13:35:03+00:00",
+  "id": "4a15a5531bd9464785bda76e67cfc122",
+  "created": "2026-12-29T15:39:45+00:00",
+  "finished": "2026-12-29T15:40:35+00:00",
   "status": "completed",
   "phase": "订阅核对完成：自动 8/8 条，另有 5 条自添来源可读取；维护状态见详情，节点在线率与速度未验证",
   "settings": {
@@ -24,7 +24,7 @@
   "custom_count": 5,
   "results": [
     {
-      "id": "9c8cb2b904c249878cd19870c763afd7",
+      "id": "372888d165174d3cbdf3aceb6f055403",
       "name": "splatedk-web/vless-splate-configs-country",
       "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/ru_youtube.txt",
       "page": "https://github.com/splatedk-web/vless-splate-configs-country",
@@ -33,50 +33,64 @@
       "status": "content_checked",
       "format": "URI / Base64",
       "total_nodes": 3,
-      "unsupported": 2,
+      "unsupported": 0,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T10:44:42Z",
-        "checked_at": "2026-12-29T13:34:52+00:00",
+        "updated_at": "2026-12-29T14:08:31Z",
+        "checked_at": "2026-12-29T15:40:28+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:52+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:28+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:52+00:00",
+          "started": "2026-12-29T15:40:28+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 1631,
+          "bytes": 1214,
           "nodes": 3,
-          "unsupported": 2,
+          "unsupported": 0,
           "exportable_nodes": 3,
           "format": "URI / Base64",
-          "content_hash": "f1969f020640855953f38731ae47a0e66d41e842c01e9890e52b6645f21ea809",
+          "content_hash": "7eb78883507641013a6e78c31eeb4d57714427e52a476775024760ae9f271620",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:52+00:00"
+          "finished": "2026-12-29T15:40:28+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
-      "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:52+00:00",
+      "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测；与自添「splatedk/only_vless」重合 3 个节点（占自添来源 23%、占本来源 100%），因标记好用保留（好用保护优先于自添去重）",
+      "fetched": "2026-12-29T15:40:28+00:00",
       "file_ref": null,
       "slot": 1,
       "pinned": false,
       "selection_priority": "preferred",
       "custom": false,
       "mark": "good",
+      "custom_overlap_notes": [
+        {
+          "custom_name": "splatedk/only_vless",
+          "custom_slot": 13,
+          "custom_url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
+          "same_file": false,
+          "overlap_nodes": 3,
+          "source_nodes": 3,
+          "custom_nodes": 13,
+          "overlap_ratio_of_source": 1.0,
+          "overlap_ratio_of_custom": 0.2308,
+          "overlap_ratio_of_smaller": 1.0
+        }
+      ],
       "node_online_rate": null,
       "download_mbps": null
     },
     {
-      "id": "7e666560bc30408da18eb5d547d4989e",
+      "id": "d5284d6948cc40e492d108bf7be089fe",
       "name": "splatedk-web/vless-splate-configs-country",
       "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/vless.txt",
       "page": "https://github.com/splatedk-web/vless-splate-configs-country",
@@ -84,40 +98,40 @@
       "discovered_via": "GitHub",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 45,
-      "unsupported": 10,
+      "total_nodes": 33,
+      "unsupported": 11,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T10:44:30Z",
-        "checked_at": "2026-12-29T13:34:53+00:00",
+        "updated_at": "2026-12-29T14:08:16Z",
+        "checked_at": "2026-12-29T15:40:34+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:53+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:34+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:53+00:00",
+          "started": "2026-12-29T15:40:34+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 15989,
-          "nodes": 45,
-          "unsupported": 10,
-          "exportable_nodes": 45,
+          "bytes": 14036,
+          "nodes": 33,
+          "unsupported": 11,
+          "exportable_nodes": 33,
           "format": "URI / Base64",
-          "content_hash": "f5dc42ea9f0b83729d521409d5e28688eb05a5e27d129dbfe130d5a224d60867",
+          "content_hash": "1105fe95d0c68a74fa8c753ac6ea85263c7520791352563e8e8619492c866736",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:53+00:00"
+          "finished": "2026-12-29T15:40:34+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:53+00:00",
+      "fetched": "2026-12-29T15:40:34+00:00",
       "file_ref": null,
       "slot": 2,
       "pinned": false,
@@ -128,7 +142,7 @@
       "download_mbps": null
     },
     {
-      "id": "09579fd3ed34499094699280c424d6d8",
+      "id": "1604b7c6c5834b32995fbd11e0aa8e77",
       "name": "qubertuwu/whitelist",
       "url": "https://raw.githubusercontent.com/qubertuwu/whitelist/main/list.txt",
       "page": "https://github.com/qubertuwu/whitelist",
@@ -141,17 +155,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T10:32:07Z",
-        "checked_at": "2026-12-29T13:34:53+00:00",
+        "checked_at": "2026-12-29T15:40:29+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:53+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:29+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:53+00:00",
+          "started": "2026-12-29T15:40:29+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 8245,
@@ -163,13 +177,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:53+00:00"
+          "finished": "2026-12-29T15:40:29+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:53+00:00",
+      "fetched": "2026-12-29T15:40:29+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "qubertuwu/whitelist",
@@ -185,7 +199,7 @@
       "download_mbps": null
     },
     {
-      "id": "3d6724ef5e8f4d76af5fc71a7fc5e5c9",
+      "id": "8c4c341d04594dc08f643dcdaf21c601",
       "name": "haiwanai/free-nodes",
       "url": "https://raw.githubusercontent.com/haiwanai/free-nodes/main/sub.txt",
       "page": "https://github.com/haiwanai/free-nodes",
@@ -198,17 +212,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T09:30:44Z",
-        "checked_at": "2026-12-29T13:34:51+00:00",
+        "checked_at": "2026-12-29T15:40:28+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:51+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:28+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:51+00:00",
+          "started": "2026-12-29T15:40:28+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 35580,
@@ -220,13 +234,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:51+00:00"
+          "finished": "2026-12-29T15:40:28+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:51+00:00",
+      "fetched": "2026-12-29T15:40:28+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "haiwanai/free-nodes",
@@ -242,7 +256,7 @@
       "download_mbps": null
     },
     {
-      "id": "8d2dfe2a127b480c98521a85e9e2019e",
+      "id": "a557bd667c974fb6a7804256b4d93269",
       "name": "Andrejewild/happ-v2rayng-configs",
       "url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/base64.txt",
       "page": "https://github.com/Andrejewild/happ-v2rayng-configs",
@@ -254,36 +268,36 @@
       "unsupported": 0,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T13:09:33Z",
-        "checked_at": "2026-12-29T13:34:54+00:00",
+        "updated_at": "2026-12-29T14:32:58Z",
+        "checked_at": "2026-12-29T15:40:29+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:54+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:29+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:53+00:00",
+          "started": "2026-12-29T15:40:29+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 10156,
+          "bytes": 10212,
           "nodes": 18,
           "unsupported": 0,
           "exportable_nodes": 18,
           "format": "URI / Base64",
-          "content_hash": "a86a1e4c2b96cab6de158d3566c5412aec7a8fa34b9bd228ea28056b5be4f2ba",
+          "content_hash": "a0faf5b8853394b32ade1c956775aa46de5ad0ad984199d64e386c6fd9981398",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:54+00:00"
+          "finished": "2026-12-29T15:40:29+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:53+00:00",
+      "fetched": "2026-12-29T15:40:29+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "Andrejewild/happ-v2rayng-configs",
@@ -299,7 +313,7 @@
       "download_mbps": null
     },
     {
-      "id": "0552d866ec454f84abf32886492973f0",
+      "id": "c8f66afbf2bd40d696493b854679aef4",
       "name": "Leechuihui/FreeHarbor",
       "url": "https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/all.base64.txt",
       "page": "https://github.com/Leechuihui/FreeHarbor",
@@ -307,40 +321,40 @@
       "discovered_via": "GitHub",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 16,
-      "unsupported": 21,
+      "total_nodes": 13,
+      "unsupported": 27,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T13:20:22Z",
-        "checked_at": "2026-12-29T13:34:55+00:00",
+        "updated_at": "2026-12-29T15:23:23Z",
+        "checked_at": "2026-12-29T15:40:30+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:55+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:30+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:55+00:00",
+          "started": "2026-12-29T15:40:30+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 16477,
-          "nodes": 16,
-          "unsupported": 21,
-          "exportable_nodes": 16,
+          "bytes": 18841,
+          "nodes": 13,
+          "unsupported": 27,
+          "exportable_nodes": 13,
           "format": "URI / Base64",
-          "content_hash": "52eed1f1131d052a176585e4a7410e6ac2404a9ff9e54982f1c79d500229192a",
+          "content_hash": "d7be2d9df47842b081594f71a1d022ca4e389418540bb192799a3cc4e21ee94b",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:55+00:00"
+          "finished": "2026-12-29T15:40:30+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:55+00:00",
+      "fetched": "2026-12-29T15:40:30+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "Leechuihui/FreeHarbor",
@@ -356,7 +370,7 @@
       "download_mbps": null
     },
     {
-      "id": "acb6acebf3e541079e7e310ea91249e5",
+      "id": "dacd96c85ac347bba6af2036fcedc96e",
       "name": "freenodess/freenodess",
       "url": "https://raw.githubusercontent.com/freenodess/freenodess/main/output/v2ray-base64.txt",
       "page": "https://github.com/freenodess/freenodess",
@@ -369,17 +383,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-26T17:32:47Z",
-        "checked_at": "2026-12-29T13:34:56+00:00",
+        "checked_at": "2026-12-29T15:40:31+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:56+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:31+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:56+00:00",
+          "started": "2026-12-29T15:40:30+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 39052,
@@ -391,13 +405,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:56+00:00"
+          "finished": "2026-12-29T15:40:31+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:56+00:00",
+      "fetched": "2026-12-29T15:40:30+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "freenodess/freenodess",
@@ -413,7 +427,7 @@
       "download_mbps": null
     },
     {
-      "id": "a0c5fb06166b4189be3cf6be2b50dd4c",
+      "id": "f2d1ea35a02b4a66836e217d32b14a15",
       "name": "badhope/nodepulse",
       "url": "https://raw.githubusercontent.com/badhope/nodepulse/main/site/v2ray.txt",
       "page": "https://github.com/badhope/nodepulse",
@@ -422,39 +436,39 @@
       "status": "content_checked",
       "format": "URI / Base64",
       "total_nodes": 176,
-      "unsupported": 3,
+      "unsupported": 2,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T13:16:01Z",
-        "checked_at": "2026-12-29T13:35:03+00:00",
+        "updated_at": "2026-12-29T15:10:25Z",
+        "checked_at": "2026-12-29T15:40:31+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:35:03+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:31+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:35:02+00:00",
+          "started": "2026-12-29T15:40:31+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 54444,
+          "bytes": 48300,
           "nodes": 176,
-          "unsupported": 3,
+          "unsupported": 2,
           "exportable_nodes": 176,
           "format": "URI / Base64",
-          "content_hash": "9a88b2c96eb520bfb01a50e87734a946268a100512f8217ff679f052587f068b",
+          "content_hash": "21757592dd96d007e27e6ae5f653e53bbfef91357bd8e4031c9822a9f2ec853a",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:35:03+00:00"
+          "finished": "2026-12-29T15:40:31+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:35:02+00:00",
+      "fetched": "2026-12-29T15:40:31+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "badhope/nodepulse",
@@ -470,7 +484,7 @@
       "download_mbps": null
     },
     {
-      "id": "298db2223ac5496bae060357f76ef19e",
+      "id": "9ac9c8a335d64157a5a9028a76df8b2e",
       "name": "1ruk1n",
       "url": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
       "page": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
@@ -483,17 +497,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-28T04:23:08Z",
-        "checked_at": "2026-12-29T13:34:49+00:00",
+        "checked_at": "2026-12-29T15:40:25+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:49+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:25+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:49+00:00",
+          "started": "2026-12-29T15:40:25+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 26301,
@@ -505,13 +519,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:49+00:00"
+          "finished": "2026-12-29T15:40:25+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:49+00:00",
+      "fetched": "2026-12-29T15:40:25+00:00",
       "file_ref": null,
       "slot": 9,
       "pinned": true,
@@ -522,7 +536,7 @@
       "download_mbps": null
     },
     {
-      "id": "4737a25f7896472fa0a31a841094ed7a",
+      "id": "a7de0a3abdb5493cb9b8964386ddf211",
       "name": "•  2cnd",
       "url": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
       "page": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
@@ -535,17 +549,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T09:54:10Z",
-        "checked_at": "2026-12-29T13:34:49+00:00",
+        "checked_at": "2026-12-29T15:40:26+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:49+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:26+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:49+00:00",
+          "started": "2026-12-29T15:40:26+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 2456,
@@ -557,13 +571,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:49+00:00"
+          "finished": "2026-12-29T15:40:26+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:49+00:00",
+      "fetched": "2026-12-29T15:40:26+00:00",
       "file_ref": null,
       "slot": 10,
       "pinned": true,
@@ -574,7 +588,7 @@
       "download_mbps": null
     },
     {
-      "id": "ee226d6aab5a4c418f31d7d000a19949",
+      "id": "e1ca403989894b1dab9d274edd2de315",
       "name": "•  free-nodes/v2rayfree",
       "url": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
       "page": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
@@ -587,17 +601,17 @@
       "maintenance": {
         "recent": false,
         "updated_at": "2026-12-06T22:41:26Z",
-        "checked_at": "2026-12-29T13:34:50+00:00",
+        "checked_at": "2026-12-29T15:40:26+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件超过 7 天未更新，未列入候选",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:50+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:26+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:50+00:00",
+          "started": "2026-12-29T15:40:26+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 18348,
@@ -609,13 +623,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:50+00:00"
+          "finished": "2026-12-29T15:40:26+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:50+00:00",
+      "fetched": "2026-12-29T15:40:26+00:00",
       "file_ref": null,
       "slot": 11,
       "pinned": true,
@@ -626,7 +640,7 @@
       "download_mbps": null
     },
     {
-      "id": "5413d5d9080c4a5090cee7b8d58b8d2e",
+      "id": "1629c76984c743be864351b3255ff7af",
       "name": "我的来源⑫",
       "url": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
       "page": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
@@ -639,17 +653,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T12:21:03Z",
-        "checked_at": "2026-12-29T13:34:50+00:00",
+        "checked_at": "2026-12-29T15:40:27+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:50+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:27+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:50+00:00",
+          "started": "2026-12-29T15:40:26+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 5160,
@@ -661,13 +675,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:50+00:00"
+          "finished": "2026-12-29T15:40:27+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:50+00:00",
+      "fetched": "2026-12-29T15:40:26+00:00",
       "file_ref": null,
       "slot": 12,
       "pinned": true,
@@ -678,7 +692,7 @@
       "download_mbps": null
     },
     {
-      "id": "530caf30d4894cbf9b888ce95190d2c8",
+      "id": "c41faa979b654f3aa65bf8835335d7e9",
       "name": "splatedk/only_vless",
       "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
       "page": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
@@ -686,40 +700,40 @@
       "discovered_via": "手动",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 29,
-      "unsupported": 7,
+      "total_nodes": 13,
+      "unsupported": 2,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T10:44:33Z",
-        "checked_at": "2026-12-29T13:34:51+00:00",
+        "updated_at": "2026-12-29T14:08:18Z",
+        "checked_at": "2026-12-29T15:40:27+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:51+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:27+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:51+00:00",
+          "started": "2026-12-29T15:40:27+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 11938,
-          "nodes": 29,
-          "unsupported": 7,
-          "exportable_nodes": 29,
+          "bytes": 6892,
+          "nodes": 13,
+          "unsupported": 2,
+          "exportable_nodes": 13,
           "format": "URI / Base64",
-          "content_hash": "d8019944a013f48f4cdf429f9ebcb236c46c94d1f1d753f98f9b771c368f7374",
+          "content_hash": "0eae0d5831ef92e1480919bb2388252aeb6435f227350ac74733c68b6820f28e",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:51+00:00"
+          "finished": "2026-12-29T15:40:27+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:51+00:00",
+      "fetched": "2026-12-29T15:40:27+00:00",
       "file_ref": null,
       "slot": 13,
       "pinned": true,
@@ -732,7 +746,7 @@
   ],
   "audit": [
     {
-      "id": "298db2223ac5496bae060357f76ef19e",
+      "id": "9ac9c8a335d64157a5a9028a76df8b2e",
       "name": "1ruk1n",
       "url": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
       "page": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
@@ -745,17 +759,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-28T04:23:08Z",
-        "checked_at": "2026-12-29T13:34:49+00:00",
+        "checked_at": "2026-12-29T15:40:25+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:49+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:25+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:49+00:00",
+          "started": "2026-12-29T15:40:25+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 26301,
@@ -767,13 +781,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:49+00:00"
+          "finished": "2026-12-29T15:40:25+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:49+00:00",
+      "fetched": "2026-12-29T15:40:25+00:00",
       "file_ref": null,
       "slot": 9,
       "pinned": true,
@@ -784,7 +798,7 @@
       "download_mbps": null
     },
     {
-      "id": "4737a25f7896472fa0a31a841094ed7a",
+      "id": "a7de0a3abdb5493cb9b8964386ddf211",
       "name": "•  2cnd",
       "url": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
       "page": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
@@ -797,17 +811,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T09:54:10Z",
-        "checked_at": "2026-12-29T13:34:49+00:00",
+        "checked_at": "2026-12-29T15:40:26+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:49+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:26+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:49+00:00",
+          "started": "2026-12-29T15:40:26+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 2456,
@@ -819,13 +833,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:49+00:00"
+          "finished": "2026-12-29T15:40:26+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:49+00:00",
+      "fetched": "2026-12-29T15:40:26+00:00",
       "file_ref": null,
       "slot": 10,
       "pinned": true,
@@ -836,7 +850,7 @@
       "download_mbps": null
     },
     {
-      "id": "ee226d6aab5a4c418f31d7d000a19949",
+      "id": "e1ca403989894b1dab9d274edd2de315",
       "name": "•  free-nodes/v2rayfree",
       "url": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
       "page": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
@@ -849,17 +863,17 @@
       "maintenance": {
         "recent": false,
         "updated_at": "2026-12-06T22:41:26Z",
-        "checked_at": "2026-12-29T13:34:50+00:00",
+        "checked_at": "2026-12-29T15:40:26+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件超过 7 天未更新，未列入候选",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:50+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:26+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:50+00:00",
+          "started": "2026-12-29T15:40:26+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 18348,
@@ -871,13 +885,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:50+00:00"
+          "finished": "2026-12-29T15:40:26+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:50+00:00",
+      "fetched": "2026-12-29T15:40:26+00:00",
       "file_ref": null,
       "slot": 11,
       "pinned": true,
@@ -888,7 +902,7 @@
       "download_mbps": null
     },
     {
-      "id": "5413d5d9080c4a5090cee7b8d58b8d2e",
+      "id": "1629c76984c743be864351b3255ff7af",
       "name": "我的来源⑫",
       "url": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
       "page": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
@@ -901,17 +915,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T12:21:03Z",
-        "checked_at": "2026-12-29T13:34:50+00:00",
+        "checked_at": "2026-12-29T15:40:27+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:50+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:27+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:50+00:00",
+          "started": "2026-12-29T15:40:26+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 5160,
@@ -923,13 +937,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:50+00:00"
+          "finished": "2026-12-29T15:40:27+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:50+00:00",
+      "fetched": "2026-12-29T15:40:26+00:00",
       "file_ref": null,
       "slot": 12,
       "pinned": true,
@@ -940,7 +954,7 @@
       "download_mbps": null
     },
     {
-      "id": "530caf30d4894cbf9b888ce95190d2c8",
+      "id": "c41faa979b654f3aa65bf8835335d7e9",
       "name": "splatedk/only_vless",
       "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
       "page": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
@@ -948,40 +962,40 @@
       "discovered_via": "手动",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 29,
-      "unsupported": 7,
+      "total_nodes": 13,
+      "unsupported": 2,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T10:44:33Z",
-        "checked_at": "2026-12-29T13:34:51+00:00",
+        "updated_at": "2026-12-29T14:08:18Z",
+        "checked_at": "2026-12-29T15:40:27+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:51+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:27+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:51+00:00",
+          "started": "2026-12-29T15:40:27+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 11938,
-          "nodes": 29,
-          "unsupported": 7,
-          "exportable_nodes": 29,
+          "bytes": 6892,
+          "nodes": 13,
+          "unsupported": 2,
+          "exportable_nodes": 13,
           "format": "URI / Base64",
-          "content_hash": "d8019944a013f48f4cdf429f9ebcb236c46c94d1f1d753f98f9b771c368f7374",
+          "content_hash": "0eae0d5831ef92e1480919bb2388252aeb6435f227350ac74733c68b6820f28e",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:51+00:00"
+          "finished": "2026-12-29T15:40:27+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:51+00:00",
+      "fetched": "2026-12-29T15:40:27+00:00",
       "file_ref": null,
       "slot": 13,
       "pinned": true,
@@ -992,7 +1006,73 @@
       "download_mbps": null
     },
     {
-      "id": "3d6724ef5e8f4d76af5fc71a7fc5e5c9",
+      "id": "372888d165174d3cbdf3aceb6f055403",
+      "name": "splatedk-web/vless-splate-configs-country",
+      "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/ru_youtube.txt",
+      "page": "https://github.com/splatedk-web/vless-splate-configs-country",
+      "repo": "",
+      "discovered_via": "GitHub",
+      "status": "content_checked",
+      "format": "URI / Base64",
+      "total_nodes": 3,
+      "unsupported": 0,
+      "maintenance": {
+        "recent": true,
+        "updated_at": "2026-12-29T14:08:31Z",
+        "checked_at": "2026-12-29T15:40:28+00:00",
+        "window_days": 7,
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2026-12-29T15:40:28+00:00"
+      },
+      "checks": [
+        {
+          "started": "2026-12-29T15:40:28+00:00",
+          "download_ok": true,
+          "parse_ok": true,
+          "bytes": 1214,
+          "nodes": 3,
+          "unsupported": 0,
+          "exportable_nodes": 3,
+          "format": "URI / Base64",
+          "content_hash": "7eb78883507641013a6e78c31eeb4d57714427e52a476775024760ae9f271620",
+          "last_modified": null,
+          "node_online_rate": null,
+          "download_mbps": null,
+          "finished": "2026-12-29T15:40:28+00:00"
+        }
+      ],
+      "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
+      "v2rayn": "实际导入未验证",
+      "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测；与自添「splatedk/only_vless」重合 3 个节点（占自添来源 23%、占本来源 100%），因标记好用保留（好用保护优先于自添去重）",
+      "fetched": "2026-12-29T15:40:28+00:00",
+      "file_ref": null,
+      "slot": 1,
+      "pinned": false,
+      "selection_priority": "preferred",
+      "custom": false,
+      "mark": "good",
+      "custom_overlap_notes": [
+        {
+          "custom_name": "splatedk/only_vless",
+          "custom_slot": 13,
+          "custom_url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
+          "same_file": false,
+          "overlap_nodes": 3,
+          "source_nodes": 3,
+          "custom_nodes": 13,
+          "overlap_ratio_of_source": 1.0,
+          "overlap_ratio_of_custom": 0.2308,
+          "overlap_ratio_of_smaller": 1.0
+        }
+      ],
+      "node_online_rate": null,
+      "download_mbps": null
+    },
+    {
+      "id": "8c4c341d04594dc08f643dcdaf21c601",
       "name": "haiwanai/free-nodes",
       "url": "https://raw.githubusercontent.com/haiwanai/free-nodes/main/sub.txt",
       "page": "https://github.com/haiwanai/free-nodes",
@@ -1005,17 +1085,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T09:30:44Z",
-        "checked_at": "2026-12-29T13:34:51+00:00",
+        "checked_at": "2026-12-29T15:40:28+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:51+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:28+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:51+00:00",
+          "started": "2026-12-29T15:40:28+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 35580,
@@ -1027,13 +1107,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:51+00:00"
+          "finished": "2026-12-29T15:40:28+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:51+00:00",
+      "fetched": "2026-12-29T15:40:28+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "haiwanai/free-nodes",
@@ -1049,111 +1129,7 @@
       "download_mbps": null
     },
     {
-      "id": "9c8cb2b904c249878cd19870c763afd7",
-      "name": "splatedk-web/vless-splate-configs-country",
-      "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/ru_youtube.txt",
-      "page": "https://github.com/splatedk-web/vless-splate-configs-country",
-      "repo": "",
-      "discovered_via": "GitHub",
-      "status": "content_checked",
-      "format": "URI / Base64",
-      "total_nodes": 3,
-      "unsupported": 2,
-      "maintenance": {
-        "recent": true,
-        "updated_at": "2026-12-29T10:44:42Z",
-        "checked_at": "2026-12-29T13:34:52+00:00",
-        "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录",
-        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
-        "query_status": "confirmed",
-        "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:52+00:00"
-      },
-      "checks": [
-        {
-          "started": "2026-12-29T13:34:52+00:00",
-          "download_ok": true,
-          "parse_ok": true,
-          "bytes": 1631,
-          "nodes": 3,
-          "unsupported": 2,
-          "exportable_nodes": 3,
-          "format": "URI / Base64",
-          "content_hash": "f1969f020640855953f38731ae47a0e66d41e842c01e9890e52b6645f21ea809",
-          "last_modified": null,
-          "node_online_rate": null,
-          "download_mbps": null,
-          "finished": "2026-12-29T13:34:52+00:00"
-        }
-      ],
-      "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:52+00:00",
-      "file_ref": null,
-      "slot": 1,
-      "pinned": false,
-      "selection_priority": "preferred",
-      "custom": false,
-      "mark": "good",
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "7e666560bc30408da18eb5d547d4989e",
-      "name": "splatedk-web/vless-splate-configs-country",
-      "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/vless.txt",
-      "page": "https://github.com/splatedk-web/vless-splate-configs-country",
-      "repo": "",
-      "discovered_via": "GitHub",
-      "status": "content_checked",
-      "format": "URI / Base64",
-      "total_nodes": 45,
-      "unsupported": 10,
-      "maintenance": {
-        "recent": true,
-        "updated_at": "2026-12-29T10:44:30Z",
-        "checked_at": "2026-12-29T13:34:53+00:00",
-        "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录",
-        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
-        "query_status": "confirmed",
-        "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:53+00:00"
-      },
-      "checks": [
-        {
-          "started": "2026-12-29T13:34:53+00:00",
-          "download_ok": true,
-          "parse_ok": true,
-          "bytes": 15989,
-          "nodes": 45,
-          "unsupported": 10,
-          "exportable_nodes": 45,
-          "format": "URI / Base64",
-          "content_hash": "f5dc42ea9f0b83729d521409d5e28688eb05a5e27d129dbfe130d5a224d60867",
-          "last_modified": null,
-          "node_online_rate": null,
-          "download_mbps": null,
-          "finished": "2026-12-29T13:34:53+00:00"
-        }
-      ],
-      "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:53+00:00",
-      "file_ref": null,
-      "slot": 2,
-      "pinned": false,
-      "selection_priority": "preferred",
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "09579fd3ed34499094699280c424d6d8",
+      "id": "1604b7c6c5834b32995fbd11e0aa8e77",
       "name": "qubertuwu/whitelist",
       "url": "https://raw.githubusercontent.com/qubertuwu/whitelist/main/list.txt",
       "page": "https://github.com/qubertuwu/whitelist",
@@ -1166,17 +1142,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T10:32:07Z",
-        "checked_at": "2026-12-29T13:34:53+00:00",
+        "checked_at": "2026-12-29T15:40:29+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:53+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:29+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:53+00:00",
+          "started": "2026-12-29T15:40:29+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 8245,
@@ -1188,13 +1164,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:53+00:00"
+          "finished": "2026-12-29T15:40:29+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:53+00:00",
+      "fetched": "2026-12-29T15:40:29+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "qubertuwu/whitelist",
@@ -1210,7 +1186,7 @@
       "download_mbps": null
     },
     {
-      "id": "8d2dfe2a127b480c98521a85e9e2019e",
+      "id": "a557bd667c974fb6a7804256b4d93269",
       "name": "Andrejewild/happ-v2rayng-configs",
       "url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/base64.txt",
       "page": "https://github.com/Andrejewild/happ-v2rayng-configs",
@@ -1222,36 +1198,36 @@
       "unsupported": 0,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T13:09:33Z",
-        "checked_at": "2026-12-29T13:34:54+00:00",
+        "updated_at": "2026-12-29T14:32:58Z",
+        "checked_at": "2026-12-29T15:40:29+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:54+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:29+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:53+00:00",
+          "started": "2026-12-29T15:40:29+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 10156,
+          "bytes": 10212,
           "nodes": 18,
           "unsupported": 0,
           "exportable_nodes": 18,
           "format": "URI / Base64",
-          "content_hash": "a86a1e4c2b96cab6de158d3566c5412aec7a8fa34b9bd228ea28056b5be4f2ba",
+          "content_hash": "a0faf5b8853394b32ade1c956775aa46de5ad0ad984199d64e386c6fd9981398",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:54+00:00"
+          "finished": "2026-12-29T15:40:29+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:53+00:00",
+      "fetched": "2026-12-29T15:40:29+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "Andrejewild/happ-v2rayng-configs",
@@ -1267,7 +1243,7 @@
       "download_mbps": null
     },
     {
-      "id": "0552d866ec454f84abf32886492973f0",
+      "id": "c8f66afbf2bd40d696493b854679aef4",
       "name": "Leechuihui/FreeHarbor",
       "url": "https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/all.base64.txt",
       "page": "https://github.com/Leechuihui/FreeHarbor",
@@ -1275,40 +1251,40 @@
       "discovered_via": "GitHub",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 16,
-      "unsupported": 21,
+      "total_nodes": 13,
+      "unsupported": 27,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T13:20:22Z",
-        "checked_at": "2026-12-29T13:34:55+00:00",
+        "updated_at": "2026-12-29T15:23:23Z",
+        "checked_at": "2026-12-29T15:40:30+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:55+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:30+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:55+00:00",
+          "started": "2026-12-29T15:40:30+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 16477,
-          "nodes": 16,
-          "unsupported": 21,
-          "exportable_nodes": 16,
+          "bytes": 18841,
+          "nodes": 13,
+          "unsupported": 27,
+          "exportable_nodes": 13,
           "format": "URI / Base64",
-          "content_hash": "52eed1f1131d052a176585e4a7410e6ac2404a9ff9e54982f1c79d500229192a",
+          "content_hash": "d7be2d9df47842b081594f71a1d022ca4e389418540bb192799a3cc4e21ee94b",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:55+00:00"
+          "finished": "2026-12-29T15:40:30+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:55+00:00",
+      "fetched": "2026-12-29T15:40:30+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "Leechuihui/FreeHarbor",
@@ -1324,7 +1300,7 @@
       "download_mbps": null
     },
     {
-      "id": "acb6acebf3e541079e7e310ea91249e5",
+      "id": "dacd96c85ac347bba6af2036fcedc96e",
       "name": "freenodess/freenodess",
       "url": "https://raw.githubusercontent.com/freenodess/freenodess/main/output/v2ray-base64.txt",
       "page": "https://github.com/freenodess/freenodess",
@@ -1337,17 +1313,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-26T17:32:47Z",
-        "checked_at": "2026-12-29T13:34:56+00:00",
+        "checked_at": "2026-12-29T15:40:31+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:56+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:31+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:56+00:00",
+          "started": "2026-12-29T15:40:30+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 39052,
@@ -1359,13 +1335,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:56+00:00"
+          "finished": "2026-12-29T15:40:31+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:56+00:00",
+      "fetched": "2026-12-29T15:40:30+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "freenodess/freenodess",
@@ -1381,7 +1357,152 @@
       "download_mbps": null
     },
     {
-      "id": "d29d40374def41169dd122b439e411f6",
+      "id": "f2d1ea35a02b4a66836e217d32b14a15",
+      "name": "badhope/nodepulse",
+      "url": "https://raw.githubusercontent.com/badhope/nodepulse/main/site/v2ray.txt",
+      "page": "https://github.com/badhope/nodepulse",
+      "repo": "badhope/nodepulse",
+      "discovered_via": "GitHub",
+      "status": "content_checked",
+      "format": "URI / Base64",
+      "total_nodes": 176,
+      "unsupported": 2,
+      "maintenance": {
+        "recent": true,
+        "updated_at": "2026-12-29T15:10:25Z",
+        "checked_at": "2026-12-29T15:40:31+00:00",
+        "window_days": 7,
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2026-12-29T15:40:31+00:00"
+      },
+      "checks": [
+        {
+          "started": "2026-12-29T15:40:31+00:00",
+          "download_ok": true,
+          "parse_ok": true,
+          "bytes": 48300,
+          "nodes": 176,
+          "unsupported": 2,
+          "exportable_nodes": 176,
+          "format": "URI / Base64",
+          "content_hash": "21757592dd96d007e27e6ae5f653e53bbfef91357bd8e4031c9822a9f2ec853a",
+          "last_modified": null,
+          "node_online_rate": null,
+          "download_mbps": null,
+          "finished": "2026-12-29T15:40:31+00:00"
+        }
+      ],
+      "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
+      "v2rayn": "实际导入未验证",
+      "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
+      "fetched": "2026-12-29T15:40:31+00:00",
+      "file_ref": {
+        "platform": "GitHub",
+        "project": "badhope/nodepulse",
+        "ref": "main",
+        "path": "site/v2ray.txt"
+      },
+      "slot": 8,
+      "pinned": false,
+      "selection_priority": "preferred",
+      "custom": false,
+      "mark": null,
+      "node_online_rate": null,
+      "download_mbps": null
+    },
+    {
+      "id": "591c1e58f1d144ee9ec6c66fb47689fa",
+      "name": "0xRadikal/Free-v2ray-Configs",
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt",
+      "page": "https://github.com/0xRadikal/Free-v2ray-Configs",
+      "repo": "0xradikal/free-v2ray-configs",
+      "discovered_via": "GitHub",
+      "status": "duplicate",
+      "format": "URI / Base64",
+      "total_nodes": 4664,
+      "unsupported": 321,
+      "maintenance": {
+        "recent": true,
+        "updated_at": "2026-12-29T15:38:46Z",
+        "checked_at": "2026-12-29T15:40:32+00:00",
+        "window_days": 7,
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2026-12-29T15:40:32+00:00"
+      },
+      "checks": [
+        {
+          "started": "2026-12-29T15:40:31+00:00",
+          "download_ok": true,
+          "parse_ok": true,
+          "bytes": 3339004,
+          "nodes": 4664,
+          "unsupported": 321,
+          "exportable_nodes": 4663,
+          "format": "URI / Base64",
+          "content_hash": "485047e6ee3021cc824dfa57d518f4c6bebc8cc6df6d900df35ae65d194c2335",
+          "last_modified": null,
+          "node_online_rate": null,
+          "download_mbps": null,
+          "finished": "2026-12-29T15:40:32+00:00"
+        }
+      ],
+      "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
+      "v2rayn": "实际导入未验证",
+      "reason": "节点内容与已选自动来源「haiwanai/free-nodes」重合 84%，跳过该自动来源并换源补位",
+      "fetched": "2026-12-29T15:40:31+00:00",
+      "file_ref": {
+        "platform": "GitHub",
+        "project": "0xRadikal/Free-v2ray-Configs",
+        "ref": "main",
+        "path": "all/configs_base64.txt"
+      },
+      "slot": 2,
+      "pinned": false,
+      "custom": false,
+      "mark": null,
+      "node_online_rate": null,
+      "download_mbps": null
+    },
+    {
+      "id": "14a993dfa9064a709d36ef3aad0e8f87",
+      "name": "0xRadikal/Free-v2ray-Configs",
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
+      "page": "https://github.com/0xRadikal/Free-v2ray-Configs",
+      "repo": "0xradikal/free-telegram-proxy",
+      "discovered_via": "GitHub",
+      "status": "check_failed",
+      "total_nodes": 0,
+      "unsupported": 0,
+      "checks": [
+        {
+          "started": "2026-12-29T15:40:33+00:00",
+          "download_ok": true,
+          "parse_ok": false,
+          "bytes": 9072,
+          "error": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
+          "finished": "2026-12-29T15:40:33+00:00"
+        }
+      ],
+      "shadowrocket": "格式待检查；实际导入未验证",
+      "v2rayn": "实际导入未验证",
+      "reason": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
+      "fetched": "2026-12-29T15:40:33+00:00",
+      "file_ref": null,
+      "slot": 2,
+      "pinned": false,
+      "custom": false,
+      "mark": null,
+      "node_online_rate": null,
+      "download_mbps": null
+    },
+    {
+      "id": "e536448717474d2eb9e8582019e07e7b",
       "name": "cbusifabcap/daily_free_vpn",
       "url": "https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/refs/heads/main/Z.txt",
       "page": "https://github.com/cbusifabcap/daily_free_vpn",
@@ -1393,18 +1514,18 @@
       "unsupported": 303,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T13:30:06Z",
-        "checked_at": "2026-12-29T13:34:56+00:00",
+        "updated_at": "2026-12-29T15:40:07Z",
+        "checked_at": "2026-12-29T15:40:34+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:56+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:34+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:56+00:00",
+          "started": "2026-12-29T15:40:33+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 913527,
@@ -1412,19 +1533,19 @@
           "unsupported": 303,
           "exportable_nodes": 3248,
           "format": "URI / Base64",
-          "content_hash": "f45f6ed98ac1481e5ef1c8d72f21f6b1f6c0d395bb934d4759d79f3d4b173bb1",
+          "content_hash": "9e3d51e75d4ed7cda050c4415065bb30c5d88f893cd221df67349dd0f278f1dc",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:56+00:00"
+          "finished": "2026-12-29T15:40:34+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "节点内容与已选自动来源「haiwanai/free-nodes」重合 52%，跳过该自动来源并换源补位",
-      "fetched": "2026-12-29T13:34:56+00:00",
+      "fetched": "2026-12-29T15:40:33+00:00",
       "file_ref": null,
-      "slot": 8,
+      "slot": 2,
       "pinned": false,
       "custom": false,
       "mark": null,
@@ -1432,543 +1553,50 @@
       "download_mbps": null
     },
     {
-      "id": "384ed5222dc8435ea4e885f57369ad90",
-      "name": "kilib1k/Sabkivpnfree",
-      "url": "https://raw.githubusercontent.com/kilib1k/Sabkivpnfree/main/subscription.txt",
-      "page": "https://github.com/kilib1k/Sabkivpnfree",
-      "repo": "kilib1k/sabkivpnfree",
-      "discovered_via": "GitHub",
-      "status": "duplicate",
-      "format": "URI / Base64",
-      "total_nodes": 350,
-      "unsupported": 83,
-      "maintenance": {
-        "recent": true,
-        "updated_at": "2026-12-29T13:25:36Z",
-        "checked_at": "2026-12-29T13:34:57+00:00",
-        "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录",
-        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
-        "query_status": "confirmed",
-        "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:57+00:00"
-      },
-      "checks": [
-        {
-          "started": "2026-12-29T13:34:57+00:00",
-          "download_ok": true,
-          "parse_ok": true,
-          "bytes": 104189,
-          "nodes": 350,
-          "unsupported": 83,
-          "exportable_nodes": 350,
-          "format": "URI / Base64",
-          "content_hash": "ad6cc19aa8bb06f1c29bb91cd8b42483721284371cb05caccc7d7323cb7657c5",
-          "last_modified": null,
-          "node_online_rate": null,
-          "download_mbps": null,
-          "finished": "2026-12-29T13:34:57+00:00"
-        }
-      ],
-      "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "节点内容与已选自动来源「qubertuwu/whitelist」重合 83%，跳过该自动来源并换源补位",
-      "fetched": "2026-12-29T13:34:57+00:00",
-      "file_ref": {
-        "platform": "GitHub",
-        "project": "kilib1k/Sabkivpnfree",
-        "ref": "main",
-        "path": "subscription.txt"
-      },
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "64d2ff1968da49f58c38d70c84b1bb27",
-      "name": "meisamodin/v2fall-updates",
-      "url": "https://raw.githubusercontent.com/meisamodin/v2fall-updates/main/media/VFall-guide-subscription.mp4",
-      "page": "https://github.com/meisamodin/v2fall-updates",
-      "repo": "meisamodin/v2fall-updates",
-      "discovered_via": "GitHub",
-      "status": "check_failed",
-      "total_nodes": 0,
-      "unsupported": 0,
-      "checks": [
-        {
-          "started": "2026-12-29T13:34:57+00:00",
-          "download_ok": false,
-          "parse_ok": false,
-          "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe8 in position 63: invalid continuation byte",
-          "finished": "2026-12-29T13:34:57+00:00"
-        }
-      ],
-      "shadowrocket": "格式待检查；实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe8 in position 63: invalid continuation byte",
-      "fetched": "2026-12-29T13:34:57+00:00",
-      "file_ref": {
-        "platform": "GitHub",
-        "project": "meisamodin/v2fall-updates",
-        "ref": "main",
-        "path": "media/VFall-guide-subscription.mp4"
-      },
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "7207a6b022914b6a90d00ea1fb0045b1",
-      "name": "capybaravpn/site",
-      "url": "https://capybaravpn.xyz/vless/",
-      "page": "https://gitlab.com/capybaravpn/site",
-      "repo": "",
-      "discovered_via": "GitLab",
-      "status": "check_failed",
-      "total_nodes": 0,
-      "unsupported": 0,
-      "checks": [
-        {
-          "started": "2026-12-29T13:34:57+00:00",
-          "download_ok": true,
-          "parse_ok": false,
-          "bytes": 69488,
-          "error": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-          "finished": "2026-12-29T13:34:58+00:00"
-        }
-      ],
-      "shadowrocket": "格式待检查；实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-      "fetched": "2026-12-29T13:34:57+00:00",
-      "file_ref": null,
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "773cfbf240854cc39e53171053ed0afa",
-      "name": "hello-world-1989/cn-news",
-      "url": "https://raw.githubusercontent.com/hello-world-1989/cn-news/main/server.txt",
-      "page": "https://github.com/hello-world-1989/cn-news",
-      "repo": "hello-world-1989/cn-news",
-      "discovered_via": "GitHub",
-      "status": "check_failed",
-      "total_nodes": 0,
-      "unsupported": 0,
-      "checks": [
-        {
-          "started": "2026-12-29T13:34:58+00:00",
-          "download_ok": true,
-          "parse_ok": false,
-          "bytes": 23,
-          "error": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-          "finished": "2026-12-29T13:34:59+00:00"
-        }
-      ],
-      "shadowrocket": "格式待检查；实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-      "fetched": "2026-12-29T13:34:58+00:00",
-      "file_ref": {
-        "platform": "GitHub",
-        "project": "hello-world-1989/cn-news",
-        "ref": "main",
-        "path": "server.txt"
-      },
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "39e3ab1090b8434dbc40b92bc327b8cd",
+      "id": "d5284d6948cc40e492d108bf7be089fe",
       "name": "splatedk-web/vless-splate-configs-country",
-      "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/ai.txt",
+      "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/vless.txt",
       "page": "https://github.com/splatedk-web/vless-splate-configs-country",
       "repo": "",
       "discovered_via": "GitHub",
-      "status": "duplicate",
-      "format": "URI / Base64",
-      "total_nodes": 42,
-      "unsupported": 9,
-      "maintenance": {
-        "recent": true,
-        "updated_at": "2026-12-29T10:44:35Z",
-        "checked_at": "2026-12-29T13:34:59+00:00",
-        "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录",
-        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
-        "query_status": "confirmed",
-        "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:59+00:00"
-      },
-      "checks": [
-        {
-          "started": "2026-12-29T13:34:59+00:00",
-          "download_ok": true,
-          "parse_ok": true,
-          "bytes": 16527,
-          "nodes": 42,
-          "unsupported": 9,
-          "exportable_nodes": 42,
-          "format": "URI / Base64",
-          "content_hash": "0ffbd9ca096d0f0c164b29d8bbe8be8a93c873b91e5df16829db90077bf5bb49",
-          "last_modified": null,
-          "node_online_rate": null,
-          "download_mbps": null,
-          "finished": "2026-12-29T13:34:59+00:00"
-        }
-      ],
-      "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "节点内容与已选自动来源「splatedk-web/vless-splate-configs-country」重合 100%，跳过该自动来源并换源补位",
-      "fetched": "2026-12-29T13:34:59+00:00",
-      "file_ref": null,
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "c97fef6a83bf49a3ba8c992d1ef24027",
-      "name": "MohammadBahemmat/V2ray-Collector",
-      "url": "https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/README.md",
-      "page": "https://github.com/MohammadBahemmat/V2ray-Collector",
-      "repo": "mohammadbahemmat/v2ray-collector",
-      "discovered_via": "GitHub",
-      "status": "check_failed",
-      "total_nodes": 0,
-      "unsupported": 0,
-      "checks": [
-        {
-          "started": "2026-12-29T13:35:00+00:00",
-          "download_ok": true,
-          "parse_ok": false,
-          "bytes": 29346,
-          "error": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-          "finished": "2026-12-29T13:35:00+00:00"
-        }
-      ],
-      "shadowrocket": "格式待检查；实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-      "fetched": "2026-12-29T13:35:00+00:00",
-      "file_ref": null,
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "e6122e6d566044cbb8fcd935209d78cb",
-      "name": "mariomens/netcraze-vless",
-      "url": "https://gitlab.com/mariomens/netcraze-vless/-/raw/main/ci/spec_skip_list.txt",
-      "page": "https://gitlab.com/mariomens/netcraze-vless",
-      "repo": "gitlab.com/mariomens/netcraze-vless",
-      "discovered_via": "GitLab",
-      "status": "check_failed",
-      "total_nodes": 0,
-      "unsupported": 0,
-      "checks": [
-        {
-          "started": "2026-12-29T13:35:00+00:00",
-          "download_ok": true,
-          "parse_ok": false,
-          "bytes": 596,
-          "error": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-          "finished": "2026-12-29T13:35:00+00:00"
-        }
-      ],
-      "shadowrocket": "格式待检查；实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-      "fetched": "2026-12-29T13:35:00+00:00",
-      "file_ref": {
-        "platform": "GitLab",
-        "project": "mariomens/netcraze-vless",
-        "ref": "main",
-        "path": "ci/spec_skip_list.txt"
-      },
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "6721c7bed8ae4f8798e629955890fd2c",
-      "name": "0xRadikal/Free-v2ray-Configs",
-      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs_base64.txt",
-      "page": "https://github.com/0xRadikal/Free-v2ray-Configs",
-      "repo": "0xradikal/free-v2ray-configs",
-      "discovered_via": "GitHub",
-      "status": "duplicate",
-      "format": "URI / Base64",
-      "total_nodes": 4681,
-      "unsupported": 306,
-      "maintenance": {
-        "recent": true,
-        "updated_at": "2026-12-29T13:33:26Z",
-        "checked_at": "2026-12-29T13:35:01+00:00",
-        "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录",
-        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
-        "query_status": "confirmed",
-        "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:35:01+00:00"
-      },
-      "checks": [
-        {
-          "started": "2026-12-29T13:35:00+00:00",
-          "download_ok": true,
-          "parse_ok": true,
-          "bytes": 3344208,
-          "nodes": 4681,
-          "unsupported": 306,
-          "exportable_nodes": 4680,
-          "format": "URI / Base64",
-          "content_hash": "bbf777558d9d9f19f6e554075c4785dd7093fa4498bcb5eba964129d0aebdc39",
-          "last_modified": null,
-          "node_online_rate": null,
-          "download_mbps": null,
-          "finished": "2026-12-29T13:35:01+00:00"
-        }
-      ],
-      "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "节点内容与已选自动来源「haiwanai/free-nodes」重合 84%，跳过该自动来源并换源补位",
-      "fetched": "2026-12-29T13:35:00+00:00",
-      "file_ref": {
-        "platform": "GitHub",
-        "project": "0xRadikal/Free-v2ray-Configs",
-        "ref": "main",
-        "path": "all/configs_base64.txt"
-      },
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "a9faf363c28f4a8797eddf930e163604",
-      "name": "0xRadikal/Free-v2ray-Configs",
-      "url": "https://raw.githubusercontent.com/0xRadikal/Free-Telegram-Proxy/main/top100.txt",
-      "page": "https://github.com/0xRadikal/Free-v2ray-Configs",
-      "repo": "0xradikal/free-telegram-proxy",
-      "discovered_via": "GitHub",
-      "status": "check_failed",
-      "total_nodes": 0,
-      "unsupported": 0,
-      "checks": [
-        {
-          "started": "2026-12-29T13:35:01+00:00",
-          "download_ok": true,
-          "parse_ok": false,
-          "bytes": 9129,
-          "error": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-          "finished": "2026-12-29T13:35:01+00:00"
-        }
-      ],
-      "shadowrocket": "格式待检查；实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-      "fetched": "2026-12-29T13:35:01+00:00",
-      "file_ref": null,
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "39d779d5c0354c838f5ca1b5d0727b6f",
-      "name": "EPODONIOSz/ARISTON",
-      "url": "https://raw.githubusercontent.com/EPODONIOSz/ARISTON/data/nodes.txt",
-      "page": "https://github.com/EPODONIOSz/ARISTON",
-      "repo": "epodoniosz/ariston",
-      "discovered_via": "GitHub",
-      "status": "check_failed",
-      "total_nodes": 0,
-      "unsupported": 0,
-      "checks": [
-        {
-          "started": "2026-12-29T13:35:01+00:00",
-          "download_ok": false,
-          "parse_ok": false,
-          "error": "ValueError: 内容超过大小限制",
-          "finished": "2026-12-29T13:35:02+00:00"
-        }
-      ],
-      "shadowrocket": "格式待检查；实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "ValueError: 内容超过大小限制",
-      "fetched": "2026-12-29T13:35:01+00:00",
-      "file_ref": null,
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "1b424836aeb2483ebdb85be65dfb4e18",
-      "name": "indelingDanil/MyAppVPN-subs",
-      "url": "https://cdn.jsdelivr.net/gh/indelingDanil/MyAppVPN-subs@output/vless.txt",
-      "page": "https://github.com/indelingDanil/MyAppVPN-subs",
-      "repo": "",
-      "discovered_via": "GitHub",
-      "status": "duplicate",
-      "format": "URI / Base64",
-      "total_nodes": 402,
-      "unsupported": 98,
-      "maintenance": {
-        "recent": true,
-        "updated_at": "2026-12-29T07:25:31Z",
-        "checked_at": "2026-12-29T13:35:02+00:00",
-        "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录",
-        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
-        "query_status": "confirmed",
-        "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:35:02+00:00"
-      },
-      "checks": [
-        {
-          "started": "2026-12-29T13:35:02+00:00",
-          "download_ok": true,
-          "parse_ok": true,
-          "bytes": 137356,
-          "nodes": 402,
-          "unsupported": 98,
-          "exportable_nodes": 402,
-          "format": "URI / Base64",
-          "content_hash": "611dc11dc796bd8ec89346a7d2561146b5d0bd5856ec8a919b1b2bb25db6c7a4",
-          "last_modified": null,
-          "node_online_rate": null,
-          "download_mbps": null,
-          "finished": "2026-12-29T13:35:02+00:00"
-        }
-      ],
-      "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "节点内容与已选自动来源「splatedk-web/vless-splate-configs-country」重合 67%，跳过该自动来源并换源补位",
-      "fetched": "2026-12-29T13:35:02+00:00",
-      "file_ref": null,
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "3bcc2d04d5664afcb8931fc2ef2cd129",
-      "name": "MoriNoise/Noise-VPN",
-      "url": "https://raw.githubusercontent.com/MoriNoise/Noise-VPN/main/linux/CMakeLists.txt",
-      "page": "https://github.com/MoriNoise/Noise-VPN",
-      "repo": "morinoise/noise-vpn",
-      "discovered_via": "GitHub",
-      "status": "check_failed",
-      "total_nodes": 0,
-      "unsupported": 0,
-      "checks": [
-        {
-          "started": "2026-12-29T13:35:02+00:00",
-          "download_ok": true,
-          "parse_ok": false,
-          "bytes": 4992,
-          "error": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-          "finished": "2026-12-29T13:35:02+00:00"
-        }
-      ],
-      "shadowrocket": "格式待检查；实际导入未验证",
-      "v2rayn": "实际导入未验证",
-      "reason": "ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证",
-      "fetched": "2026-12-29T13:35:02+00:00",
-      "file_ref": {
-        "platform": "GitHub",
-        "project": "MoriNoise/Noise-VPN",
-        "ref": "main",
-        "path": "linux/CMakeLists.txt"
-      },
-      "slot": 8,
-      "pinned": false,
-      "custom": false,
-      "mark": null,
-      "node_online_rate": null,
-      "download_mbps": null
-    },
-    {
-      "id": "a0c5fb06166b4189be3cf6be2b50dd4c",
-      "name": "badhope/nodepulse",
-      "url": "https://raw.githubusercontent.com/badhope/nodepulse/main/site/v2ray.txt",
-      "page": "https://github.com/badhope/nodepulse",
-      "repo": "badhope/nodepulse",
-      "discovered_via": "GitHub",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 176,
-      "unsupported": 3,
+      "total_nodes": 33,
+      "unsupported": 11,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T13:16:01Z",
-        "checked_at": "2026-12-29T13:35:03+00:00",
+        "updated_at": "2026-12-29T14:08:16Z",
+        "checked_at": "2026-12-29T15:40:34+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:35:03+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:34+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:35:02+00:00",
+          "started": "2026-12-29T15:40:34+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 54444,
-          "nodes": 176,
-          "unsupported": 3,
-          "exportable_nodes": 176,
+          "bytes": 14036,
+          "nodes": 33,
+          "unsupported": 11,
+          "exportable_nodes": 33,
           "format": "URI / Base64",
-          "content_hash": "9a88b2c96eb520bfb01a50e87734a946268a100512f8217ff679f052587f068b",
+          "content_hash": "1105fe95d0c68a74fa8c753ac6ea85263c7520791352563e8e8619492c866736",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:35:03+00:00"
+          "finished": "2026-12-29T15:40:34+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:35:02+00:00",
-      "file_ref": {
-        "platform": "GitHub",
-        "project": "badhope/nodepulse",
-        "ref": "main",
-        "path": "site/v2ray.txt"
-      },
-      "slot": 8,
+      "fetched": "2026-12-29T15:40:34+00:00",
+      "file_ref": null,
+      "slot": 2,
       "pinned": false,
       "selection_priority": "preferred",
       "custom": false,
@@ -1990,7 +1618,7 @@
           "波斯文",
           "西语"
         ],
-        "projects": 68
+        "projects": 69
       },
       "GitLab": {
         "attempted": 3,
@@ -2002,414 +1630,414 @@
         "projects": 14
       }
     },
-    "links": 141,
-    "publishers": 59,
-    "scanned_projects": 82,
+    "links": 146,
+    "publishers": 58,
+    "scanned_projects": 83,
     "scan_limit": 100
   },
   "automatic_gap": null,
-  "bytes": 4875158,
-  "run_url": "https://github.com/BEIMUX/vpn-radar/actions/runs/52530780204",
+  "bytes": 4496240,
+  "run_url": "https://github.com/BEIMUX/vpn-radar/actions/runs/52553710489",
   "logs": [
     {
-      "time": "2026-12-29T13:34:14+00:00",
-      "message": "GitHub · 俄文 · 检查公开项目：qubertuwu/whitelist"
+      "time": "2026-12-29T15:39:52+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：tustopic/module_ios_shadowrocket"
     },
     {
-      "time": "2026-12-29T13:34:14+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：EPODONIOSz/ARISTON"
+      "time": "2026-12-29T15:39:53+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：Goose959/v2ray-subs"
     },
     {
-      "time": "2026-12-29T13:34:15+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：Andrejewild/hiddify-singbox-configs-ru"
+      "time": "2026-12-29T15:39:53+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：capybaravpn/site"
     },
     {
-      "time": "2026-12-29T13:34:16+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：cnvpn/best-cn-vpn"
+      "time": "2026-12-29T15:39:53+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：Leechuihui/FreeHarbor"
     },
     {
-      "time": "2026-12-29T13:34:16+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：mirrors_git/v2rayN_v2"
+      "time": "2026-12-29T15:39:54+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：hello-world-1989/cn-news"
     },
     {
-      "time": "2026-12-29T13:34:17+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：iplcncom/Sub2FlClash"
+      "time": "2026-12-29T15:39:54+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：kilib1k/Sabkivpnfree"
     },
     {
-      "time": "2026-12-29T13:34:17+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：zhuhaiuk/free-nodes"
-    },
-    {
-      "time": "2026-12-29T13:34:18+00:00",
-      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
-    },
-    {
-      "time": "2026-12-29T13:34:18+00:00",
-      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
-    },
-    {
-      "time": "2026-12-29T13:34:18+00:00",
-      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
-    },
-    {
-      "time": "2026-12-29T13:34:18+00:00",
-      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
-    },
-    {
-      "time": "2026-12-29T13:34:18+00:00",
-      "message": "GitHub · 俄文 · 检查公开项目：indelingDanil/MyAppVPN-subs"
-    },
-    {
-      "time": "2026-12-29T13:34:18+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：MoriNoise/Noise-VPN"
-    },
-    {
-      "time": "2026-12-29T13:34:19+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：Andrejewild/happ-v2rayng-configs"
-    },
-    {
-      "time": "2026-12-29T13:34:19+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：mirrors_git/v2rayNG"
-    },
-    {
-      "time": "2026-12-29T13:34:19+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：badhope/nodepulse"
-    },
-    {
-      "time": "2026-12-29T13:34:21+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：tolinkshare2/tolinkshare2.github.io"
-    },
-    {
-      "time": "2026-12-29T13:34:22+00:00",
-      "message": "GitHub · 俄文 · 检查公开项目：ValenokMC/SvoRay"
-    },
-    {
-      "time": "2026-12-29T13:34:22+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：exhxx1/Free-V2Ray-Haider"
-    },
-    {
-      "time": "2026-12-29T13:34:23+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：iplcncom/Xray-core"
-    },
-    {
-      "time": "2026-12-29T13:34:23+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：justoneplus/vless-sstp-playbooks"
-    },
-    {
-      "time": "2026-12-29T13:34:24+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：skka3134/Free-servers"
-    },
-    {
-      "time": "2026-12-29T13:34:24+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：free-nodes/clashfree"
-    },
-    {
-      "time": "2026-12-29T13:34:25+00:00",
-      "message": "GitHub · 俄文 · 检查公开项目：belk67/happ-na-windows-gaid"
-    },
-    {
-      "time": "2026-12-29T13:34:25+00:00",
+      "time": "2026-12-29T15:39:55+00:00",
       "message": "GitHub · 波斯文 · 检查公开项目：Mehinator/Derafsh"
     },
     {
-      "time": "2026-12-29T13:34:26+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：Visgeekkk/Ai_power_v2ray_client"
-    },
-    {
-      "time": "2026-12-29T13:34:26+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：lerjtl/Testfree"
-    },
-    {
-      "time": "2026-12-29T13:34:27+00:00",
-      "message": "GitHub · 俄文 · 检查公开项目：belk67/klyuch-dlya-happ-i-incy"
-    },
-    {
-      "time": "2026-12-29T13:34:27+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：Thordata/awesome-free-proxy-list"
-    },
-    {
-      "time": "2026-12-29T13:34:28+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：Visgeekkk/Ai_v2ray-vpn"
-    },
-    {
-      "time": "2026-12-29T13:34:28+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：lanzm/MetaFetch"
-    },
-    {
-      "time": "2026-12-29T13:34:29+00:00",
-      "message": "GitHub · 俄文 · 检查公开项目：Stocky-Vibecoding/OneTapBox"
-    },
-    {
-      "time": "2026-12-29T13:34:29+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：TigerVpnGit/TigerVpn-Sup-Free"
-    },
-    {
-      "time": "2026-12-29T13:34:29+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：haiwanai/free-nodes"
-    },
-    {
-      "time": "2026-12-29T13:34:30+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：danmaifu/mianfeijiedian"
-    },
-    {
-      "time": "2026-12-29T13:34:31+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：076one/076one-vpn"
-    },
-    {
-      "time": "2026-12-29T13:34:31+00:00",
+      "time": "2026-12-29T15:39:55+00:00",
       "message": "GitHub · 英文 · 检查公开项目：AriyanMLZM/github-v2ray-configs"
     },
     {
-      "time": "2026-12-29T13:34:32+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：VPN-Subcription-Links/ClashX-V2Ray-TopFreeProxy"
+      "time": "2026-12-29T15:39:56+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：cnvpn/pc_vpn"
     },
     {
-      "time": "2026-12-29T13:34:32+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：nichecer/v2ray-node-share"
+      "time": "2026-12-29T15:39:56+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：cnvpn/4vpn"
     },
     {
-      "time": "2026-12-29T13:34:33+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：Z-ikko/ZikkO-Vpn-configs"
+      "time": "2026-12-29T15:39:56+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：mariomens/netcraze-vless"
     },
     {
-      "time": "2026-12-29T13:34:33+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：xyfqzy/free-nodes"
+      "time": "2026-12-29T15:39:57+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：bq2015/FreeProxies"
     },
     {
-      "time": "2026-12-29T13:34:33+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：kingowow/Kingo-vpn"
+      "time": "2026-12-29T15:39:58+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：qubertuwu/whitelist"
     },
     {
-      "time": "2026-12-29T13:34:34+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：svinakraft-maker/FlareFeed"
+      "time": "2026-12-29T15:39:58+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：EPODONIOSz/ARISTON"
     },
     {
-      "time": "2026-12-29T13:34:34+00:00",
+      "time": "2026-12-29T15:39:59+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：cnvpn/best-cn-vpn"
+    },
+    {
+      "time": "2026-12-29T15:39:59+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：mirrors_git/v2rayN_v2"
+    },
+    {
+      "time": "2026-12-29T15:40:00+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：iplcncom/Sub2FlClash"
+    },
+    {
+      "time": "2026-12-29T15:40:00+00:00",
       "message": "GitHub · 英文 · 检查公开项目：bushilian/bushilian"
     },
     {
-      "time": "2026-12-29T13:34:35+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：ermaozi/get_subscribe"
+      "time": "2026-12-29T15:40:00+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：indelingDanil/MyAppVPN-subs"
     },
     {
-      "time": "2026-12-29T13:34:35+00:00",
+      "time": "2026-12-29T15:40:01+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：meisamodin/v2fall-updates"
+    },
+    {
+      "time": "2026-12-29T15:40:02+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：chaishpish/free_server_v2ray"
+    },
+    {
+      "time": "2026-12-29T15:40:02+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：mirrors_git/v2rayNG"
+    },
+    {
+      "time": "2026-12-29T15:40:02+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：badhope/nodepulse"
+    },
+    {
+      "time": "2026-12-29T15:40:03+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：tolinkshare2/tolinkshare2.github.io"
+    },
+    {
+      "time": "2026-12-29T15:40:03+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：ValenokMC/SvoRay"
+    },
+    {
+      "time": "2026-12-29T15:40:04+00:00",
       "message": "GitHub · 波斯文 · 检查公开项目：DukeMehdi/FreeList-V2ray-Configs"
     },
     {
-      "time": "2026-12-29T13:34:36+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：freenodess/freenodess"
+      "time": "2026-12-29T15:40:04+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：iplcncom/Xray-core"
     },
     {
-      "time": "2026-12-29T13:34:36+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：roozaneh/v2ray-clients-download"
+      "time": "2026-12-29T15:40:05+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：justoneplus/vless-sstp-playbooks"
     },
     {
-      "time": "2026-12-29T13:34:37+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：dongyubin/Free-AppleId-Serve"
+      "time": "2026-12-29T15:40:05+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：zhuhaiuk/free-nodes"
     },
     {
-      "time": "2026-12-29T13:34:38+00:00",
-      "message": "自动候选与自添来源重复，跳过并换源：dongyubin/Free-AppleId-Serve"
+      "time": "2026-12-29T15:40:05+00:00",
+      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
     },
     {
-      "time": "2026-12-29T13:34:38+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：wzmwayne/proxy-node"
+      "time": "2026-12-29T15:40:05+00:00",
+      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
     },
     {
-      "time": "2026-12-29T13:34:38+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：MOGHIMI-IR/MG_V2RAY"
+      "time": "2026-12-29T15:40:05+00:00",
+      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
     },
     {
-      "time": "2026-12-29T13:34:39+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：mermeroo/V2RAY-CLASH-BASE64-Subscription.Links"
+      "time": "2026-12-29T15:40:05+00:00",
+      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
     },
     {
-      "time": "2026-12-29T13:34:39+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：free-nodes/v2rayfree"
+      "time": "2026-12-29T15:40:05+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：belk67/happ-na-windows-gaid"
     },
     {
-      "time": "2026-12-29T13:34:39+00:00",
-      "message": "自动候选与自添来源重复，跳过并换源：free-nodes/v2rayfree"
+      "time": "2026-12-29T15:40:06+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：kingowow/Kingo-vpn"
     },
     {
-      "time": "2026-12-29T13:34:39+00:00",
-      "message": "自动候选与自添来源重复，跳过并换源：free-nodes/v2rayfree"
-    },
-    {
-      "time": "2026-12-29T13:34:39+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：official-mma/official-mma.github.io"
-    },
-    {
-      "time": "2026-12-29T13:34:40+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：AmirVoid12/Free-Configs"
-    },
-    {
-      "time": "2026-12-29T13:34:40+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：WLget/V2ray_free"
-    },
-    {
-      "time": "2026-12-29T13:34:41+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：JirjirakBot/Bot"
-    },
-    {
-      "time": "2026-12-29T13:34:42+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：VPNLK-online/VPNLK.online"
-    },
-    {
-      "time": "2026-12-29T13:34:42+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：hysteria350/free-jichang"
-    },
-    {
-      "time": "2026-12-29T13:34:42+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：mahdima7999/mma-releases"
-    },
-    {
-      "time": "2026-12-29T13:34:43+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：ProblemTheCode/SylphNet-public"
-    },
-    {
-      "time": "2026-12-29T13:34:43+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：VoroninaYanina/free-nodes"
-    },
-    {
-      "time": "2026-12-29T13:34:44+00:00",
-      "message": "GitHub · 波斯文 · 检查公开项目：m4hdisa/Bridge-app"
-    },
-    {
-      "time": "2026-12-29T13:34:45+00:00",
+      "time": "2026-12-29T15:40:06+00:00",
       "message": "GitHub · 英文 · 检查公开项目：grisha-seleznev/free-vless-keys-russia"
     },
     {
-      "time": "2026-12-29T13:34:45+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：free-proxy-nodes/free-nodes"
+      "time": "2026-12-29T15:40:07+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：Visgeekkk/Ai_power_v2ray_client"
     },
     {
-      "time": "2026-12-29T13:34:46+00:00",
+      "time": "2026-12-29T15:40:07+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：xyfqzy/free-nodes"
+    },
+    {
+      "time": "2026-12-29T15:40:08+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：lanzm/MetaFetch"
+    },
+    {
+      "time": "2026-12-29T15:40:08+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：belk67/klyuch-dlya-happ-i-incy"
+    },
+    {
+      "time": "2026-12-29T15:40:09+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：MoriNoise/Noise-VPN"
+    },
+    {
+      "time": "2026-12-29T15:40:09+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：Visgeekkk/Ai_v2ray-vpn"
+    },
+    {
+      "time": "2026-12-29T15:40:09+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：skka3134/Free-servers"
+    },
+    {
+      "time": "2026-12-29T15:40:10+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：such757/freeip"
+    },
+    {
+      "time": "2026-12-29T15:40:10+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：Stocky-Vibecoding/OneTapBox"
+    },
+    {
+      "time": "2026-12-29T15:40:11+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：exhxx1/Free-V2Ray-Haider"
+    },
+    {
+      "time": "2026-12-29T15:40:11+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：lerjtl/Testfree"
+    },
+    {
+      "time": "2026-12-29T15:40:11+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：shaoyouvip/free"
+    },
+    {
+      "time": "2026-12-29T15:40:12+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：svinakraft-maker/FlareFeed"
+    },
+    {
+      "time": "2026-12-29T15:40:12+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：jichangtuijian-cheap/cheap-airports"
+    },
+    {
+      "time": "2026-12-29T15:40:12+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：TigerVpnGit/TigerVpn-Sup-Free"
+    },
+    {
+      "time": "2026-12-29T15:40:13+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：AmirVoid12/Free-Configs"
+    },
+    {
+      "time": "2026-12-29T15:40:13+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：haiwanai/free-nodes"
+    },
+    {
+      "time": "2026-12-29T15:40:14+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：ishalumi/proxy-node-collector"
+    },
+    {
+      "time": "2026-12-29T15:40:14+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：076one/076one-vpn"
+    },
+    {
+      "time": "2026-12-29T15:40:14+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：asgharkapk/Sub-Config-Extractor"
+    },
+    {
+      "time": "2026-12-29T15:40:15+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：VPN-Subcription-Links/ClashX-V2Ray-TopFreeProxy"
+    },
+    {
+      "time": "2026-12-29T15:40:15+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：marshall888666/free_clash_subscribe"
+    },
+    {
+      "time": "2026-12-29T15:40:16+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：Z-ikko/ZikkO-Vpn-configs"
+    },
+    {
+      "time": "2026-12-29T15:40:16+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：Andrejewild/hiddify-singbox-configs-ru"
+    },
+    {
+      "time": "2026-12-29T15:40:16+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：freenodess/freenodess"
+    },
+    {
+      "time": "2026-12-29T15:40:17+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：oversizexl/FreeSubsCheck"
+    },
+    {
+      "time": "2026-12-29T15:40:17+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：roozaneh/v2ray-clients-download"
+    },
+    {
+      "time": "2026-12-29T15:40:18+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：Andrejewild/happ-v2rayng-configs"
+    },
+    {
+      "time": "2026-12-29T15:40:18+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：dongyubin/Free-AppleId-Serve"
+    },
+    {
+      "time": "2026-12-29T15:40:18+00:00",
+      "message": "自动候选与自添来源重复，跳过并换源：dongyubin/Free-AppleId-Serve"
+    },
+    {
+      "time": "2026-12-29T15:40:18+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：snakem982/proxypool"
+    },
+    {
+      "time": "2026-12-29T15:40:19+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：MOGHIMI-IR/MG_V2RAY"
+    },
+    {
+      "time": "2026-12-29T15:40:19+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：F0rc3Run/F0rc3Run"
+    },
+    {
+      "time": "2026-12-29T15:40:19+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：mermeroo/V2RAY-CLASH-BASE64-Subscription.Links"
+    },
+    {
+      "time": "2026-12-29T15:40:20+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：official-mma/official-mma.github.io"
+    },
+    {
+      "time": "2026-12-29T15:40:20+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：LalatinaHub/LatinaSub"
+    },
+    {
+      "time": "2026-12-29T15:40:20+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：twj0/subseek"
+    },
+    {
+      "time": "2026-12-29T15:40:21+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：JirjirakBot/Bot"
+    },
+    {
+      "time": "2026-12-29T15:40:21+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：licheng527/Free-servers"
+    },
+    {
+      "time": "2026-12-29T15:40:22+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：mahdima7999/mma-releases"
+    },
+    {
+      "time": "2026-12-29T15:40:22+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：519558784-cyber/v2ray-sub"
+    },
+    {
+      "time": "2026-12-29T15:40:22+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：m4hdisa/Bridge-app"
+    },
+    {
+      "time": "2026-12-29T15:40:23+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：kooker/FreeSubsCheck"
+    },
+    {
+      "time": "2026-12-29T15:40:23+00:00",
       "message": "GitHub · 波斯文 · 检查公开项目：m4hdisa/Bridge-Android"
     },
     {
-      "time": "2026-12-29T13:34:47+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：mehrdadmb2/V2ray_Sub"
+      "time": "2026-12-29T15:40:24+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：mahdyaralipor/v2all"
     },
     {
-      "time": "2026-12-29T13:34:47+00:00",
-      "message": "GitHub · 简体中文 · 检查公开项目：crashgfw/free-airport-nodes"
-    },
-    {
-      "time": "2026-12-29T13:34:48+00:00",
+      "time": "2026-12-29T15:40:24+00:00",
       "message": "GitHub · 波斯文 · 检查公开项目：AppBaran/BaranVpn"
     },
     {
-      "time": "2026-12-29T13:34:48+00:00",
-      "message": "GitHub · 英文 · 检查公开项目：mehdirzfx/v2ray-sub"
+      "time": "2026-12-29T15:40:25+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：lorenzazy7kenyon/free-vpn-subscriptions"
     },
     {
-      "time": "2026-12-29T13:34:49+00:00",
-      "message": "发现 141 个公开候选地址，来自 59 个发布者"
+      "time": "2026-12-29T15:40:25+00:00",
+      "message": "发现 146 个公开候选地址，来自 58 个发布者"
     },
     {
-      "time": "2026-12-29T13:34:49+00:00",
+      "time": "2026-12-29T15:40:26+00:00",
       "message": "订阅可下载并解析：1ruk1n，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:50+00:00",
+      "time": "2026-12-29T15:40:26+00:00",
       "message": "订阅可下载并解析：•  2cnd，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:50+00:00",
+      "time": "2026-12-29T15:40:26+00:00",
       "message": "订阅可下载并解析：•  free-nodes/v2rayfree，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:51+00:00",
+      "time": "2026-12-29T15:40:27+00:00",
       "message": "订阅可下载并解析：我的来源⑫，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:51+00:00",
+      "time": "2026-12-29T15:40:28+00:00",
       "message": "订阅可下载并解析：splatedk/only_vless，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:52+00:00",
+      "time": "2026-12-29T15:40:28+00:00",
+      "message": "订阅可下载并解析：splatedk-web/vless-splate-configs-country，节点在线率未验证"
+    },
+    {
+      "time": "2026-12-29T15:40:29+00:00",
       "message": "订阅可下载并解析：haiwanai/free-nodes，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:53+00:00",
-      "message": "订阅可下载并解析：splatedk-web/vless-splate-configs-country，节点在线率未验证"
-    },
-    {
-      "time": "2026-12-29T13:34:53+00:00",
-      "message": "订阅可下载并解析：splatedk-web/vless-splate-configs-country，节点在线率未验证"
-    },
-    {
-      "time": "2026-12-29T13:34:53+00:00",
+      "time": "2026-12-29T15:40:29+00:00",
       "message": "订阅可下载并解析：qubertuwu/whitelist，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:55+00:00",
+      "time": "2026-12-29T15:40:30+00:00",
       "message": "订阅可下载并解析：Andrejewild/happ-v2rayng-configs，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:56+00:00",
+      "time": "2026-12-29T15:40:30+00:00",
       "message": "订阅可下载并解析：Leechuihui/FreeHarbor，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:56+00:00",
+      "time": "2026-12-29T15:40:31+00:00",
       "message": "订阅可下载并解析：freenodess/freenodess，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:57+00:00",
-      "message": "自动来源未通过，继续从候选池补位：cbusifabcap/daily_free_vpn · 节点内容与已选自动来源「haiwanai/free-nodes」重合 52%，跳过该自动来源并换源补位"
+      "time": "2026-12-29T15:40:31+00:00",
+      "message": "订阅可下载并解析：badhope/nodepulse，节点在线率未验证"
     },
     {
-      "time": "2026-12-29T13:34:57+00:00",
-      "message": "自动来源未通过，继续从候选池补位：kilib1k/Sabkivpnfree · 节点内容与已选自动来源「qubertuwu/whitelist」重合 83%，跳过该自动来源并换源补位"
-    },
-    {
-      "time": "2026-12-29T13:34:57+00:00",
-      "message": "自动来源未通过，继续从候选池补位：meisamodin/v2fall-updates · UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe8 in position 63: invalid continuation byte"
-    },
-    {
-      "time": "2026-12-29T13:34:58+00:00",
-      "message": "自动来源未通过，继续从候选池补位：capybaravpn/site · ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证"
-    },
-    {
-      "time": "2026-12-29T13:34:59+00:00",
-      "message": "自动来源未通过，继续从候选池补位：hello-world-1989/cn-news · ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证"
-    },
-    {
-      "time": "2026-12-29T13:35:00+00:00",
-      "message": "自动来源未通过，继续从候选池补位：splatedk-web/vless-splate-configs-country · 节点内容与已选自动来源「splatedk-web/vless-splate-configs-country」重合 100%，跳过该自动来源并换源补位"
-    },
-    {
-      "time": "2026-12-29T13:35:00+00:00",
-      "message": "自动来源未通过，继续从候选池补位：MohammadBahemmat/V2ray-Collector · ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证"
-    },
-    {
-      "time": "2026-12-29T13:35:00+00:00",
-      "message": "自动来源未通过，继续从候选池补位：mariomens/netcraze-vless · ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证"
-    },
-    {
-      "time": "2026-12-29T13:35:01+00:00",
+      "time": "2026-12-29T15:40:33+00:00",
       "message": "自动来源未通过，继续从候选池补位：0xRadikal/Free-v2ray-Configs · 节点内容与已选自动来源「haiwanai/free-nodes」重合 84%，跳过该自动来源并换源补位"
     },
     {
-      "time": "2026-12-29T13:35:01+00:00",
+      "time": "2026-12-29T15:40:33+00:00",
       "message": "自动来源未通过，继续从候选池补位：0xRadikal/Free-v2ray-Configs · ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证"
     },
     {
-      "time": "2026-12-29T13:35:02+00:00",
-      "message": "自动来源未通过，继续从候选池补位：EPODONIOSz/ARISTON · ValueError: 内容超过大小限制"
+      "time": "2026-12-29T15:40:34+00:00",
+      "message": "自动来源未通过，继续从候选池补位：cbusifabcap/daily_free_vpn · 节点内容与已选自动来源「haiwanai/free-nodes」重合 52%，跳过该自动来源并换源补位"
     },
     {
-      "time": "2026-12-29T13:35:02+00:00",
-      "message": "自动来源未通过，继续从候选池补位：indelingDanil/MyAppVPN-subs · 节点内容与已选自动来源「splatedk-web/vless-splate-configs-country」重合 67%，跳过该自动来源并换源补位"
-    },
-    {
-      "time": "2026-12-29T13:35:02+00:00",
-      "message": "自动来源未通过，继续从候选池补位：MoriNoise/Noise-VPN · ValueError: 未解析出受支持的节点；不把格式错误或不支持协议当作已验证"
-    },
-    {
-      "time": "2026-12-29T13:35:03+00:00",
-      "message": "订阅可下载并解析：badhope/nodepulse，节点在线率未验证"
+      "time": "2026-12-29T15:40:35+00:00",
+      "message": "订阅可下载并解析：splatedk-web/vless-splate-configs-country，节点在线率未验证"
     }
   ],
   "dedup_scope": "定时重新核对现有公开来源，失效、重复或维护未通过时同轮从候选池换源补位；自动来源最多 8 条且尽量补满，自添来源优先保留并额外计算，未标记好用的自动候选与自添同地址、同仓库文件或节点内容高度重复时跳过换源，标记好用的受保护保留并备注重合情况（好用保护优先于自添去重）；自动来源单条节点数不超过订阅台设置的上限（默认 200），超过上限不进入自动八条；自添来源不受此上限限制，合并时去重。旧私人历史未迁移，历史去重仍有缺口。",
@@ -2418,7 +2046,7 @@
   "subscription": {
     "schema_version": 1,
     "url": "https://beimux.github.io/vpn-radar/sub.txt",
-    "last_attempt": "2026-12-29T13:35:03+00:00",
+    "last_attempt": "2026-12-29T15:40:35+00:00",
     "node_limit": 1000,
     "refresh_hours": 2,
     "refresh_enabled": true,
@@ -2426,10 +2054,10 @@
     "download_mbps": null,
     "limitation": "仅验证文件下载、格式和维护日期；节点在线率、速度与客户端实际导入未验证。",
     "status": "updated",
-    "last_successful_update": "2026-12-29T13:35:03+00:00",
+    "last_successful_update": "2026-12-29T15:40:35+00:00",
     "source_count": 13,
-    "node_count": 629,
-    "content_sha256": "4bbec224cb8630dbce30effef0ed92393a8707f84ac245ce1755a5a2632fe5bc",
+    "node_count": 590,
+    "content_sha256": "6f14b9461d52b8cef45999b1cba731de205fa0b246422a438e744652a6813212",
     "sources": [
       {
         "name": "splatedk-web/vless-splate-configs-country",
@@ -2441,19 +2069,33 @@
         "updated": "2026-12-29T10:44:47Z",
         "maintenance": {
           "recent": true,
-          "updated_at": "2026-12-29T10:44:42Z",
-          "checked_at": "2026-12-29T13:34:52+00:00",
+          "updated_at": "2026-12-29T14:08:31Z",
+          "checked_at": "2026-12-29T15:40:28+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:52+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:28+00:00"
         },
         "slot": 1,
         "pinned": false,
         "custom": false,
-        "mark": "good"
+        "mark": "good",
+        "custom_overlap_notes": [
+          {
+            "custom_name": "splatedk/only_vless",
+            "custom_slot": 13,
+            "custom_url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
+            "same_file": false,
+            "overlap_nodes": 3,
+            "source_nodes": 3,
+            "custom_nodes": 13,
+            "overlap_ratio_of_source": 1.0,
+            "overlap_ratio_of_custom": 0.2308,
+            "overlap_ratio_of_smaller": 1.0
+          }
+        ]
       },
       {
         "name": "splatedk-web/vless-splate-configs-country",
@@ -2462,17 +2104,17 @@
         "repo": "",
         "discovered_via": "GitHub",
         "file_ref": null,
-        "updated": "2026-12-29T10:44:47Z",
+        "updated": "2026-12-29T14:08:37Z",
         "maintenance": {
           "recent": true,
-          "updated_at": "2026-12-29T10:44:30Z",
-          "checked_at": "2026-12-29T13:34:53+00:00",
+          "updated_at": "2026-12-29T14:08:16Z",
+          "checked_at": "2026-12-29T15:40:34+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:53+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:34+00:00"
         },
         "slot": 2,
         "pinned": false,
@@ -2495,13 +2137,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2026-12-29T10:32:07Z",
-          "checked_at": "2026-12-29T13:34:53+00:00",
+          "checked_at": "2026-12-29T15:40:29+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:53+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:29+00:00"
         },
         "slot": 3,
         "pinned": false,
@@ -2524,13 +2166,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2026-12-29T09:30:44Z",
-          "checked_at": "2026-12-29T13:34:51+00:00",
+          "checked_at": "2026-12-29T15:40:28+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:51+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:28+00:00"
         },
         "slot": 4,
         "pinned": false,
@@ -2552,14 +2194,14 @@
         "updated": "2026-12-27T19:00:55Z",
         "maintenance": {
           "recent": true,
-          "updated_at": "2026-12-29T13:09:33Z",
-          "checked_at": "2026-12-29T13:34:54+00:00",
+          "updated_at": "2026-12-29T14:32:58Z",
+          "checked_at": "2026-12-29T15:40:29+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:54+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:29+00:00"
         },
         "slot": 5,
         "pinned": false,
@@ -2581,14 +2223,14 @@
         "updated": "2026-12-29T06:20:55Z",
         "maintenance": {
           "recent": true,
-          "updated_at": "2026-12-29T13:20:22Z",
-          "checked_at": "2026-12-29T13:34:55+00:00",
+          "updated_at": "2026-12-29T15:23:23Z",
+          "checked_at": "2026-12-29T15:40:30+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:55+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:30+00:00"
         },
         "slot": 6,
         "pinned": false,
@@ -2611,13 +2253,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2026-12-26T17:32:47Z",
-          "checked_at": "2026-12-29T13:34:56+00:00",
+          "checked_at": "2026-12-29T15:40:31+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:56+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:31+00:00"
         },
         "slot": 7,
         "pinned": false,
@@ -2639,14 +2281,14 @@
         "updated": "2026-12-29T13:16:02Z",
         "maintenance": {
           "recent": true,
-          "updated_at": "2026-12-29T13:16:01Z",
-          "checked_at": "2026-12-29T13:35:03+00:00",
+          "updated_at": "2026-12-29T15:10:25Z",
+          "checked_at": "2026-12-29T15:40:31+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:35:03+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:31+00:00"
         },
         "slot": 8,
         "pinned": false,
@@ -2664,13 +2306,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2026-12-28T04:23:08Z",
-          "checked_at": "2026-12-29T13:34:49+00:00",
+          "checked_at": "2026-12-29T15:40:25+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:49+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:25+00:00"
         },
         "slot": 9,
         "pinned": true,
@@ -2688,13 +2330,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2026-12-29T09:54:10Z",
-          "checked_at": "2026-12-29T13:34:49+00:00",
+          "checked_at": "2026-12-29T15:40:26+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:49+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:26+00:00"
         },
         "slot": 10,
         "pinned": true,
@@ -2712,13 +2354,13 @@
         "maintenance": {
           "recent": false,
           "updated_at": "2026-12-06T22:41:26Z",
-          "checked_at": "2026-12-29T13:34:50+00:00",
+          "checked_at": "2026-12-29T15:40:26+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件超过 7 天未更新，未列入候选",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:50+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:26+00:00"
         },
         "slot": 11,
         "pinned": true,
@@ -2736,13 +2378,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2026-12-29T12:21:03Z",
-          "checked_at": "2026-12-29T13:34:50+00:00",
+          "checked_at": "2026-12-29T15:40:27+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:50+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:27+00:00"
         },
         "slot": 12,
         "pinned": true,
@@ -2759,14 +2401,14 @@
         "updated": null,
         "maintenance": {
           "recent": true,
-          "updated_at": "2026-12-29T10:44:33Z",
-          "checked_at": "2026-12-29T13:34:51+00:00",
+          "updated_at": "2026-12-29T14:08:18Z",
+          "checked_at": "2026-12-29T15:40:27+00:00",
           "window_days": 7,
           "evidence": "GitHub 订阅文件提交记录",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2026-12-29T13:34:51+00:00"
+          "last_confirmed_at": "2026-12-29T15:40:27+00:00"
         },
         "slot": 13,
         "pinned": true,
@@ -2778,87 +2420,101 @@
   },
   "slots": [
     {
-      "id": "9c8cb2b904c249878cd19870c763afd7",
+      "id": "372888d165174d3cbdf3aceb6f055403",
       "name": "splatedk-web/vless-splate-configs-country",
       "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/ru_youtube.txt",
       "repo": "",
-      "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
+      "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测；与自添「splatedk/only_vless」重合 3 个节点（占自添来源 23%、占本来源 100%），因标记好用保留（好用保护优先于自添去重）",
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T10:44:42Z",
-        "checked_at": "2026-12-29T13:34:52+00:00",
+        "updated_at": "2026-12-29T14:08:31Z",
+        "checked_at": "2026-12-29T15:40:28+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:52+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:28+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:52+00:00",
+          "started": "2026-12-29T15:40:28+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 1631,
+          "bytes": 1214,
           "nodes": 3,
-          "unsupported": 2,
+          "unsupported": 0,
           "exportable_nodes": 3,
           "format": "URI / Base64",
-          "content_hash": "f1969f020640855953f38731ae47a0e66d41e842c01e9890e52b6645f21ea809",
+          "content_hash": "7eb78883507641013a6e78c31eeb4d57714427e52a476775024760ae9f271620",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:52+00:00"
+          "finished": "2026-12-29T15:40:28+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 3,
-      "fetched": "2026-12-29T13:34:52+00:00",
+      "fetched": "2026-12-29T15:40:28+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
       "mark": "good",
+      "custom_overlap_notes": [
+        {
+          "custom_name": "splatedk/only_vless",
+          "custom_slot": 13,
+          "custom_url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
+          "same_file": false,
+          "overlap_nodes": 3,
+          "source_nodes": 3,
+          "custom_nodes": 13,
+          "overlap_ratio_of_source": 1.0,
+          "overlap_ratio_of_custom": 0.2308,
+          "overlap_ratio_of_smaller": 1.0
+        }
+      ],
       "slot": 1,
       "mode": "auto",
       "status": "content_checked"
     },
     {
-      "id": "7e666560bc30408da18eb5d547d4989e",
+      "id": "d5284d6948cc40e492d108bf7be089fe",
       "name": "splatedk-web/vless-splate-configs-country",
       "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/vless.txt",
       "repo": "",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T10:44:30Z",
-        "checked_at": "2026-12-29T13:34:53+00:00",
+        "updated_at": "2026-12-29T14:08:16Z",
+        "checked_at": "2026-12-29T15:40:34+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:53+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:34+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:53+00:00",
+          "started": "2026-12-29T15:40:34+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 15989,
-          "nodes": 45,
-          "unsupported": 10,
-          "exportable_nodes": 45,
+          "bytes": 14036,
+          "nodes": 33,
+          "unsupported": 11,
+          "exportable_nodes": 33,
           "format": "URI / Base64",
-          "content_hash": "f5dc42ea9f0b83729d521409d5e28688eb05a5e27d129dbfe130d5a224d60867",
+          "content_hash": "1105fe95d0c68a74fa8c753ac6ea85263c7520791352563e8e8619492c866736",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:53+00:00"
+          "finished": "2026-12-29T15:40:34+00:00"
         }
       ],
       "format": "URI / Base64",
-      "total_nodes": 45,
-      "fetched": "2026-12-29T13:34:53+00:00",
+      "total_nodes": 33,
+      "fetched": "2026-12-29T15:40:34+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2868,7 +2524,7 @@
       "status": "content_checked"
     },
     {
-      "id": "09579fd3ed34499094699280c424d6d8",
+      "id": "1604b7c6c5834b32995fbd11e0aa8e77",
       "name": "qubertuwu/whitelist",
       "url": "https://raw.githubusercontent.com/qubertuwu/whitelist/main/list.txt",
       "repo": "qubertuwu/whitelist",
@@ -2876,17 +2532,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T10:32:07Z",
-        "checked_at": "2026-12-29T13:34:53+00:00",
+        "checked_at": "2026-12-29T15:40:29+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:53+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:29+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:53+00:00",
+          "started": "2026-12-29T15:40:29+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 8245,
@@ -2898,12 +2554,12 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:53+00:00"
+          "finished": "2026-12-29T15:40:29+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 6,
-      "fetched": "2026-12-29T13:34:53+00:00",
+      "fetched": "2026-12-29T15:40:29+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2913,7 +2569,7 @@
       "status": "content_checked"
     },
     {
-      "id": "3d6724ef5e8f4d76af5fc71a7fc5e5c9",
+      "id": "8c4c341d04594dc08f643dcdaf21c601",
       "name": "haiwanai/free-nodes",
       "url": "https://raw.githubusercontent.com/haiwanai/free-nodes/main/sub.txt",
       "repo": "haiwanai/free-nodes",
@@ -2921,17 +2577,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T09:30:44Z",
-        "checked_at": "2026-12-29T13:34:51+00:00",
+        "checked_at": "2026-12-29T15:40:28+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:51+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:28+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:51+00:00",
+          "started": "2026-12-29T15:40:28+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 35580,
@@ -2943,12 +2599,12 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:51+00:00"
+          "finished": "2026-12-29T15:40:28+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 160,
-      "fetched": "2026-12-29T13:34:51+00:00",
+      "fetched": "2026-12-29T15:40:28+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2958,42 +2614,42 @@
       "status": "content_checked"
     },
     {
-      "id": "8d2dfe2a127b480c98521a85e9e2019e",
+      "id": "a557bd667c974fb6a7804256b4d93269",
       "name": "Andrejewild/happ-v2rayng-configs",
       "url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/base64.txt",
       "repo": "andrejewild/happ-v2rayng-configs",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T13:09:33Z",
-        "checked_at": "2026-12-29T13:34:54+00:00",
+        "updated_at": "2026-12-29T14:32:58Z",
+        "checked_at": "2026-12-29T15:40:29+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:54+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:29+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:53+00:00",
+          "started": "2026-12-29T15:40:29+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 10156,
+          "bytes": 10212,
           "nodes": 18,
           "unsupported": 0,
           "exportable_nodes": 18,
           "format": "URI / Base64",
-          "content_hash": "a86a1e4c2b96cab6de158d3566c5412aec7a8fa34b9bd228ea28056b5be4f2ba",
+          "content_hash": "a0faf5b8853394b32ade1c956775aa46de5ad0ad984199d64e386c6fd9981398",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:54+00:00"
+          "finished": "2026-12-29T15:40:29+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 18,
-      "fetched": "2026-12-29T13:34:53+00:00",
+      "fetched": "2026-12-29T15:40:29+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -3003,42 +2659,42 @@
       "status": "content_checked"
     },
     {
-      "id": "0552d866ec454f84abf32886492973f0",
+      "id": "c8f66afbf2bd40d696493b854679aef4",
       "name": "Leechuihui/FreeHarbor",
       "url": "https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/all.base64.txt",
       "repo": "leechuihui/freeharbor",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T13:20:22Z",
-        "checked_at": "2026-12-29T13:34:55+00:00",
+        "updated_at": "2026-12-29T15:23:23Z",
+        "checked_at": "2026-12-29T15:40:30+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:55+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:30+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:55+00:00",
+          "started": "2026-12-29T15:40:30+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 16477,
-          "nodes": 16,
-          "unsupported": 21,
-          "exportable_nodes": 16,
+          "bytes": 18841,
+          "nodes": 13,
+          "unsupported": 27,
+          "exportable_nodes": 13,
           "format": "URI / Base64",
-          "content_hash": "52eed1f1131d052a176585e4a7410e6ac2404a9ff9e54982f1c79d500229192a",
+          "content_hash": "d7be2d9df47842b081594f71a1d022ca4e389418540bb192799a3cc4e21ee94b",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:55+00:00"
+          "finished": "2026-12-29T15:40:30+00:00"
         }
       ],
       "format": "URI / Base64",
-      "total_nodes": 16,
-      "fetched": "2026-12-29T13:34:55+00:00",
+      "total_nodes": 13,
+      "fetched": "2026-12-29T15:40:30+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -3048,7 +2704,7 @@
       "status": "content_checked"
     },
     {
-      "id": "acb6acebf3e541079e7e310ea91249e5",
+      "id": "dacd96c85ac347bba6af2036fcedc96e",
       "name": "freenodess/freenodess",
       "url": "https://raw.githubusercontent.com/freenodess/freenodess/main/output/v2ray-base64.txt",
       "repo": "freenodess/freenodess",
@@ -3056,17 +2712,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-26T17:32:47Z",
-        "checked_at": "2026-12-29T13:34:56+00:00",
+        "checked_at": "2026-12-29T15:40:31+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:56+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:31+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:56+00:00",
+          "started": "2026-12-29T15:40:30+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 39052,
@@ -3078,12 +2734,12 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:56+00:00"
+          "finished": "2026-12-29T15:40:31+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 100,
-      "fetched": "2026-12-29T13:34:56+00:00",
+      "fetched": "2026-12-29T15:40:30+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -3093,42 +2749,42 @@
       "status": "content_checked"
     },
     {
-      "id": "a0c5fb06166b4189be3cf6be2b50dd4c",
+      "id": "f2d1ea35a02b4a66836e217d32b14a15",
       "name": "badhope/nodepulse",
       "url": "https://raw.githubusercontent.com/badhope/nodepulse/main/site/v2ray.txt",
       "repo": "badhope/nodepulse",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T13:16:01Z",
-        "checked_at": "2026-12-29T13:35:03+00:00",
+        "updated_at": "2026-12-29T15:10:25Z",
+        "checked_at": "2026-12-29T15:40:31+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:35:03+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:31+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:35:02+00:00",
+          "started": "2026-12-29T15:40:31+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 54444,
+          "bytes": 48300,
           "nodes": 176,
-          "unsupported": 3,
+          "unsupported": 2,
           "exportable_nodes": 176,
           "format": "URI / Base64",
-          "content_hash": "9a88b2c96eb520bfb01a50e87734a946268a100512f8217ff679f052587f068b",
+          "content_hash": "21757592dd96d007e27e6ae5f653e53bbfef91357bd8e4031c9822a9f2ec853a",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:35:03+00:00"
+          "finished": "2026-12-29T15:40:31+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 176,
-      "fetched": "2026-12-29T13:35:02+00:00",
+      "fetched": "2026-12-29T15:40:31+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -3140,7 +2796,7 @@
   ],
   "custom_sources": [
     {
-      "id": "298db2223ac5496bae060357f76ef19e",
+      "id": "9ac9c8a335d64157a5a9028a76df8b2e",
       "name": "1ruk1n",
       "url": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
       "page": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
@@ -3153,17 +2809,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-28T04:23:08Z",
-        "checked_at": "2026-12-29T13:34:49+00:00",
+        "checked_at": "2026-12-29T15:40:25+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:49+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:25+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:49+00:00",
+          "started": "2026-12-29T15:40:25+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 26301,
@@ -3175,13 +2831,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:49+00:00"
+          "finished": "2026-12-29T15:40:25+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:49+00:00",
+      "fetched": "2026-12-29T15:40:25+00:00",
       "file_ref": null,
       "slot": 9,
       "pinned": true,
@@ -3192,7 +2848,7 @@
       "download_mbps": null
     },
     {
-      "id": "4737a25f7896472fa0a31a841094ed7a",
+      "id": "a7de0a3abdb5493cb9b8964386ddf211",
       "name": "•  2cnd",
       "url": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
       "page": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
@@ -3205,17 +2861,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T09:54:10Z",
-        "checked_at": "2026-12-29T13:34:49+00:00",
+        "checked_at": "2026-12-29T15:40:26+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:49+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:26+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:49+00:00",
+          "started": "2026-12-29T15:40:26+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 2456,
@@ -3227,13 +2883,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:49+00:00"
+          "finished": "2026-12-29T15:40:26+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:49+00:00",
+      "fetched": "2026-12-29T15:40:26+00:00",
       "file_ref": null,
       "slot": 10,
       "pinned": true,
@@ -3244,7 +2900,7 @@
       "download_mbps": null
     },
     {
-      "id": "ee226d6aab5a4c418f31d7d000a19949",
+      "id": "e1ca403989894b1dab9d274edd2de315",
       "name": "•  free-nodes/v2rayfree",
       "url": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
       "page": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
@@ -3257,17 +2913,17 @@
       "maintenance": {
         "recent": false,
         "updated_at": "2026-12-06T22:41:26Z",
-        "checked_at": "2026-12-29T13:34:50+00:00",
+        "checked_at": "2026-12-29T15:40:26+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件超过 7 天未更新，未列入候选",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:50+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:26+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:50+00:00",
+          "started": "2026-12-29T15:40:26+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 18348,
@@ -3279,13 +2935,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:50+00:00"
+          "finished": "2026-12-29T15:40:26+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:50+00:00",
+      "fetched": "2026-12-29T15:40:26+00:00",
       "file_ref": null,
       "slot": 11,
       "pinned": true,
@@ -3296,7 +2952,7 @@
       "download_mbps": null
     },
     {
-      "id": "5413d5d9080c4a5090cee7b8d58b8d2e",
+      "id": "1629c76984c743be864351b3255ff7af",
       "name": "我的来源⑫",
       "url": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
       "page": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
@@ -3309,17 +2965,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-29T12:21:03Z",
-        "checked_at": "2026-12-29T13:34:50+00:00",
+        "checked_at": "2026-12-29T15:40:27+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:50+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:27+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:50+00:00",
+          "started": "2026-12-29T15:40:26+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 5160,
@@ -3331,13 +2987,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:50+00:00"
+          "finished": "2026-12-29T15:40:27+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:50+00:00",
+      "fetched": "2026-12-29T15:40:26+00:00",
       "file_ref": null,
       "slot": 12,
       "pinned": true,
@@ -3348,7 +3004,7 @@
       "download_mbps": null
     },
     {
-      "id": "530caf30d4894cbf9b888ce95190d2c8",
+      "id": "c41faa979b654f3aa65bf8835335d7e9",
       "name": "splatedk/only_vless",
       "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
       "page": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
@@ -3356,40 +3012,40 @@
       "discovered_via": "手动",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 29,
-      "unsupported": 7,
+      "total_nodes": 13,
+      "unsupported": 2,
       "maintenance": {
         "recent": true,
-        "updated_at": "2026-12-29T10:44:33Z",
-        "checked_at": "2026-12-29T13:34:51+00:00",
+        "updated_at": "2026-12-29T14:08:18Z",
+        "checked_at": "2026-12-29T15:40:27+00:00",
         "window_days": 7,
         "evidence": "GitHub 订阅文件提交记录",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2026-12-29T13:34:51+00:00"
+        "last_confirmed_at": "2026-12-29T15:40:27+00:00"
       },
       "checks": [
         {
-          "started": "2026-12-29T13:34:51+00:00",
+          "started": "2026-12-29T15:40:27+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 11938,
-          "nodes": 29,
-          "unsupported": 7,
-          "exportable_nodes": 29,
+          "bytes": 6892,
+          "nodes": 13,
+          "unsupported": 2,
+          "exportable_nodes": 13,
           "format": "URI / Base64",
-          "content_hash": "d8019944a013f48f4cdf429f9ebcb236c46c94d1f1d753f98f9b771c368f7374",
+          "content_hash": "0eae0d5831ef92e1480919bb2388252aeb6435f227350ac74733c68b6820f28e",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2026-12-29T13:34:51+00:00"
+          "finished": "2026-12-29T15:40:27+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2026-12-29T13:34:51+00:00",
+      "fetched": "2026-12-29T15:40:27+00:00",
       "file_ref": null,
       "slot": 13,
       "pinned": true,
