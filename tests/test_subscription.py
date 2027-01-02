@@ -24,7 +24,7 @@ class SubscriptionTests(unittest.TestCase):
         sources=[dict(url='https://a.example/sub'),dict(url='https://b.example/sub')]
         snapshots={sources[0]['url']:entries(uri(1),uri(2)),
                    sources[1]['url']:entries(uri(1).replace('Node1','OtherName'),uri(3))}
-        content,count,pool=subscription.combine(sources,snapshots,1000)
+        content,count,pool,_stats=subscription.combine(sources,snapshots,1000)
         raw=base64.b64decode(content,validate=False).decode()
         self.assertEqual(count,3);self.assertEqual(len(pool),2)
         self.assertTrue(all(line.startswith('trojan://') for line in raw.splitlines()))
@@ -35,7 +35,7 @@ class SubscriptionTests(unittest.TestCase):
     def test_bounded_round_robin_does_not_let_large_source_take_all_slots(self):
         sources=[dict(url='a'),dict(url='b')]
         snapshots={'a':entries(*(uri(i) for i in range(10))), 'b':entries(uri(99))}
-        content,count,pool=subscription.combine(sources,snapshots,3)
+        content,count,pool,_stats=subscription.combine(sources,snapshots,3)
         self.assertEqual(count,3);self.assertEqual(len(pool),2)
         self.assertIn('password99',base64.b64decode(content).decode())
         # Ordering of a source's input lines cannot randomly rotate the output.
@@ -43,7 +43,7 @@ class SubscriptionTests(unittest.TestCase):
         self.assertEqual(subscription.combine(sources,snapshots,3)[0],content)
 
     def test_1000_node_limit(self):
-        content,count,_=subscription.combine([{'url':'a'}],{'a':entries(*(uri(i) for i in range(1100)))},1000)
+        content,count,_,_stats=subscription.combine([{'url':'a'}],{'a':entries(*(uri(i) for i in range(1100)))},1000)
         self.assertEqual(count,1000)
         self.assertEqual(len(base64.b64decode(content).decode().splitlines()),1000)
 
@@ -137,3 +137,53 @@ class SubscriptionTests(unittest.TestCase):
     def test_new_settings_are_strict_and_capped(self):
         for config in ({'max_nodes':0},{'max_nodes':5001},{'continuous_subscription':'true'}):
             with self.assertRaises(ValueError):batch.settings_for(config,{})
+
+
+class MainlandFilterTests(unittest.TestCase):
+    def named(self,name,number=1):
+        from urllib.parse import quote
+        return entries(f'trojan://password{number}@example.com:443?sni=example.com#{quote(name)}')
+
+    def test_mainland_name_markers_removed(self):
+        for name in ('🇨🇳 中国 01','北京 01','上海中转','深圳 | SZX','CN-01','[CN] node',
+                     'CN VLESS-01','China Beijing','Guangzhou 01','成都电信','广东 01'):
+            self.assertTrue(subscription.is_mainland_node(self.named(name)[0]['uri']),name)
+
+    def test_hk_tw_mo_kept_even_with_mainland_words(self):
+        for name in ('🇭🇰 香港 | HKG','香港 01','HK VLESS-16','>>@x::HK','🇹🇼 🇨🇳 台湾 | TWN',
+                     '台湾 01','台北 01','TW node','澳门 01','Macau 01','上海中转 香港落地',
+                     '中国香港 01','中国台湾 01'):
+            self.assertFalse(subscription.is_mainland_node(self.named(name)[0]['uri']),name)
+
+    def test_unmarked_and_service_region_tags_kept(self):
+        for name in ('Node1','🌐 其他 03','🇺🇸US_1|YT-CN|NF|D+','🇳🇱NL_1|YT-RU|NF',
+                     'DE SS-05 | free-nodes','XX #1','4FreeIran-abc','NL - zhuhai.uk 01'):
+            self.assertFalse(subscription.is_mainland_node(self.named(name)[0]['uri']),name)
+
+    def test_vmess_ps_name_checked(self):
+        data=dict(add='example.com',port='443',id='5ba0d936-77c5-4ca8-9e7e-692a0f4f75cb',
+                  net='tcp',ps='🇨🇳 上海 01')
+        raw='vmess://'+base64.b64encode(json.dumps(data).encode()).decode()
+        self.assertTrue(subscription.is_mainland_node(entries(raw)[0]['uri']))
+        data['ps']='🇭🇰 香港 01'
+        raw='vmess://'+base64.b64encode(json.dumps(data).encode()).decode()
+        self.assertFalse(subscription.is_mainland_node(entries(raw)[0]['uri']))
+
+    def test_combine_removes_mainland_and_reports_per_source(self):
+        from urllib.parse import quote
+        def named_uri(name,number):
+            return f'trojan://password{number}@example.com:443?sni=example.com#{quote(name)}'
+        sources=[dict(url='a',name='自动',slot=1),dict(url='b',name='自添',slot=9,custom=True)]
+        snapshots={'a':entries(named_uri('北京 01',1),named_uri('香港 01',2),named_uri('US 01',3)),
+                   'b':entries(named_uri('深圳 01',4),named_uri('台湾 01',5))}
+        content,count,pool,stats=subscription.combine(sources,snapshots,1000)
+        raw=base64.b64decode(content).decode()
+        self.assertEqual(count,3)
+        self.assertNotIn('password1',raw);self.assertNotIn('password4',raw)
+        self.assertIn('password2',raw);self.assertIn('password5',raw)
+        self.assertEqual(stats['mainland_removed'],2)
+        self.assertEqual(stats['mainland_removed_by_source'],
+                         [dict(slot=1,name='自动',custom=False,removed=1),
+                          dict(slot=9,name='自添',custom=True,removed=1)])
+        # Source entries themselves are untouched: filtering is merge-time only.
+        self.assertEqual(len(snapshots['a']),3);self.assertEqual(len(snapshots['b']),2)

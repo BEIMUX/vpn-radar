@@ -123,7 +123,7 @@ function render(force=false){
  $('copy-subscription').disabled=!sub?.node_count;
  $('subscription-status').textContent=({updated:'已自动生成',retained:'保留上次内容',no_data:'暂无内容'})[sub?.status]||'等待生成';
  $('subscription-status').className='badge '+(sub?.status==='updated'?'pass':'');
- $('subscription-summary').textContent=sub?.node_count?`合并 ${sub.source_count} 个来源 · ${sub.node_count} 个去重节点（上限 ${sub.node_limit}）。上次成功更新：${date(sub.last_successful_update)}。最近尝试：${date(sub.last_attempt)}。${sub.status==='retained'?'本轮未取得新内容，链接仍提供上次结果。':''}`:'自动订阅尚未生成，请查看最近任务状态。';
+ $('subscription-summary').textContent=sub?.node_count?`合并 ${sub.source_count} 个来源 · ${sub.node_count} 个去重节点（上限 ${sub.node_limit}）${sub.mainland_removed?`，已按名称剔除大陆节点 ${sub.mainland_removed} 个（港澳台保留）`:''}。上次成功更新：${date(sub.last_successful_update)}。最近尝试：${date(sub.last_attempt)}。${sub.status==='retained'?'本轮未取得新内容，链接仍提供上次结果。':''}`:'自动订阅尚未生成，请查看最近任务状态。';
  renderStatusCard();
  window.radarManage?.renderSettings();
  const task=currentTask();const key=[task?.id,task?.finished,task?.status,task?.phase].join(':');if(!force&&key===rendered)return;rendered=key;
