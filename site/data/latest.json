@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "repository": "BEIMUX/vpn-radar",
-  "id": "e113c2d785cc4b0686f0d51ec10d7fd6",
-  "created": "2027-01-02T00:52:00+00:00",
-  "finished": "2027-01-02T00:52:08+00:00",
+  "id": "f017726c861b47fda1b4bfbed98bc1c6",
+  "created": "2027-01-02T02:56:41+00:00",
+  "finished": "2027-01-02T02:57:21+00:00",
   "status": "completed",
   "phase": "订阅核对完成：自动 8/8 条，另有 5 条自添来源可读取；维护状态见详情，节点在线率与速度未验证",
   "settings": {
@@ -24,7 +24,7 @@
   "custom_count": 5,
   "results": [
     {
-      "id": "1d885e813e7640d7b71c677b0e9e692f",
+      "id": "987d268a597c4ae0a3fbdfce520743f6",
       "name": "haiwanai/free-nodes",
       "url": "https://cdn.jsdelivr.net/gh/haiwanai/free-nodes@main/sub.txt",
       "page": "https://github.com/haiwanai/free-nodes",
@@ -37,19 +37,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T16:05:47Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "checked_at": "2027-01-02T02:57:18+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T16:05:47Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:30+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:18+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:18+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 22920,
@@ -61,13 +59,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:18+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:18+00:00",
       "file_ref": null,
       "slot": 1,
       "pinned": false,
@@ -78,7 +76,7 @@
       "download_mbps": null
     },
     {
-      "id": "0a3fe08efc7846fb8e0e174bce23e1e8",
+      "id": "c212f2ffeb3a417099eda0122c4d5457",
       "name": "WLget/V2ray_free",
       "url": "https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/ConfigSub_list.txt",
       "page": "https://github.com/WLget/V2ray_free",
@@ -86,42 +84,40 @@
       "discovered_via": "GitHub",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 18,
+      "total_nodes": 44,
       "unsupported": 17,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T21:13:25Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:32:02Z",
+        "checked_at": "2027-01-02T02:57:19+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:13:25Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:31+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:19+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:19+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 11272,
-          "nodes": 18,
+          "bytes": 19440,
+          "nodes": 44,
           "unsupported": 17,
-          "exportable_nodes": 18,
+          "exportable_nodes": 44,
           "format": "URI / Base64",
-          "content_hash": "9c520ac98fe498d8f6b41094302c1d75226b57afa5586717450f380596bd8714",
+          "content_hash": "733bd136934eb2f2d77fb917e3a1986d50a489a7909d96a442787a341d7633b1",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:19+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:19+00:00",
       "file_ref": null,
       "slot": 2,
       "pinned": false,
@@ -132,7 +128,7 @@
       "download_mbps": null
     },
     {
-      "id": "4b3e114ec1964aaab7139617a287b7c0",
+      "id": "a4bf100eb46444eaa9758d61dbff6be1",
       "name": "Leechuihui/FreeHarbor",
       "url": "https://blog.bgcbuilding.com/freeharbor/sub/verified.txt",
       "page": "https://github.com/Leechuihui/FreeHarbor",
@@ -140,40 +136,40 @@
       "discovered_via": "GitHub",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 26,
-      "unsupported": 14,
+      "total_nodes": 27,
+      "unsupported": 13,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-02T00:21:09+00:00",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:21:03+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
         "evidence": "HTTP Last-Modified（发布者声明）",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2027-01-02T00:52:07+00:00"
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:19+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 12073,
-          "nodes": 26,
-          "unsupported": 14,
-          "exportable_nodes": 26,
+          "bytes": 12921,
+          "nodes": 27,
+          "unsupported": 13,
+          "exportable_nodes": 27,
           "format": "URI / Base64",
-          "content_hash": "053ed018c4941744958b7c7a1f7e9cb8a8dc1272702ab66a3d4278d860bb8354",
-          "last_modified": "Sat, 02 Jan 2027 00:21:09 GMT",
+          "content_hash": "83e59f0f617cf18f96642543d7ab404181b66cee40ab1156dd4735ef74d91ca1",
+          "last_modified": "Sat, 02 Jan 2027 02:21:03 GMT",
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:19+00:00",
       "file_ref": null,
       "slot": 3,
       "pinned": false,
@@ -184,7 +180,7 @@
       "download_mbps": null
     },
     {
-      "id": "e58bcce2de474971ad99e2b5e8e841b5",
+      "id": "007107c044b8402e9f64532c3cd05ca0",
       "name": "guo0914/Free-Node",
       "url": "https://raw.githubusercontent.com/guo0914/Free-Node/main/v2ray.txt",
       "page": "https://github.com/guo0914/Free-Node",
@@ -197,19 +193,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T22:34:34Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:34:34Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:31+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:20+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 3508,
@@ -221,13 +215,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:20+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "guo0914/Free-Node",
@@ -243,7 +237,7 @@
       "download_mbps": null
     },
     {
-      "id": "1f74d3d57678476a9308f333bdb34f38",
+      "id": "5405d28a6aa24ee7b867f18dc162ec58",
       "name": "Andrejewild/happ-v2rayng-configs",
       "url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/base64.txt",
       "page": "https://github.com/Andrejewild/happ-v2rayng-configs",
@@ -255,20 +249,18 @@
       "unsupported": 0,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T21:44:54Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-01T23:07:59Z",
+        "checked_at": "2027-01-02T02:57:19+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:44:54Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:30+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:19+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:19+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 10236,
@@ -280,13 +272,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:19+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:19+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "Andrejewild/happ-v2rayng-configs",
@@ -302,7 +294,7 @@
       "download_mbps": null
     },
     {
-      "id": "6dc31fbec3ee4cc8b900aae464a0f3b5",
+      "id": "f2abe9236dbc44b8a7dcd8bcfb3b1b1b",
       "name": "Xihuan520/v2ray",
       "url": "https://raw.githubusercontent.com/snakem982/proxypool/main/source/v2ray-2.txt",
       "page": "https://github.com/Xihuan520/v2ray",
@@ -315,19 +307,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T11:47:13Z",
-        "checked_at": "2027-01-02T00:52:08+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T11:47:13Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:32+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:20+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 17864,
@@ -339,13 +329,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:08+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:20+00:00",
       "file_ref": null,
       "slot": 6,
       "pinned": false,
@@ -356,7 +346,7 @@
       "download_mbps": null
     },
     {
-      "id": "3f9252f5efef4546a2a02ec33bf3c1c5",
+      "id": "81b061e0a91744d391bdaf4a605cd6a3",
       "name": "Ahhhwuttheheck/Sour-Lime-Vpn",
       "url": "https://raw.githubusercontent.com/Ahhhwuttheheck/Sour-Lime-Vpn/main/subs/sub.txt",
       "page": "https://github.com/Ahhhwuttheheck/Sour-Lime-Vpn",
@@ -369,19 +359,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T21:00:00Z",
-        "checked_at": "2027-01-02T00:52:08+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:00:00Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:32+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:08+00:00",
+          "started": "2027-01-02T02:57:20+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 27115,
@@ -393,13 +381,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:08+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:08+00:00",
+      "fetched": "2027-01-02T02:57:20+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "Ahhhwuttheheck/Sour-Lime-Vpn",
@@ -415,7 +403,7 @@
       "download_mbps": null
     },
     {
-      "id": "c87b208f30214c71ae647c5898b56a74",
+      "id": "f331be605c4b4ad591d2b474f155bcd2",
       "name": "AriyanMLZM/github-v2ray-configs",
       "url": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/Base64/hy2_base64.txt",
       "page": "https://github.com/AriyanMLZM/github-v2ray-configs",
@@ -428,19 +416,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-31T21:00:49Z",
-        "checked_at": "2027-01-02T00:52:08+00:00",
+        "checked_at": "2027-01-02T02:57:21+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2026-12-31T21:00:49Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:33+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:21+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:08+00:00",
+          "started": "2027-01-02T02:57:21+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 1036,
@@ -452,13 +438,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:08+00:00"
+          "finished": "2027-01-02T02:57:21+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:08+00:00",
+      "fetched": "2027-01-02T02:57:21+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "AriyanMLZM/github-v2ray-configs",
@@ -474,7 +460,7 @@
       "download_mbps": null
     },
     {
-      "id": "1dd6238d9667473381d41906632d85a4",
+      "id": "dca36f9e027c42578637410875be7688",
       "name": "1ruk1n",
       "url": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
       "page": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
@@ -487,19 +473,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-31T04:05:42Z",
-        "checked_at": "2027-01-02T00:52:06+00:00",
+        "checked_at": "2027-01-02T02:57:17+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2026-12-31T04:05:42Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:27+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:17+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:17+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 14585,
@@ -511,13 +495,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:06+00:00"
+          "finished": "2027-01-02T02:57:17+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:17+00:00",
       "file_ref": null,
       "slot": 9,
       "pinned": true,
@@ -528,7 +512,7 @@
       "download_mbps": null
     },
     {
-      "id": "bac4873a301e4cf7ac3f6b203d38a456",
+      "id": "6f18735a86204be68411f6d54934390f",
       "name": "•  2cnd",
       "url": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
       "page": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
@@ -541,19 +525,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T20:11:00Z",
-        "checked_at": "2027-01-02T00:52:06+00:00",
+        "checked_at": "2027-01-02T02:57:17+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T20:11:00Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:17+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:17+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 8108,
@@ -565,13 +547,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:06+00:00"
+          "finished": "2027-01-02T02:57:17+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:17+00:00",
       "file_ref": null,
       "slot": 10,
       "pinned": true,
@@ -582,7 +564,7 @@
       "download_mbps": null
     },
     {
-      "id": "a7dc960d758a4e02952e99fd49f717d2",
+      "id": "812156f77a5b4f29832a3c062646b327",
       "name": "•  free-nodes/v2rayfree",
       "url": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
       "page": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
@@ -595,19 +577,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T22:00:46Z",
-        "checked_at": "2027-01-02T00:52:06+00:00",
+        "checked_at": "2027-01-02T02:57:17+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:00:46Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:17+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:17+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 3811,
@@ -619,13 +599,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:06+00:00"
+          "finished": "2027-01-02T02:57:17+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:17+00:00",
       "file_ref": null,
       "slot": 11,
       "pinned": true,
@@ -640,17 +620,17 @@
           "same_file": false,
           "overlap_nodes": 4,
           "source_nodes": 20,
-          "custom_nodes": 6,
+          "custom_nodes": 5,
           "overlap_ratio_of_source": 0.2,
-          "overlap_ratio_of_custom": 0.6667,
-          "overlap_ratio_of_smaller": 0.6667
+          "overlap_ratio_of_custom": 0.8,
+          "overlap_ratio_of_smaller": 0.8
         }
       ],
       "node_online_rate": null,
       "download_mbps": null
     },
     {
-      "id": "1ef40e79b8534bc79a48d02d2ce6b8e4",
+      "id": "ab55fd36818c48bd801d96a80329453f",
       "name": "我的来源⑫",
       "url": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
       "page": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
@@ -658,42 +638,40 @@
       "discovered_via": "手动",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 6,
-      "unsupported": 22,
+      "total_nodes": 5,
+      "unsupported": 24,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T22:12:00Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:53:58Z",
+        "checked_at": "2027-01-02T02:57:18+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:12:00Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:18+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:18+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 4412,
-          "nodes": 6,
-          "unsupported": 22,
-          "exportable_nodes": 6,
+          "bytes": 3868,
+          "nodes": 5,
+          "unsupported": 24,
+          "exportable_nodes": 5,
           "format": "URI / Base64",
-          "content_hash": "343885e79fd864bb38541650655b7d252a8761caf78e2c42536c05a602324b6a",
+          "content_hash": "78c0e7fc23ee1075a72b5b03bc71d21de74dbd6564ac5e18d382004c0de312d8",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:18+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:18+00:00",
       "file_ref": null,
       "slot": 12,
       "pinned": true,
@@ -707,18 +685,18 @@
           "custom_url": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
           "same_file": false,
           "overlap_nodes": 4,
-          "source_nodes": 6,
+          "source_nodes": 5,
           "custom_nodes": 20,
-          "overlap_ratio_of_source": 0.6667,
+          "overlap_ratio_of_source": 0.8,
           "overlap_ratio_of_custom": 0.2,
-          "overlap_ratio_of_smaller": 0.6667
+          "overlap_ratio_of_smaller": 0.8
         }
       ],
       "node_online_rate": null,
       "download_mbps": null
     },
     {
-      "id": "0726722b89a047fb869fb4cd3fec2695",
+      "id": "12c9ab9b8c0e478988b579007ec8375d",
       "name": "splatedk/only_vless",
       "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
       "page": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
@@ -730,20 +708,18 @@
       "unsupported": 22,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T19:39:59Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:37:06Z",
+        "checked_at": "2027-01-02T02:57:18+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T19:39:59Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:29+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:18+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:18+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 33404,
@@ -755,13 +731,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:18+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:18+00:00",
       "file_ref": null,
       "slot": 13,
       "pinned": true,
@@ -774,7 +750,7 @@
   ],
   "audit": [
     {
-      "id": "1dd6238d9667473381d41906632d85a4",
+      "id": "dca36f9e027c42578637410875be7688",
       "name": "1ruk1n",
       "url": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
       "page": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
@@ -787,19 +763,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-31T04:05:42Z",
-        "checked_at": "2027-01-02T00:52:06+00:00",
+        "checked_at": "2027-01-02T02:57:17+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2026-12-31T04:05:42Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:27+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:17+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:17+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 14585,
@@ -811,13 +785,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:06+00:00"
+          "finished": "2027-01-02T02:57:17+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:17+00:00",
       "file_ref": null,
       "slot": 9,
       "pinned": true,
@@ -828,7 +802,7 @@
       "download_mbps": null
     },
     {
-      "id": "bac4873a301e4cf7ac3f6b203d38a456",
+      "id": "6f18735a86204be68411f6d54934390f",
       "name": "•  2cnd",
       "url": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
       "page": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
@@ -841,19 +815,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T20:11:00Z",
-        "checked_at": "2027-01-02T00:52:06+00:00",
+        "checked_at": "2027-01-02T02:57:17+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T20:11:00Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:17+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:17+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 8108,
@@ -865,13 +837,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:06+00:00"
+          "finished": "2027-01-02T02:57:17+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:17+00:00",
       "file_ref": null,
       "slot": 10,
       "pinned": true,
@@ -882,7 +854,7 @@
       "download_mbps": null
     },
     {
-      "id": "a7dc960d758a4e02952e99fd49f717d2",
+      "id": "812156f77a5b4f29832a3c062646b327",
       "name": "•  free-nodes/v2rayfree",
       "url": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
       "page": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
@@ -895,19 +867,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T22:00:46Z",
-        "checked_at": "2027-01-02T00:52:06+00:00",
+        "checked_at": "2027-01-02T02:57:17+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:00:46Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:17+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:17+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 3811,
@@ -919,13 +889,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:06+00:00"
+          "finished": "2027-01-02T02:57:17+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:17+00:00",
       "file_ref": null,
       "slot": 11,
       "pinned": true,
@@ -940,17 +910,17 @@
           "same_file": false,
           "overlap_nodes": 4,
           "source_nodes": 20,
-          "custom_nodes": 6,
+          "custom_nodes": 5,
           "overlap_ratio_of_source": 0.2,
-          "overlap_ratio_of_custom": 0.6667,
-          "overlap_ratio_of_smaller": 0.6667
+          "overlap_ratio_of_custom": 0.8,
+          "overlap_ratio_of_smaller": 0.8
         }
       ],
       "node_online_rate": null,
       "download_mbps": null
     },
     {
-      "id": "1ef40e79b8534bc79a48d02d2ce6b8e4",
+      "id": "ab55fd36818c48bd801d96a80329453f",
       "name": "我的来源⑫",
       "url": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
       "page": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
@@ -958,42 +928,40 @@
       "discovered_via": "手动",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 6,
-      "unsupported": 22,
+      "total_nodes": 5,
+      "unsupported": 24,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T22:12:00Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:53:58Z",
+        "checked_at": "2027-01-02T02:57:18+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:12:00Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:18+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:18+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 4412,
-          "nodes": 6,
-          "unsupported": 22,
-          "exportable_nodes": 6,
+          "bytes": 3868,
+          "nodes": 5,
+          "unsupported": 24,
+          "exportable_nodes": 5,
           "format": "URI / Base64",
-          "content_hash": "343885e79fd864bb38541650655b7d252a8761caf78e2c42536c05a602324b6a",
+          "content_hash": "78c0e7fc23ee1075a72b5b03bc71d21de74dbd6564ac5e18d382004c0de312d8",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:18+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:18+00:00",
       "file_ref": null,
       "slot": 12,
       "pinned": true,
@@ -1007,18 +975,18 @@
           "custom_url": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
           "same_file": false,
           "overlap_nodes": 4,
-          "source_nodes": 6,
+          "source_nodes": 5,
           "custom_nodes": 20,
-          "overlap_ratio_of_source": 0.6667,
+          "overlap_ratio_of_source": 0.8,
           "overlap_ratio_of_custom": 0.2,
-          "overlap_ratio_of_smaller": 0.6667
+          "overlap_ratio_of_smaller": 0.8
         }
       ],
       "node_online_rate": null,
       "download_mbps": null
     },
     {
-      "id": "0726722b89a047fb869fb4cd3fec2695",
+      "id": "12c9ab9b8c0e478988b579007ec8375d",
       "name": "splatedk/only_vless",
       "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
       "page": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
@@ -1030,20 +998,18 @@
       "unsupported": 22,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T19:39:59Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:37:06Z",
+        "checked_at": "2027-01-02T02:57:18+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T19:39:59Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:29+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:18+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:18+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 33404,
@@ -1055,13 +1021,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:18+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:18+00:00",
       "file_ref": null,
       "slot": 13,
       "pinned": true,
@@ -1072,7 +1038,7 @@
       "download_mbps": null
     },
     {
-      "id": "1d885e813e7640d7b71c677b0e9e692f",
+      "id": "987d268a597c4ae0a3fbdfce520743f6",
       "name": "haiwanai/free-nodes",
       "url": "https://cdn.jsdelivr.net/gh/haiwanai/free-nodes@main/sub.txt",
       "page": "https://github.com/haiwanai/free-nodes",
@@ -1085,19 +1051,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T16:05:47Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "checked_at": "2027-01-02T02:57:18+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T16:05:47Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:30+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:18+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:18+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 22920,
@@ -1109,13 +1073,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:18+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:18+00:00",
       "file_ref": null,
       "slot": 1,
       "pinned": false,
@@ -1126,7 +1090,7 @@
       "download_mbps": null
     },
     {
-      "id": "1f74d3d57678476a9308f333bdb34f38",
+      "id": "5405d28a6aa24ee7b867f18dc162ec58",
       "name": "Andrejewild/happ-v2rayng-configs",
       "url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/base64.txt",
       "page": "https://github.com/Andrejewild/happ-v2rayng-configs",
@@ -1138,20 +1102,18 @@
       "unsupported": 0,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T21:44:54Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-01T23:07:59Z",
+        "checked_at": "2027-01-02T02:57:19+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:44:54Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:30+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:19+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:19+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 10236,
@@ -1163,13 +1125,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:19+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:19+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "Andrejewild/happ-v2rayng-configs",
@@ -1185,7 +1147,7 @@
       "download_mbps": null
     },
     {
-      "id": "0a3fe08efc7846fb8e0e174bce23e1e8",
+      "id": "c212f2ffeb3a417099eda0122c4d5457",
       "name": "WLget/V2ray_free",
       "url": "https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/ConfigSub_list.txt",
       "page": "https://github.com/WLget/V2ray_free",
@@ -1193,42 +1155,40 @@
       "discovered_via": "GitHub",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 18,
+      "total_nodes": 44,
       "unsupported": 17,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T21:13:25Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:32:02Z",
+        "checked_at": "2027-01-02T02:57:19+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:13:25Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:31+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:19+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:19+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 11272,
-          "nodes": 18,
+          "bytes": 19440,
+          "nodes": 44,
           "unsupported": 17,
-          "exportable_nodes": 18,
+          "exportable_nodes": 44,
           "format": "URI / Base64",
-          "content_hash": "9c520ac98fe498d8f6b41094302c1d75226b57afa5586717450f380596bd8714",
+          "content_hash": "733bd136934eb2f2d77fb917e3a1986d50a489a7909d96a442787a341d7633b1",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:19+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:19+00:00",
       "file_ref": null,
       "slot": 2,
       "pinned": false,
@@ -1239,7 +1199,7 @@
       "download_mbps": null
     },
     {
-      "id": "4b3e114ec1964aaab7139617a287b7c0",
+      "id": "a4bf100eb46444eaa9758d61dbff6be1",
       "name": "Leechuihui/FreeHarbor",
       "url": "https://blog.bgcbuilding.com/freeharbor/sub/verified.txt",
       "page": "https://github.com/Leechuihui/FreeHarbor",
@@ -1247,40 +1207,40 @@
       "discovered_via": "GitHub",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 26,
-      "unsupported": 14,
+      "total_nodes": 27,
+      "unsupported": 13,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-02T00:21:09+00:00",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:21:03+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
         "evidence": "HTTP Last-Modified（发布者声明）",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2027-01-02T00:52:07+00:00"
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:19+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 12073,
-          "nodes": 26,
-          "unsupported": 14,
-          "exportable_nodes": 26,
+          "bytes": 12921,
+          "nodes": 27,
+          "unsupported": 13,
+          "exportable_nodes": 27,
           "format": "URI / Base64",
-          "content_hash": "053ed018c4941744958b7c7a1f7e9cb8a8dc1272702ab66a3d4278d860bb8354",
-          "last_modified": "Sat, 02 Jan 2027 00:21:09 GMT",
+          "content_hash": "83e59f0f617cf18f96642543d7ab404181b66cee40ab1156dd4735ef74d91ca1",
+          "last_modified": "Sat, 02 Jan 2027 02:21:03 GMT",
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:19+00:00",
       "file_ref": null,
       "slot": 3,
       "pinned": false,
@@ -1291,7 +1251,7 @@
       "download_mbps": null
     },
     {
-      "id": "e58bcce2de474971ad99e2b5e8e841b5",
+      "id": "007107c044b8402e9f64532c3cd05ca0",
       "name": "guo0914/Free-Node",
       "url": "https://raw.githubusercontent.com/guo0914/Free-Node/main/v2ray.txt",
       "page": "https://github.com/guo0914/Free-Node",
@@ -1304,19 +1264,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T22:34:34Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:34:34Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:31+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:20+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 3508,
@@ -1328,13 +1286,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:20+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "guo0914/Free-Node",
@@ -1350,7 +1308,7 @@
       "download_mbps": null
     },
     {
-      "id": "6dc31fbec3ee4cc8b900aae464a0f3b5",
+      "id": "f2abe9236dbc44b8a7dcd8bcfb3b1b1b",
       "name": "Xihuan520/v2ray",
       "url": "https://raw.githubusercontent.com/snakem982/proxypool/main/source/v2ray-2.txt",
       "page": "https://github.com/Xihuan520/v2ray",
@@ -1363,19 +1321,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T11:47:13Z",
-        "checked_at": "2027-01-02T00:52:08+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T11:47:13Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:32+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:20+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 17864,
@@ -1387,13 +1343,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:08+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:20+00:00",
       "file_ref": null,
       "slot": 6,
       "pinned": false,
@@ -1404,7 +1360,7 @@
       "download_mbps": null
     },
     {
-      "id": "3f9252f5efef4546a2a02ec33bf3c1c5",
+      "id": "81b061e0a91744d391bdaf4a605cd6a3",
       "name": "Ahhhwuttheheck/Sour-Lime-Vpn",
       "url": "https://raw.githubusercontent.com/Ahhhwuttheheck/Sour-Lime-Vpn/main/subs/sub.txt",
       "page": "https://github.com/Ahhhwuttheheck/Sour-Lime-Vpn",
@@ -1417,19 +1373,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T21:00:00Z",
-        "checked_at": "2027-01-02T00:52:08+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:00:00Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:32+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:08+00:00",
+          "started": "2027-01-02T02:57:20+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 27115,
@@ -1441,13 +1395,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:08+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:08+00:00",
+      "fetched": "2027-01-02T02:57:20+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "Ahhhwuttheheck/Sour-Lime-Vpn",
@@ -1463,7 +1417,7 @@
       "download_mbps": null
     },
     {
-      "id": "c87b208f30214c71ae647c5898b56a74",
+      "id": "f331be605c4b4ad591d2b474f155bcd2",
       "name": "AriyanMLZM/github-v2ray-configs",
       "url": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/Base64/hy2_base64.txt",
       "page": "https://github.com/AriyanMLZM/github-v2ray-configs",
@@ -1476,19 +1430,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-31T21:00:49Z",
-        "checked_at": "2027-01-02T00:52:08+00:00",
+        "checked_at": "2027-01-02T02:57:21+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2026-12-31T21:00:49Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:33+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:21+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:08+00:00",
+          "started": "2027-01-02T02:57:21+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 1036,
@@ -1500,13 +1452,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:08+00:00"
+          "finished": "2027-01-02T02:57:21+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:08+00:00",
+      "fetched": "2027-01-02T02:57:21+00:00",
       "file_ref": {
         "platform": "GitHub",
         "project": "AriyanMLZM/github-v2ray-configs",
@@ -1526,10 +1478,16 @@
     "platforms": {
       "GitHub": {
         "attempted": 6,
-        "succeeded": 0,
-        "failed": 6,
-        "languages": [],
-        "projects": 0
+        "succeeded": 6,
+        "failed": 0,
+        "languages": [
+          "英文",
+          "简体中文",
+          "俄文",
+          "波斯文",
+          "西语"
+        ],
+        "projects": 70
       },
       "GitLab": {
         "attempted": 3,
@@ -1541,193 +1499,413 @@
         "projects": 12
       }
     },
-    "links": 27,
-    "publishers": 19,
-    "scanned_projects": 12,
+    "links": 151,
+    "publishers": 64,
+    "scanned_projects": 82,
     "scan_limit": 100
   },
   "automatic_gap": null,
-  "bytes": 170344,
-  "run_url": "https://github.com/BEIMUX/vpn-radar/actions/runs/53224995181",
+  "bytes": 178816,
+  "run_url": "https://github.com/BEIMUX/vpn-radar/actions/runs/53238249625",
   "logs": [
     {
-      "time": "2027-01-02T00:52:00+00:00",
-      "message": "定时重新核对现有公开来源，失效、重复或维护未通过时同轮从候选池换源补位；自动来源最多 8 条且尽量补满，自添来源优先保留并额外计算，未标记好用的自动候选与自添同地址、同仓库文件或节点内容高度重复时跳过换源，标记好用的受保护保留并备注重合情况（好用保护优先于自添去重）；自动来源单条节点数不超过订阅台设置的上限（默认 200），超过上限不进入自动八条；自添来源不受此上限限制，合并时去重。旧私人历史未迁移，历史去重仍有缺口。"
+      "time": "2027-01-02T02:56:46+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：cbusifabcap/daily_free_vpn"
     },
     {
-      "time": "2027-01-02T00:52:00+00:00",
-      "message": "GitHub 英文搜索未完成：只允许公开网络主机"
+      "time": "2027-01-02T02:56:47+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：splatedk-web/vless-splate-configs-country"
     },
     {
-      "time": "2027-01-02T00:52:00+00:00",
-      "message": "GitHub 简体中文搜索未完成：只允许公开网络主机"
+      "time": "2027-01-02T02:56:47+00:00",
+      "message": "自动候选与自添来源重复，跳过并换源：splatedk-web/vless-splate-configs-country"
     },
     {
-      "time": "2027-01-02T00:52:00+00:00",
-      "message": "GitHub 俄文搜索未完成：只允许公开网络主机"
+      "time": "2027-01-02T02:56:47+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：EPODONIOSz/ARISTON"
     },
     {
-      "time": "2027-01-02T00:52:00+00:00",
-      "message": "GitHub 波斯文搜索未完成：只允许公开网络主机"
+      "time": "2027-01-02T02:56:48+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：AriyanMLZM/github-v2ray-configs"
     },
     {
-      "time": "2027-01-02T00:52:00+00:00",
-      "message": "GitHub 西语搜索未完成：只允许公开网络主机"
-    },
-    {
-      "time": "2027-01-02T00:52:00+00:00",
-      "message": "GitHub 英文搜索未完成：只允许公开网络主机"
-    },
-    {
-      "time": "2027-01-02T00:52:02+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：freevpnrussia/vpn-free-russia"
-    },
-    {
-      "time": "2027-01-02T00:52:02+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：freevpnrussia/vpn-configs-russia"
-    },
-    {
-      "time": "2027-01-02T00:52:03+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：Goose959/v2ray-subs"
-    },
-    {
-      "time": "2027-01-02T00:52:03+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：freevpnrussia/vless-russia"
-    },
-    {
-      "time": "2027-01-02T00:52:03+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：khaled.khrazhi/khaled-v2ray-9147"
-    },
-    {
-      "time": "2027-01-02T00:52:04+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：mirrors_git/v2rayNG"
-    },
-    {
-      "time": "2027-01-02T00:52:04+00:00",
-      "message": "GitLab · 项目名 · 检查公开项目：khaled.khrazhi/khaled-vless-2027-01"
-    },
-    {
-      "time": "2027-01-02T00:52:04+00:00",
+      "time": "2027-01-02T02:56:49+00:00",
       "message": "GitLab · 项目名 · 检查公开项目：mirrors_git/v2rayN_v2"
     },
     {
-      "time": "2027-01-02T00:52:05+00:00",
+      "time": "2027-01-02T02:56:49+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：freevpnrussia/vpn-configs-russia"
+    },
+    {
+      "time": "2027-01-02T02:56:49+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：hello-world-1989/cn-news"
+    },
+    {
+      "time": "2027-01-02T02:56:49+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：kilib1k/Sabkivpnfree"
+    },
+    {
+      "time": "2027-01-02T02:56:50+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：DukeMehdi/FreeList-V2ray-Configs"
+    },
+    {
+      "time": "2027-01-02T02:56:50+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：SoliSpirit/SolVPN"
+    },
+    {
+      "time": "2027-01-02T02:56:51+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：freevpnrussia/vpn-free-russia"
+    },
+    {
+      "time": "2027-01-02T02:56:51+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：freevpnrussia/vless-russia"
+    },
+    {
+      "time": "2027-01-02T02:56:51+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：0xRadikal/Free-v2ray-Configs"
+    },
+    {
+      "time": "2027-01-02T02:56:52+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：bq2015/FreeProxies"
+    },
+    {
+      "time": "2027-01-02T02:56:52+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：aviamastersgh/vpn-configs-russia"
+    },
+    {
+      "time": "2027-01-02T02:56:52+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：MohammadBahemmat/V2ray-Collector"
+    },
+    {
+      "time": "2027-01-02T02:56:53+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：Goose959/v2ray-subs"
+    },
+    {
+      "time": "2027-01-02T02:56:53+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：zhuhaiuk/free-nodes"
+    },
+    {
+      "time": "2027-01-02T02:56:54+00:00",
+      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
+    },
+    {
+      "time": "2027-01-02T02:56:54+00:00",
+      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
+    },
+    {
+      "time": "2027-01-02T02:56:54+00:00",
+      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
+    },
+    {
+      "time": "2027-01-02T02:56:54+00:00",
+      "message": "自动候选与自添来源重复，跳过并换源：zhuhaiuk/free-nodes"
+    },
+    {
+      "time": "2027-01-02T02:56:54+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：tolinkshare2/tolinkshare2.github.io"
+    },
+    {
+      "time": "2027-01-02T02:56:54+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：aviamastersgh/vpn-free-russia"
+    },
+    {
+      "time": "2027-01-02T02:56:55+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：TigerVpnGit/TigerVpn-Sup-Free"
+    },
+    {
+      "time": "2027-01-02T02:56:55+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：svinakraft-maker/FlareFeed"
+    },
+    {
+      "time": "2027-01-02T02:56:55+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：khaled.khrazhi/khaled-v2ray-9147"
+    },
+    {
+      "time": "2027-01-02T02:56:56+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：khaled.khrazhi/khaled-vless-2027-01"
+    },
+    {
+      "time": "2027-01-02T02:56:56+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：freenodess/freenodess"
+    },
+    {
+      "time": "2027-01-02T02:56:56+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：hysteria350/free-jichang"
+    },
+    {
+      "time": "2027-01-02T02:56:57+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：qubertuwu/whitelist"
+    },
+    {
+      "time": "2027-01-02T02:56:57+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：kingowow/Kingo-vpn"
+    },
+    {
+      "time": "2027-01-02T02:56:57+00:00",
+      "message": "GitLab · 项目名 · 检查公开项目：mirrors_git/v2rayNG"
+    },
+    {
+      "time": "2027-01-02T02:56:58+00:00",
       "message": "GitLab · 项目名 · 检查公开项目：zzhyzy0228/free-vps-xray"
     },
     {
-      "time": "2027-01-02T00:52:05+00:00",
+      "time": "2027-01-02T02:56:58+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：skka3134/Free-servers"
+    },
+    {
+      "time": "2027-01-02T02:56:58+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：VoroninaYanina/free-nodes"
+    },
+    {
+      "time": "2027-01-02T02:56:59+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：Ahhhwuttheheck/Sour-Lime-Vpn"
+    },
+    {
+      "time": "2027-01-02T02:56:59+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：official-mma/official-mma.github.io"
+    },
+    {
+      "time": "2027-01-02T02:56:59+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：AmirVoid12/Free-Configs"
+    },
+    {
+      "time": "2027-01-02T02:57:00+00:00",
       "message": "GitLab · 项目名 · 检查公开项目：cnvpn/4vpn"
     },
     {
-      "time": "2027-01-02T00:52:05+00:00",
+      "time": "2027-01-02T02:57:00+00:00",
       "message": "GitLab · 项目名 · 检查公开项目：capybaravpn/site"
     },
     {
-      "time": "2027-01-02T00:52:06+00:00",
+      "time": "2027-01-02T02:57:00+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：lerjtl/Testfree"
+    },
+    {
+      "time": "2027-01-02T02:57:01+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：free-proxy-nodes/free-nodes"
+    },
+    {
+      "time": "2027-01-02T02:57:01+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：belk67/incy-na-pk-gaid"
+    },
+    {
+      "time": "2027-01-02T02:57:01+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：exhxx1/Free-V2Ray-Haider"
+    },
+    {
+      "time": "2027-01-02T02:57:02+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：Alirewa/V2ray-Configs"
+    },
+    {
+      "time": "2027-01-02T02:57:02+00:00",
       "message": "GitLab · 项目名 · 检查公开项目：mariomens/netcraze-vless"
     },
     {
-      "time": "2027-01-02T00:52:06+00:00",
-      "message": "发现 27 个公开候选地址，来自 19 个发布者"
+      "time": "2027-01-02T02:57:03+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：xyfqzy/free-nodes"
     },
     {
-      "time": "2027-01-02T00:52:06+00:00",
-      "message": "维护记录容错保留：1ruk1n · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2026-12-31T04:05:42Z；节点可用性未验证"
+      "time": "2027-01-02T02:57:03+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：crashgfw/free-airport-nodes"
     },
     {
-      "time": "2027-01-02T00:52:06+00:00",
+      "time": "2027-01-02T02:57:03+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：belk67/klyuch-dlya-happ-i-incy"
+    },
+    {
+      "time": "2027-01-02T02:57:04+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：Mehinator/Derafsh"
+    },
+    {
+      "time": "2027-01-02T02:57:04+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：bushilian/bushilian"
+    },
+    {
+      "time": "2027-01-02T02:57:04+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：xrayfree/free-ssr-ss-v2ray-vpn-clash"
+    },
+    {
+      "time": "2027-01-02T02:57:05+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：ValenokMC/SvoRay"
+    },
+    {
+      "time": "2027-01-02T02:57:05+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：oversizexl/FreeSubsCheck"
+    },
+    {
+      "time": "2027-01-02T02:57:06+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：belk67/happ-na-windows-gaid"
+    },
+    {
+      "time": "2027-01-02T02:57:06+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：Z-ikko/ZikkO-Vpn-configs"
+    },
+    {
+      "time": "2027-01-02T02:57:06+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：Darkman822/vpn-aggregator"
+    },
+    {
+      "time": "2027-01-02T02:57:07+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：VPN-Subcription-Links/ClashX-V2Ray-TopFreeProxy"
+    },
+    {
+      "time": "2027-01-02T02:57:07+00:00",
+      "message": "GitHub · 俄文 · 检查公开项目：indelingDanil/MyAppVPN-subs"
+    },
+    {
+      "time": "2027-01-02T02:57:07+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：roozaneh/v2ray-clients-download"
+    },
+    {
+      "time": "2027-01-02T02:57:08+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：lorenzazy7kenyon/free-vpn-subscriptions"
+    },
+    {
+      "time": "2027-01-02T02:57:08+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：haiwanai/free-nodes"
+    },
+    {
+      "time": "2027-01-02T02:57:08+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：shaoyouvip/free"
+    },
+    {
+      "time": "2027-01-02T02:57:09+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：meisamodin/v2fall-updates"
+    },
+    {
+      "time": "2027-01-02T02:57:09+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：kooker/FreeSubsCheck"
+    },
+    {
+      "time": "2027-01-02T02:57:10+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：076one/076one-vpn"
+    },
+    {
+      "time": "2027-01-02T02:57:10+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：vincent20240707/free-v2ray-nodes"
+    },
+    {
+      "time": "2027-01-02T02:57:10+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：lanzm/MetaFetch"
+    },
+    {
+      "time": "2027-01-02T02:57:11+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：AppBaran/BaranVpn"
+    },
+    {
+      "time": "2027-01-02T02:57:11+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：skxxxkx666/freeport-manifest"
+    },
+    {
+      "time": "2027-01-02T02:57:11+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：licheng527/Free-servers"
+    },
+    {
+      "time": "2027-01-02T02:57:12+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：javidannet/v2ray-Vless"
+    },
+    {
+      "time": "2027-01-02T02:57:12+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：Brown8600/free-vpn-sub-bilingual"
+    },
+    {
+      "time": "2027-01-02T02:57:12+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：v2raynnodes/v2rayfree"
+    },
+    {
+      "time": "2027-01-02T02:57:13+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：roozaneh/kharid-vpn-filter-shekan"
+    },
+    {
+      "time": "2027-01-02T02:57:13+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：homayoundehghan1356-art/vpn-auto-sub"
+    },
+    {
+      "time": "2027-01-02T02:57:13+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：v2raynnodes/clashfree"
+    },
+    {
+      "time": "2027-01-02T02:57:14+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：JirjirakBot/Bot"
+    },
+    {
+      "time": "2027-01-02T02:57:14+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：CAA-Family/CAA_V2ray"
+    },
+    {
+      "time": "2027-01-02T02:57:15+00:00",
+      "message": "GitHub · 简体中文 · 检查公开项目：v2raynnodes/clashnode"
+    },
+    {
+      "time": "2027-01-02T02:57:15+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：MoriNoise/Noise-VPN"
+    },
+    {
+      "time": "2027-01-02T02:57:15+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：Thordata/awesome-free-proxy-list"
+    },
+    {
+      "time": "2027-01-02T02:57:16+00:00",
+      "message": "GitHub · 波斯文 · 检查公开项目：MOGHIMI-IR/MG_V2RAY"
+    },
+    {
+      "time": "2027-01-02T02:57:16+00:00",
+      "message": "GitHub · 英文 · 检查公开项目：ProblemTheCode/SylphNet-public"
+    },
+    {
+      "time": "2027-01-02T02:57:17+00:00",
+      "message": "发现 151 个公开候选地址，来自 64 个发布者"
+    },
+    {
+      "time": "2027-01-02T02:57:17+00:00",
       "message": "订阅可下载并解析：1ruk1n，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:06+00:00",
-      "message": "维护记录容错保留：•  2cnd · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T20:11:00Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:06+00:00",
+      "time": "2027-01-02T02:57:17+00:00",
       "message": "订阅可下载并解析：•  2cnd，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:06+00:00",
-      "message": "维护记录容错保留：•  free-nodes/v2rayfree · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:00:46Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:06+00:00",
+      "time": "2027-01-02T02:57:18+00:00",
       "message": "订阅可下载并解析：•  free-nodes/v2rayfree，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:07+00:00",
-      "message": "维护记录容错保留：我的来源⑫ · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:12:00Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:07+00:00",
+      "time": "2027-01-02T02:57:18+00:00",
       "message": "订阅可下载并解析：我的来源⑫，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:07+00:00",
-      "message": "维护记录容错保留：splatedk/only_vless · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T19:39:59Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:07+00:00",
+      "time": "2027-01-02T02:57:18+00:00",
       "message": "订阅可下载并解析：splatedk/only_vless，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:07+00:00",
-      "message": "维护记录容错保留：haiwanai/free-nodes · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T16:05:47Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:07+00:00",
+      "time": "2027-01-02T02:57:19+00:00",
       "message": "订阅可下载并解析：haiwanai/free-nodes，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:07+00:00",
-      "message": "维护记录容错保留：Andrejewild/happ-v2rayng-configs · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:44:54Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:07+00:00",
+      "time": "2027-01-02T02:57:19+00:00",
       "message": "订阅可下载并解析：Andrejewild/happ-v2rayng-configs，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:07+00:00",
-      "message": "维护记录容错保留：WLget/V2ray_free · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:13:25Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:07+00:00",
+      "time": "2027-01-02T02:57:19+00:00",
       "message": "订阅可下载并解析：WLget/V2ray_free，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:07+00:00",
+      "time": "2027-01-02T02:57:20+00:00",
       "message": "订阅可下载并解析：Leechuihui/FreeHarbor，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:07+00:00",
-      "message": "维护记录容错保留：guo0914/Free-Node · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:34:34Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:07+00:00",
+      "time": "2027-01-02T02:57:20+00:00",
       "message": "订阅可下载并解析：guo0914/Free-Node，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:08+00:00",
-      "message": "维护记录容错保留：Xihuan520/v2ray · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T11:47:13Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:08+00:00",
+      "time": "2027-01-02T02:57:20+00:00",
       "message": "订阅可下载并解析：Xihuan520/v2ray，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:08+00:00",
-      "message": "维护记录容错保留：Ahhhwuttheheck/Sour-Lime-Vpn · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:00:00Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:08+00:00",
+      "time": "2027-01-02T02:57:21+00:00",
       "message": "订阅可下载并解析：Ahhhwuttheheck/Sour-Lime-Vpn，节点在线率未验证"
     },
     {
-      "time": "2027-01-02T00:52:08+00:00",
-      "message": "维护记录容错保留：AriyanMLZM/github-v2ray-configs · 本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2026-12-31T21:00:49Z；节点可用性未验证"
-    },
-    {
-      "time": "2027-01-02T00:52:08+00:00",
+      "time": "2027-01-02T02:57:21+00:00",
       "message": "订阅可下载并解析：AriyanMLZM/github-v2ray-configs，节点在线率未验证"
     }
   ],
@@ -1737,7 +1915,7 @@
   "subscription": {
     "schema_version": 1,
     "url": "https://beimux.github.io/vpn-radar/sub.txt",
-    "last_attempt": "2027-01-02T00:52:08+00:00",
+    "last_attempt": "2027-01-02T02:57:21+00:00",
     "node_limit": 1000,
     "refresh_hours": 2,
     "refresh_enabled": true,
@@ -1745,10 +1923,10 @@
     "download_mbps": null,
     "limitation": "仅验证文件下载、格式和维护日期；节点在线率、速度与客户端实际导入未验证。",
     "status": "updated",
-    "last_successful_update": "2027-01-02T00:52:08+00:00",
+    "last_successful_update": "2027-01-02T02:57:21+00:00",
     "source_count": 13,
-    "node_count": 403,
-    "content_sha256": "115231f70c7673b69233274c6f03362ad5185ce87832ca70f8b2aee2061699a3",
+    "node_count": 432,
+    "content_sha256": "de1ac3c6c270e281f01d55351a855a55631d0148eb91b7e83ca0a98f08530d04",
     "sources": [
       {
         "name": "haiwanai/free-nodes",
@@ -1761,15 +1939,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2027-01-01T16:05:47Z",
-          "checked_at": "2027-01-02T00:52:07+00:00",
+          "checked_at": "2027-01-02T02:57:18+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T16:05:47Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:30+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:18+00:00"
         },
         "slot": 1,
         "pinned": false,
@@ -1786,16 +1962,14 @@
         "updated": "2027-01-01T12:17:54Z",
         "maintenance": {
           "recent": true,
-          "updated_at": "2027-01-01T21:13:25Z",
-          "checked_at": "2027-01-02T00:52:07+00:00",
+          "updated_at": "2027-01-02T02:32:02Z",
+          "checked_at": "2027-01-02T02:57:19+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:13:25Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:31+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:19+00:00"
         },
         "slot": 2,
         "pinned": false,
@@ -1812,14 +1986,14 @@
         "updated": "2026-12-31T19:40:40Z",
         "maintenance": {
           "recent": true,
-          "updated_at": "2027-01-02T00:21:09+00:00",
-          "checked_at": "2027-01-02T00:52:07+00:00",
+          "updated_at": "2027-01-02T02:21:03+00:00",
+          "checked_at": "2027-01-02T02:57:20+00:00",
           "window_days": 7,
           "evidence": "HTTP Last-Modified（发布者声明）",
           "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
           "query_status": "confirmed",
           "fallback": false,
-          "last_confirmed_at": "2027-01-02T00:52:07+00:00"
+          "last_confirmed_at": "2027-01-02T02:57:20+00:00"
         },
         "slot": 3,
         "pinned": false,
@@ -1842,15 +2016,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2027-01-01T22:34:34Z",
-          "checked_at": "2027-01-02T00:52:07+00:00",
+          "checked_at": "2027-01-02T02:57:20+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:34:34Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:31+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:20+00:00"
         },
         "slot": 4,
         "pinned": false,
@@ -1872,16 +2044,14 @@
         "updated": "2026-12-27T19:00:55Z",
         "maintenance": {
           "recent": true,
-          "updated_at": "2027-01-01T21:44:54Z",
-          "checked_at": "2027-01-02T00:52:07+00:00",
+          "updated_at": "2027-01-01T23:07:59Z",
+          "checked_at": "2027-01-02T02:57:19+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:44:54Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:30+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:19+00:00"
         },
         "slot": 5,
         "pinned": false,
@@ -1899,15 +2069,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2027-01-01T11:47:13Z",
-          "checked_at": "2027-01-02T00:52:08+00:00",
+          "checked_at": "2027-01-02T02:57:20+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T11:47:13Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:32+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:20+00:00"
         },
         "slot": 6,
         "pinned": false,
@@ -1930,15 +2098,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2027-01-01T21:00:00Z",
-          "checked_at": "2027-01-02T00:52:08+00:00",
+          "checked_at": "2027-01-02T02:57:20+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:00:00Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:32+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:20+00:00"
         },
         "slot": 7,
         "pinned": false,
@@ -1961,15 +2127,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2026-12-31T21:00:49Z",
-          "checked_at": "2027-01-02T00:52:08+00:00",
+          "checked_at": "2027-01-02T02:57:21+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2026-12-31T21:00:49Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:33+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:21+00:00"
         },
         "slot": 8,
         "pinned": false,
@@ -1987,15 +2151,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2026-12-31T04:05:42Z",
-          "checked_at": "2027-01-02T00:52:06+00:00",
+          "checked_at": "2027-01-02T02:57:17+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2026-12-31T04:05:42Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:27+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:17+00:00"
         },
         "slot": 9,
         "pinned": true,
@@ -2013,15 +2175,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2027-01-01T20:11:00Z",
-          "checked_at": "2027-01-02T00:52:06+00:00",
+          "checked_at": "2027-01-02T02:57:17+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T20:11:00Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:17+00:00"
         },
         "slot": 10,
         "pinned": true,
@@ -2039,15 +2199,13 @@
         "maintenance": {
           "recent": true,
           "updated_at": "2027-01-01T22:00:46Z",
-          "checked_at": "2027-01-02T00:52:06+00:00",
+          "checked_at": "2027-01-02T02:57:17+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:00:46Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:17+00:00"
         },
         "slot": 11,
         "pinned": true,
@@ -2061,10 +2219,10 @@
             "same_file": false,
             "overlap_nodes": 4,
             "source_nodes": 20,
-            "custom_nodes": 6,
+            "custom_nodes": 5,
             "overlap_ratio_of_source": 0.2,
-            "overlap_ratio_of_custom": 0.6667,
-            "overlap_ratio_of_smaller": 0.6667
+            "overlap_ratio_of_custom": 0.8,
+            "overlap_ratio_of_smaller": 0.8
           }
         ]
       },
@@ -2078,16 +2236,14 @@
         "updated": null,
         "maintenance": {
           "recent": true,
-          "updated_at": "2027-01-01T22:12:00Z",
-          "checked_at": "2027-01-02T00:52:07+00:00",
+          "updated_at": "2027-01-02T02:53:58Z",
+          "checked_at": "2027-01-02T02:57:18+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:12:00Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:18+00:00"
         },
         "slot": 12,
         "pinned": true,
@@ -2100,11 +2256,11 @@
             "custom_url": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
             "same_file": false,
             "overlap_nodes": 4,
-            "source_nodes": 6,
+            "source_nodes": 5,
             "custom_nodes": 20,
-            "overlap_ratio_of_source": 0.6667,
+            "overlap_ratio_of_source": 0.8,
             "overlap_ratio_of_custom": 0.2,
-            "overlap_ratio_of_smaller": 0.6667
+            "overlap_ratio_of_smaller": 0.8
           }
         ]
       },
@@ -2118,16 +2274,14 @@
         "updated": null,
         "maintenance": {
           "recent": true,
-          "updated_at": "2027-01-01T19:39:59Z",
-          "checked_at": "2027-01-02T00:52:07+00:00",
+          "updated_at": "2027-01-02T02:37:06Z",
+          "checked_at": "2027-01-02T02:57:18+00:00",
           "window_days": 7,
-          "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-          "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T19:39:59Z；节点可用性未验证",
-          "query_status": "fallback",
-          "fallback": true,
-          "query_error_category": "invalid_response",
-          "query_error": "只允许公开网络主机",
-          "last_confirmed_at": "2027-01-01T22:47:29+00:00"
+          "evidence": "GitHub 订阅文件提交记录",
+          "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+          "query_status": "confirmed",
+          "fallback": false,
+          "last_confirmed_at": "2027-01-02T02:57:18+00:00"
         },
         "slot": 13,
         "pinned": true,
@@ -2139,7 +2293,7 @@
   },
   "slots": [
     {
-      "id": "1d885e813e7640d7b71c677b0e9e692f",
+      "id": "987d268a597c4ae0a3fbdfce520743f6",
       "name": "haiwanai/free-nodes",
       "url": "https://cdn.jsdelivr.net/gh/haiwanai/free-nodes@main/sub.txt",
       "repo": "",
@@ -2147,19 +2301,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T16:05:47Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "checked_at": "2027-01-02T02:57:18+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T16:05:47Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:30+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:18+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:18+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 22920,
@@ -2171,12 +2323,12 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:18+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 113,
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:18+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2186,44 +2338,42 @@
       "status": "content_checked"
     },
     {
-      "id": "0a3fe08efc7846fb8e0e174bce23e1e8",
+      "id": "c212f2ffeb3a417099eda0122c4d5457",
       "name": "WLget/V2ray_free",
       "url": "https://raw.githubusercontent.com/WLget/V2Ray_configs_64/refs/heads/master/ConfigSub_list.txt",
       "repo": "wlget/v2ray_configs_64",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T21:13:25Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:32:02Z",
+        "checked_at": "2027-01-02T02:57:19+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:13:25Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:31+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:19+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:19+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 11272,
-          "nodes": 18,
+          "bytes": 19440,
+          "nodes": 44,
           "unsupported": 17,
-          "exportable_nodes": 18,
+          "exportable_nodes": 44,
           "format": "URI / Base64",
-          "content_hash": "9c520ac98fe498d8f6b41094302c1d75226b57afa5586717450f380596bd8714",
+          "content_hash": "733bd136934eb2f2d77fb917e3a1986d50a489a7909d96a442787a341d7633b1",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:19+00:00"
         }
       ],
       "format": "URI / Base64",
-      "total_nodes": 18,
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "total_nodes": 44,
+      "fetched": "2027-01-02T02:57:19+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2233,42 +2383,42 @@
       "status": "content_checked"
     },
     {
-      "id": "4b3e114ec1964aaab7139617a287b7c0",
+      "id": "a4bf100eb46444eaa9758d61dbff6be1",
       "name": "Leechuihui/FreeHarbor",
       "url": "https://blog.bgcbuilding.com/freeharbor/sub/verified.txt",
       "repo": "",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-02T00:21:09+00:00",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:21:03+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
         "evidence": "HTTP Last-Modified（发布者声明）",
         "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
         "query_status": "confirmed",
         "fallback": false,
-        "last_confirmed_at": "2027-01-02T00:52:07+00:00"
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:19+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 12073,
-          "nodes": 26,
-          "unsupported": 14,
-          "exportable_nodes": 26,
+          "bytes": 12921,
+          "nodes": 27,
+          "unsupported": 13,
+          "exportable_nodes": 27,
           "format": "URI / Base64",
-          "content_hash": "053ed018c4941744958b7c7a1f7e9cb8a8dc1272702ab66a3d4278d860bb8354",
-          "last_modified": "Sat, 02 Jan 2027 00:21:09 GMT",
+          "content_hash": "83e59f0f617cf18f96642543d7ab404181b66cee40ab1156dd4735ef74d91ca1",
+          "last_modified": "Sat, 02 Jan 2027 02:21:03 GMT",
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "format": "URI / Base64",
-      "total_nodes": 26,
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "total_nodes": 27,
+      "fetched": "2027-01-02T02:57:19+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2278,7 +2428,7 @@
       "status": "content_checked"
     },
     {
-      "id": "e58bcce2de474971ad99e2b5e8e841b5",
+      "id": "007107c044b8402e9f64532c3cd05ca0",
       "name": "guo0914/Free-Node",
       "url": "https://raw.githubusercontent.com/guo0914/Free-Node/main/v2ray.txt",
       "repo": "guo0914/free-node",
@@ -2286,19 +2436,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T22:34:34Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:34:34Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:31+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:20+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 3508,
@@ -2310,12 +2458,12 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 7,
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:20+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2325,27 +2473,25 @@
       "status": "content_checked"
     },
     {
-      "id": "1f74d3d57678476a9308f333bdb34f38",
+      "id": "5405d28a6aa24ee7b867f18dc162ec58",
       "name": "Andrejewild/happ-v2rayng-configs",
       "url": "https://raw.githubusercontent.com/Andrejewild/happ-v2rayng-configs/main/base64.txt",
       "repo": "andrejewild/happ-v2rayng-configs",
       "reason": "自动来源（单条不超过 200 节点）；下载、解析通过，维护状态见详情；节点未实测",
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T21:44:54Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-01T23:07:59Z",
+        "checked_at": "2027-01-02T02:57:19+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:44:54Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:30+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:19+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:19+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 10236,
@@ -2357,12 +2503,12 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:19+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 18,
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:19+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2372,7 +2518,7 @@
       "status": "content_checked"
     },
     {
-      "id": "6dc31fbec3ee4cc8b900aae464a0f3b5",
+      "id": "f2abe9236dbc44b8a7dcd8bcfb3b1b1b",
       "name": "Xihuan520/v2ray",
       "url": "https://raw.githubusercontent.com/snakem982/proxypool/main/source/v2ray-2.txt",
       "repo": "snakem982/proxypool",
@@ -2380,19 +2526,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T11:47:13Z",
-        "checked_at": "2027-01-02T00:52:08+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T11:47:13Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:32+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:20+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 17864,
@@ -2404,12 +2548,12 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:08+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 41,
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:20+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2419,7 +2563,7 @@
       "status": "content_checked"
     },
     {
-      "id": "3f9252f5efef4546a2a02ec33bf3c1c5",
+      "id": "81b061e0a91744d391bdaf4a605cd6a3",
       "name": "Ahhhwuttheheck/Sour-Lime-Vpn",
       "url": "https://raw.githubusercontent.com/Ahhhwuttheheck/Sour-Lime-Vpn/main/subs/sub.txt",
       "repo": "ahhhwuttheheck/sour-lime-vpn",
@@ -2427,19 +2571,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T21:00:00Z",
-        "checked_at": "2027-01-02T00:52:08+00:00",
+        "checked_at": "2027-01-02T02:57:20+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T21:00:00Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:32+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:20+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:08+00:00",
+          "started": "2027-01-02T02:57:20+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 27115,
@@ -2451,12 +2593,12 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:08+00:00"
+          "finished": "2027-01-02T02:57:20+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 84,
-      "fetched": "2027-01-02T00:52:08+00:00",
+      "fetched": "2027-01-02T02:57:20+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2466,7 +2608,7 @@
       "status": "content_checked"
     },
     {
-      "id": "c87b208f30214c71ae647c5898b56a74",
+      "id": "f331be605c4b4ad591d2b474f155bcd2",
       "name": "AriyanMLZM/github-v2ray-configs",
       "url": "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted-By_Protocol/Base64/hy2_base64.txt",
       "repo": "ariyanmlzm/github-v2ray-configs",
@@ -2474,19 +2616,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-31T21:00:49Z",
-        "checked_at": "2027-01-02T00:52:08+00:00",
+        "checked_at": "2027-01-02T02:57:21+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2026-12-31T21:00:49Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:33+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:21+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:08+00:00",
+          "started": "2027-01-02T02:57:21+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 1036,
@@ -2498,12 +2638,12 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:08+00:00"
+          "finished": "2027-01-02T02:57:21+00:00"
         }
       ],
       "format": "URI / Base64",
       "total_nodes": 4,
-      "fetched": "2027-01-02T00:52:08+00:00",
+      "fetched": "2027-01-02T02:57:21+00:00",
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "selection_priority": "preferred",
@@ -2515,7 +2655,7 @@
   ],
   "custom_sources": [
     {
-      "id": "1dd6238d9667473381d41906632d85a4",
+      "id": "dca36f9e027c42578637410875be7688",
       "name": "1ruk1n",
       "url": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
       "page": "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
@@ -2528,19 +2668,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2026-12-31T04:05:42Z",
-        "checked_at": "2027-01-02T00:52:06+00:00",
+        "checked_at": "2027-01-02T02:57:17+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2026-12-31T04:05:42Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:27+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:17+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:17+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 14585,
@@ -2552,13 +2690,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:06+00:00"
+          "finished": "2027-01-02T02:57:17+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:17+00:00",
       "file_ref": null,
       "slot": 9,
       "pinned": true,
@@ -2569,7 +2707,7 @@
       "download_mbps": null
     },
     {
-      "id": "bac4873a301e4cf7ac3f6b203d38a456",
+      "id": "6f18735a86204be68411f6d54934390f",
       "name": "•  2cnd",
       "url": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
       "page": "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/verified.txt",
@@ -2582,19 +2720,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T20:11:00Z",
-        "checked_at": "2027-01-02T00:52:06+00:00",
+        "checked_at": "2027-01-02T02:57:17+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T20:11:00Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:17+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:17+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 8108,
@@ -2606,13 +2742,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:06+00:00"
+          "finished": "2027-01-02T02:57:17+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:17+00:00",
       "file_ref": null,
       "slot": 10,
       "pinned": true,
@@ -2623,7 +2759,7 @@
       "download_mbps": null
     },
     {
-      "id": "a7dc960d758a4e02952e99fd49f717d2",
+      "id": "812156f77a5b4f29832a3c062646b327",
       "name": "•  free-nodes/v2rayfree",
       "url": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
       "page": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
@@ -2636,19 +2772,17 @@
       "maintenance": {
         "recent": true,
         "updated_at": "2027-01-01T22:00:46Z",
-        "checked_at": "2027-01-02T00:52:06+00:00",
+        "checked_at": "2027-01-02T02:57:17+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:00:46Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:17+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:17+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 3811,
@@ -2660,13 +2794,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:06+00:00"
+          "finished": "2027-01-02T02:57:17+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:17+00:00",
       "file_ref": null,
       "slot": 11,
       "pinned": true,
@@ -2681,17 +2815,17 @@
           "same_file": false,
           "overlap_nodes": 4,
           "source_nodes": 20,
-          "custom_nodes": 6,
+          "custom_nodes": 5,
           "overlap_ratio_of_source": 0.2,
-          "overlap_ratio_of_custom": 0.6667,
-          "overlap_ratio_of_smaller": 0.6667
+          "overlap_ratio_of_custom": 0.8,
+          "overlap_ratio_of_smaller": 0.8
         }
       ],
       "node_online_rate": null,
       "download_mbps": null
     },
     {
-      "id": "1ef40e79b8534bc79a48d02d2ce6b8e4",
+      "id": "ab55fd36818c48bd801d96a80329453f",
       "name": "我的来源⑫",
       "url": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
       "page": "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
@@ -2699,42 +2833,40 @@
       "discovered_via": "手动",
       "status": "content_checked",
       "format": "URI / Base64",
-      "total_nodes": 6,
-      "unsupported": 22,
+      "total_nodes": 5,
+      "unsupported": 24,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T22:12:00Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:53:58Z",
+        "checked_at": "2027-01-02T02:57:18+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T22:12:00Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:28+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:18+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:06+00:00",
+          "started": "2027-01-02T02:57:18+00:00",
           "download_ok": true,
           "parse_ok": true,
-          "bytes": 4412,
-          "nodes": 6,
-          "unsupported": 22,
-          "exportable_nodes": 6,
+          "bytes": 3868,
+          "nodes": 5,
+          "unsupported": 24,
+          "exportable_nodes": 5,
           "format": "URI / Base64",
-          "content_hash": "343885e79fd864bb38541650655b7d252a8761caf78e2c42536c05a602324b6a",
+          "content_hash": "78c0e7fc23ee1075a72b5b03bc71d21de74dbd6564ac5e18d382004c0de312d8",
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:18+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:06+00:00",
+      "fetched": "2027-01-02T02:57:18+00:00",
       "file_ref": null,
       "slot": 12,
       "pinned": true,
@@ -2748,18 +2880,18 @@
           "custom_url": "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub",
           "same_file": false,
           "overlap_nodes": 4,
-          "source_nodes": 6,
+          "source_nodes": 5,
           "custom_nodes": 20,
-          "overlap_ratio_of_source": 0.6667,
+          "overlap_ratio_of_source": 0.8,
           "overlap_ratio_of_custom": 0.2,
-          "overlap_ratio_of_smaller": 0.6667
+          "overlap_ratio_of_smaller": 0.8
         }
       ],
       "node_online_rate": null,
       "download_mbps": null
     },
     {
-      "id": "0726722b89a047fb869fb4cd3fec2695",
+      "id": "12c9ab9b8c0e478988b579007ec8375d",
       "name": "splatedk/only_vless",
       "url": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
       "page": "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/only_vless.txt",
@@ -2771,20 +2903,18 @@
       "unsupported": 22,
       "maintenance": {
         "recent": true,
-        "updated_at": "2027-01-01T19:39:59Z",
-        "checked_at": "2027-01-02T00:52:07+00:00",
+        "updated_at": "2027-01-02T02:37:06Z",
+        "checked_at": "2027-01-02T02:57:18+00:00",
         "window_days": 7,
-        "evidence": "GitHub 订阅文件提交记录（本轮查询失败，沿用上次确认）",
-        "reason": "本轮更新记录查询失败（只允许公开网络主机），沿用上次确认的更新时间 2027-01-01T19:39:59Z；节点可用性未验证",
-        "query_status": "fallback",
-        "fallback": true,
-        "query_error_category": "invalid_response",
-        "query_error": "只允许公开网络主机",
-        "last_confirmed_at": "2027-01-01T22:47:29+00:00"
+        "evidence": "GitHub 订阅文件提交记录",
+        "reason": "订阅文件有近 7 天更新记录；节点可用性未验证",
+        "query_status": "confirmed",
+        "fallback": false,
+        "last_confirmed_at": "2027-01-02T02:57:18+00:00"
       },
       "checks": [
         {
-          "started": "2027-01-02T00:52:07+00:00",
+          "started": "2027-01-02T02:57:18+00:00",
           "download_ok": true,
           "parse_ok": true,
           "bytes": 33404,
@@ -2796,13 +2926,13 @@
           "last_modified": null,
           "node_online_rate": null,
           "download_mbps": null,
-          "finished": "2027-01-02T00:52:07+00:00"
+          "finished": "2027-01-02T02:57:18+00:00"
         }
       ],
       "shadowrocket": "URI 格式可识别；iPhone 实际导入未验证",
       "v2rayn": "实际导入未验证",
       "reason": "用户固定来源；下载、解析通过，维护状态见详情；节点未实测",
-      "fetched": "2027-01-02T00:52:07+00:00",
+      "fetched": "2027-01-02T02:57:18+00:00",
       "file_ref": null,
       "slot": 13,
       "pinned": true,
